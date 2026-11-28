@@ -22,6 +22,7 @@ import { createGoogleCloudProvider } from './google-cloud-provider.ts';
 import { createGoogleAdcTokenSource } from './google-auth.ts';
 import { createProviderCall, geminiApiProviderConfigFromEnv, googleProviderConfigFromEnv } from './ai-runtime.ts';
 import { createGeminiApiProvider } from './gemini-api-provider.ts';
+import { claudeTextConfigFromEnv, withClaudeText } from './claude-text-provider.ts';
 import { createAiKeyAlerter } from './ai-alerts.ts';
 import { createLiveTokenRoute, mintGeminiLiveToken } from './live-route.ts';
 import { liveInstruction, parseTutorRequest } from './tutor.ts';
@@ -681,7 +682,7 @@ const GOOGLE_TTS_VOICE = AI_PROVIDER_MODE === 'gemini-api'
   ? geminiApiProviderConfigFromEnv(process.env).voice
   : GOOGLE_PROVIDER_CONFIG.textToSpeech?.voice ?? 'Leda';
 // VIVI_AI_PROVIDER=google-gemini-api → no-cost Gemini Developer API (AI Studio key); otherwise billed Vertex.
-const googleProvider = AI_PROVIDER_MODE === 'gemini-api'
+const baseGoogleProvider = AI_PROVIDER_MODE === 'gemini-api'
   ? createGeminiApiProvider({
     ...geminiApiProviderConfigFromEnv(process.env),
     // Limit reached / key rejected → Telegram message to ADMIN_TELEGRAM_CHAT_ID (or admin accounts linked to the bot).
@@ -691,6 +692,8 @@ const googleProvider = AI_PROVIDER_MODE === 'gemini-api'
     auth: createGoogleAdcTokenSource(),
     fetchImpl: fetch,
   });
+// Matnli javoblar: Claude (MIRAI_API_KEY berilgan bo'lsa: Opus 5.5 → Fable) → ishlamasa Gemini. Ovoz Gemini'da qoladi.
+const googleProvider = withClaudeText(baseGoogleProvider, claudeTextConfigFromEnv(process.env), fetch, (m) => console.warn(m));
 function aiRoutesEffectivelyReady(): boolean {
   return effectiveAiRouteReady({
     providerReady: AI_RUNTIME_CONFIG.providerEnabled,

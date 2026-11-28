@@ -220,13 +220,36 @@ Saqlab qo'ying 📌 va koreys tilini o'rganayotgan do'stingizni belgilang 👇
 
 ---
 
-## 29-noyabr — Tanishuv videolari (50 s)
+## 29-noyabr — POV va Tanishuv videolari
 
 | Vaqt | @voila_ai.uz | @gotopic.uz |
 |---|---|---|
+| 12:30 | `voila/motion/v-pov.mp4` (30 s) | `gotopic/motion/g-pov.mp4` (30 s) |
 | 19:00 | `voila/motion/v-tanishuv.mp4` | `gotopic/motion/g-tanishuv.mp4` |
 
 Bu ilovani to'liq tanishtiruvchi asosiy video — joylagandan keyin profil tepasiga qadab qo'ying (Pin). Ovozi videoning o'zida; muqova: ikonka va nom chiqqan kadr (~26-soniya).
+
+**@voila_ai.uz · 12:30 · POV**
+```
+POV: fransuz tilini o'yin kabi o'rgatadigan ilova topdingiz 💻🇫🇷
+Vivi AI tinglaydi, gapiradi va xatolaringizni tuzatadi 🐱
+Darslar · liga · seriya — hammasi bitta ilovada.
+
+Darslar bepul — havola profilda 👆
+
+#pov #fransuztili #fransuzcha #tilorganish #uzbekistan #voila
+```
+
+**@gotopic.uz · 12:30 · POV**
+```
+POV: koreys tilini o'yin kabi o'rgatadigan ilova topdingiz 💻🇰🇷
+Hori AI tinglaydi, gapiradi va xatolaringizni tuzatadi 🐯
+Hangul · 30 000 so'z · TOPIK — hammasi bitta ilovada.
+
+Darslar bepul — havola profilda 👆
+
+#pov #koreystili #hangul #topik #한국어 #uzbekistan #gotopic
+```
 
 **@voila_ai.uz · 19:00 · Tanishuv**
 ```
@@ -256,6 +279,78 @@ Har bir katta yutuq endi 5 daqiqadan boshlanadi.
 Darslar bepul — havola profilda 👆
 
 #koreystili #koreyscha #hangul #topik #한국어 #uzbekistan #gotopic
+```
+
+---
+
+## 30-noyabr — «Qo'ng'iroq» (15 s)
+
+| Vaqt | @voila_ai.uz | @gotopic.uz |
+|---|---|---|
+| 12:30 | `voila/motion/v-qongiroq.mp4` | `gotopic/motion/g-qongiroq.mp4` |
+
+Muqova: «Vivi / Hori qo'ng'iroq qilyapti» kadri. Ovozi videoning o'zida. («Seriya» videolari — `v-seriya.mp4`, `g-seriya.mp4` — avvalgi postga juda o'xshab qolgani uchun jadvaldan olindi.)
+
+**@voila_ai.uz · 12:30 · Qo'ng'iroq**
+```
+Vivi qo'ng'iroq qilyapti… 📞🐱
+Qabul qiling — va fransuzcha gaplashing!
+
+Xato qilsangiz, Vivi darhol tuzatadi: « Je suis 20 ans » ✕ → « J'ai 20 ans » ✓
+Talaffuz 92% ⭐ · ligada Top-2 🏆
+
+Repetitor 400 000 so'm — Vivi AI 69 000 so'm, 24/7.
+Darslar bepul — havola profilda 👆
+
+#fransuztili #fransuzcha #ai #ustoz #tilorganish #uzbekistan #voila
+```
+
+**@gotopic.uz · 12:30 · Qo'ng'iroq**
+```
+Hori qo'ng'iroq qilyapti… 📞🐯
+Qabul qiling — va koreyscha gaplashing!
+
+Xato qilsangiz, Hori darhol tuzatadi: 저는 20살 있어요 ✕ → 저는 20살이에요 ✓
+Talaffuz 92% ⭐ · ligada Top-2 🏆
+
+Repetitor 400 000 so'm — Hori AI 69 000 so'm, 24/7.
+Darslar bepul — havola profilda 👆
+
+#koreystili #koreyscha #한국어 #ai #topik #uzbekistan #gotopic
+```
+
+---
+
+## 1-dekabr — Launch film (27 s)
+
+| Vaqt | @voila_ai.uz | @gotopic.uz |
+|---|---|---|
+| 19:00 | `voila/motion/v-launch.mp4` | `gotopic/motion/g-launch.mp4` |
+
+Ovozi videoning o'zida (Mixkit musiqasi va effektlari). Suratlar Wikimedia Commons'dan — mualliflar tavsif oxirida ko'rsatilishi shart (CC BY / CC BY-SA). To'liq ro'yxat: `launch-src/CREDITS.txt`.
+
+**@voila_ai.uz · 19:00 · Launch**
+```
+Voilà! — fransuz tili endi telefoningizda. 🇫🇷
+Darslar xaritasi, Vivi AI ustoz, seriya va sertifikat — bitta ilovada.
+
+Bugun boshlang: darslar bepul — havola profilda 👆
+
+#fransuztili #fransuzcha #tilorganish #uzbekistan #voila
+
+Suratlar: Wikimedia Commons — Rijin S; Chabe01 (CC BY-SA 4.0); Terragio67 (CC BY-SA 4.0); zoetnet (CC BY 2.0); Boubloub (CC0); Bradley Weber (CC BY 2.0)
+```
+
+**@gotopic.uz · 19:00 · Launch**
+```
+GoTopic. — koreys tili endi telefoningizda. 🇰🇷
+Hangul'dan TOPIK 6 gacha, Hori AI ustoz, seriya va sertifikat — bitta ilovada.
+
+Bugun boshlang: darslar bepul — havola profilda 👆
+
+#koreystili #hangul #topik #한국어 #uzbekistan #gotopic
+
+Suratlar: Wikimedia Commons — Basile Morin (CC BY-SA 4.0); Frank Schulenburg (CC BY-SA 4.0); Tristan Surtel (CC BY-SA 4.0) va boshqalar (launch-src/CREDITS.txt)
 ```
 
 ---
