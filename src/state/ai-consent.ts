@@ -41,7 +41,7 @@ export const AI_PROVIDER_LABELS: Record<AiProviderName, string> = {
 
 /** Free-tier notice shown whenever any scope is served by the Gemini Developer API. */
 export const GEMINI_API_FREE_TIER_NOTICE =
-  'Bepul tarifda Google yuborilgan matn va audiodan o‘z mahsulotlarini yaxshilash uchun foydalanishi va ularni odamlar ko‘rib chiqishi mumkin. Maxfiy ma’lumot (parol, karta, manzil) yubormang.';
+  'Bepul tarifda Google yuborilgan matn va audiodan o‘z mahsulotlarini yaxshilash uchun foydalanishi va ularni odamlar ko‘rib chiqishi mumkin. Matnli javoblarni yozish uchun xabarlaringiz Anthropic Claude’ga (MiraiAPI vositachisi orqali) ham yuboriladi; audio faqat Google’da qoladi. Maxfiy ma’lumot (parol, karta, manzil) yubormang.';
 
 /** Apply the server's provider for each scope; scopes the server does not list keep their defaults. */
 export function scopeOptionsFor(requirements: readonly AiGrant[] | undefined) {
