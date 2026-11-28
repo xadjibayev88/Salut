@@ -11,7 +11,7 @@ export function aiProviderMode(env: NodeJS.ProcessEnv): AiProviderMode {
 }
 export const AI_PROVIDER_MODE: AiProviderMode = aiProviderMode(process.env);
 export function policyVersionFor(mode: AiProviderMode): string {
-  return mode === 'gemini-api' ? '2026-11-25-gemini-api-v1' : '2026-11-24-v1';
+  return mode === 'gemini-api' ? '2026-11-28-gemini-api-claude-v2' : '2026-11-24-v1';
 }
 export const AI_CONSENT_POLICY_VERSION: string = policyVersionFor(AI_PROVIDER_MODE);
 
