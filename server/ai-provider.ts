@@ -92,6 +92,8 @@ export interface AiProvider {
   readonly serviceNames: readonly AiProviderName[];
   streamTutor(prompt: AiPrompt, signal?: AbortSignal): AsyncIterable<string>;
   generateJson(prompt: AiPrompt, signal?: AbortSignal): Promise<unknown>;
+  /** Arzon matn yo'li (tarjima, fikr, xotira). Berilmasa generateJson ishlatiladi. */
+  generateJsonLite?(prompt: AiPrompt, signal?: AbortSignal): Promise<unknown>;
   transcribe(request: TranscriptionRequest, signal?: AbortSignal): Promise<TranscriptionResult>;
   synthesize(request: SynthesisRequest, signal?: AbortSignal): Promise<SynthesisResult>;
 }
