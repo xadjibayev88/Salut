@@ -16,7 +16,7 @@ export interface ClaudeTextConfig {
 }
 
 export function claudeTextConfigFromEnv(env: NodeJS.ProcessEnv): ClaudeTextConfig {
-  const models = (env.MIRAI_MODELS ?? env.MIRAI_MODEL ?? 'claude-opus-5.5,claude-fable-5.2,claude-fable-5.1')
+  const models = (env.MIRAI_MODELS ?? env.MIRAI_MODEL ?? 'claude-opus-5.5,claude-fable-5.1')
     .split(',').map((m) => m.trim()).filter(Boolean);
   const ms = Number(env.MIRAI_ATTEMPT_MS);
   const budget = Number(env.MIRAI_BUDGET_MS);
@@ -46,6 +46,10 @@ function parseJson(text: string): unknown {
 }
 
 /** Gemini uslubidagi so'rovni OpenAI chat/completions tanasiga aylantiradi. */
+/** Claude'ga yuboriladigan suhbat tarixi (xabarlar soni) va javob uzunligi chegarasi — kvotani tejash uchun. */
+export const CLAUDE_HISTORY_TURNS = 7;
+export const CLAUDE_MAX_OUTPUT_TOKENS = 600;
+
 export function chatBody(prompt: AiPrompt, model: string): Record<string, unknown> {
   const gc = (prompt.generationConfig ?? {}) as Record<string, unknown>;
   const schema = gc.responseSchema;
@@ -53,7 +57,8 @@ export function chatBody(prompt: AiPrompt, model: string): Record<string, unknow
     + (schema ? `\nJSON quyidagi sxemaga mos bo'lsin:\n${JSON.stringify(schema)}` : '');
   const messages = [
     { role: 'system', content: `${prompt.systemInstruction ?? ''}${jsonRule}`.trim() },
-    ...prompt.contents.map((c) => ({
+    // Tejash: Claude'ga faqat oxirgi CLAUDE_HISTORY_TURNS ta xabar (joriy xabar bilan) yuboriladi.
+    ...prompt.contents.slice(-CLAUDE_HISTORY_TURNS).map((c) => ({
       role: c.role === 'model' ? 'assistant' : 'user',
       content: c.parts.map((p) => p.text).join('\n'),
     })),
@@ -62,8 +67,8 @@ export function chatBody(prompt: AiPrompt, model: string): Record<string, unknow
   return {
     model,
     messages,
-    // Claude JSON qobig'i uchun biroz ko'proq joy kerak bo'ladi.
-    max_tokens: Math.max(256, Math.round(maxTokens * 1.5)),
+    // Tejash: chiqish tokenlari eng qimmat qism — so'ralgandan oshirilmaydi va 600 bilan cheklanadi.
+    max_tokens: Math.min(CLAUDE_MAX_OUTPUT_TOKENS, Math.max(200, maxTokens)),
     ...(typeof gc.temperature === 'number' ? { temperature: Math.min(1, gc.temperature) } : {}),
   };
 }
@@ -130,6 +135,8 @@ export function withClaudeText(base: AiProvider, cfg: ClaudeTextConfig, fetchImp
     serviceNames: base.serviceNames,
     streamTutor: base.streamTutor.bind(base),
     generateJson,
+    // Tarjima, fikr-mulohaza va xotira kabi mayda vazifalar Claude kvotasini yemasin — ular Gemini'da.
+    generateJsonLite: base.generateJson.bind(base),
     transcribe: base.transcribe.bind(base),
     synthesize: base.synthesize.bind(base),
   });

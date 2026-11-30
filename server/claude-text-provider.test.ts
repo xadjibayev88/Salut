@@ -31,14 +31,14 @@ describe('Claude matn qatlami', () => {
   });
 
   it('standart modellar: Opus 5.5, keyin Fable', () => {
-    expect(claudeTextConfigFromEnv({ MIRAI_API_KEY: 'k' }).models).toEqual(['claude-opus-5.5', 'claude-fable-5.2', 'claude-fable-5.1']);
+    expect(claudeTextConfigFromEnv({ MIRAI_API_KEY: 'k' }).models).toEqual(['claude-opus-5.5', 'claude-fable-5.1']);
   });
 
   it('Gemini so‘rovini chat xabarlariga aylantiradi', () => {
     const body = chatBody(prompt, 'claude-opus-5.5') as { messages: { role: string; content: string }[]; max_tokens: number };
     expect(body.messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
     expect(body.messages[0].content).toContain('JSON');
-    expect(body.max_tokens).toBe(1050);
+    expect(body.max_tokens).toBe(600);
   });
 
   it('Claude JSON javobini qaytaradi, ``` qobig‘ini olib tashlaydi', async () => {
@@ -69,5 +69,17 @@ describe('Claude matn qatlami', () => {
     expect(await p.generateJson(prompt)).toEqual({ text: 'gemini' });
     expect(b.calls).toBe(1);
     expect((await p.synthesize({ text: 'a' })).audio).toEqual(new Uint8Array([1]));
+  });
+
+  it('tejash: uzun tarix qisqartiriladi, mayda vazifalar Gemini’da', async () => {
+    const long = { ...prompt, contents: Array.from({ length: 20 }, (_, i) => ({ role: (i % 2 ? 'model' : 'user') as 'user' | 'model', parts: [{ text: `x${i}` }] })) };
+    const body = chatBody(long, 'm') as { messages: { content: string }[] };
+    expect(body.messages).toHaveLength(1 + 7);
+    expect(body.messages.at(-1)!.content).toBe('x19');
+    let fetched = 0;
+    const b = base();
+    const p = withClaudeText(b, cfg(), (async () => { fetched++; return reply('{"text":"c"}'); }) as typeof fetch);
+    expect(await p.generateJsonLite!(prompt)).toEqual({ text: 'gemini' });
+    expect(fetched).toBe(0);
   });
 });
