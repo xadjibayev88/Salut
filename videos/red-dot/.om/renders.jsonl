@@ -1,1 +1,3 @@
 {"at":"2026-12-01T10:26:38.452Z","out":"/home/user/Salut/videos/red-dot/out/red-dot-v2.mp4","token":"5b3c6d1677cdcde136397709e298c48a584ffde9169ff4b11d0652565aff3701","fps":30,"format":"mp4","engine":"om","video":"extract","workers":2,"seconds":286.971}
+{"at":"2026-12-01T10:34:09.677Z","out":"/home/user/Salut/videos/red-dot/out/red-dot-v3.mp4","token":"67ad9452d582370d72d4cd9510a10d54208634994a3b826e2689c6276014181f","fps":30,"format":"mp4","engine":"om","video":"extract","workers":2,"seconds":292.847}
+{"at":"2026-12-01T10:39:55.938Z","out":"/home/user/Salut/videos/red-dot/out/red-dot-v4.mp4","token":"c92a03c2c22c2dd528b37a1e4f7bc7a4a4ebdd4da1111b9f73d06fb74b11d2ed","fps":30,"format":"mp4","engine":"om","video":"extract","workers":2,"seconds":325.86}
