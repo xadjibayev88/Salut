@@ -11,7 +11,7 @@ import { collectStats, dashSigOk, recordVisit, statsTokenOk, type VisitSource } 
 import { startTgLogin, takeTgLogin, tgLoginStatus } from './tglogin.ts';
 import { clearCookie, createSessionToken, currentAiSubject, currentUserId, deleteUser, getProgress, getUser, login, putProgress, register, sessionCookie, upsertGoogleUser, verifyGoogleIdToken, upsertSocialUser, verifyAppleIdToken, verifyFacebookToken, verifyTelegramLogin, verifyTelegramWebApp } from './accounts.ts';
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
-import { bot, botUsername, createLinkCode, startBot } from './bot.ts';
+import { adminChats, bot, botUsername, createLinkCode, startBot } from './bot.ts';
 import { decideReview, myReview, pendingReviews, publicReviews, recentPurchases, stats, submitReview } from './social.ts';
 import { aiConfigProblems, loadAiRuntimeConfig } from './ai-config.ts';
 import { AI_CONSENT_POLICY_VERSION, AI_PROVIDER_MODE, aiConsentRequirements, deleteAiMemory, getAiConsent, grantAiConsent, hasAiConsent, revokeAiConsent, sanitizeTutorBodyForMemoryConsent } from './ai-consent.ts';
@@ -595,6 +595,21 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     json(res, 200, r);
   },
 
+  // Admin paneli (public/admin-dashboard.html): sayt sessiyasi yoki Telegram bot ichidagi Mini App (initData + admin chat ID).
+  'GET /api/admin/dashboard': (req, res) => {
+    const uid = currentUserId(req);
+    let ok = !!uid && isAdmin(uid);
+    if (!ok) {
+      const init = String(req.headers['x-tg-init'] ?? '');
+      try {
+        ok = !!init && !!env.TELEGRAM_BOT_TOKEN && adminChats().includes(verifyTelegramWebApp(init, env.TELEGRAM_BOT_TOKEN).id);
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) return json(res, 403, { message: "Ruxsat yo'q" });
+    json(res, 200, { at: Date.now(), 'voila': collectStats() });
+  },
   'GET /api/admin/orders': (req, res) => {
     const uid = currentUserId(req);
     if (!uid || !isAdmin(uid)) return json(res, 403, { message: "Ruxsat yo'q" });
