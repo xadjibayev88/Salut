@@ -8,6 +8,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { telegramBotId } from './accounts.ts';
 import { collectStats, dashSigOk, recordVisit, statsTokenOk, type VisitSource } from './stats.ts';
+import { sayAudio } from './say.ts';
 import { startTgLogin, takeTgLogin, tgLoginStatus } from './tglogin.ts';
 import { clearCookie, createSessionToken, currentAiSubject, currentUserId, deleteUser, getProgress, getUser, login, putProgress, register, sessionCookie, upsertGoogleUser, verifyGoogleIdToken, upsertSocialUser, verifyAppleIdToken, verifyFacebookToken, verifyTelegramLogin, verifyTelegramWebApp } from './accounts.ts';
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
@@ -440,6 +441,13 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     });
   },
 
+  // Lug'at so'zining ovozi (bosganda): keshlangan MP3. Telefonda ovoz dvigateli bo'lmasa ham ishlaydi.
+  'GET /api/say': async (req, res) => {
+    const buf = await sayAudio(new URL(req.url ?? '/', 'http://x').searchParams.get('t'));
+    if (!buf) return json(res, 503, { message: 'Ovoz hozir olinmadi' });
+    res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': buf.byteLength, 'cache-control': 'public, max-age=31536000, immutable' });
+    res.end(buf);
+  },
   'GET /api/me': (req, res) => {
     const uid = currentUserId(req);
     const user = uid ? getUser(uid) : null;
