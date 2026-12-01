@@ -1,0 +1,355 @@
+{
+ "source": "recording:voice.mp3",
+ "precision": "silence",
+ "offset": 0,
+ "duration": 34.8,
+ "sentences": [
+  {
+   "text": "To'xtang!",
+   "start": 0,
+   "end": 0.543
+  },
+  {
+   "text": "Bu so'zlar inglizchaga o'xshaydi — lekin bu tuzoq.",
+   "start": 0.857,
+   "end": 4.304
+  },
+  {
+   "text": "Uchta savol.",
+   "start": 5.233,
+   "end": 5.965
+  },
+  {
+   "text": "Nechtasini topasiz?",
+   "start": 6.366,
+   "end": 8.58
+  },
+  {
+   "text": "Birinchi: pain.",
+   "start": 9.069,
+   "end": 9.483
+  },
+  {
+   "text": "Og'riqmi yoki non?",
+   "start": 9.933,
+   "end": 11.199
+  },
+  {
+   "text": "Non!",
+   "start": 11.62,
+   "end": 12.122
+  },
+  {
+   "text": "Fransuzchada pain — non.",
+   "start": 12.534,
+   "end": 13.97
+  },
+  {
+   "text": "Ikkinchi: chat.",
+   "start": 14.345,
+   "end": 15.699
+  },
+  {
+   "text": "Suhbatmi yoki mushuk?",
+   "start": 16.133,
+   "end": 18.497
+  },
+  {
+   "text": "Mushuk!",
+   "start": 18.845,
+   "end": 19.402
+  },
+  {
+   "text": "Xuddi Vivi kabi.",
+   "start": 19.628,
+   "end": 20.8
+  },
+  {
+   "text": "Uchinchi: poisson.",
+   "start": 21.271,
+   "end": 21.79
+  },
+  {
+   "text": "Zaharmi yoki baliq?",
+   "start": 22.173,
+   "end": 22.662
+  },
+  {
+   "text": "Baliq!",
+   "start": 23.043,
+   "end": 24.563
+  },
+  {
+   "text": "Zahar esa — poison, bitta s bilan.",
+   "start": 24.868,
+   "end": 27.359
+  },
+  {
+   "text": "Natijangizni izohda yozing: uchdan nechta?",
+   "start": 27.639,
+   "end": 31.886
+  },
+  {
+   "text": "Bunday tuzoqlarni Vuala'da o'rganing.",
+   "start": 32.325,
+   "end": 34.567
+  }
+ ],
+ "words": [
+  {
+   "word": "To'xtang",
+   "start": 0,
+   "end": 0.543
+  },
+  {
+   "word": "Bu",
+   "start": 0.857,
+   "end": 1.033
+  },
+  {
+   "word": "so'zlar",
+   "start": 1.033,
+   "end": 1.384
+  },
+  {
+   "word": "inglizchaga",
+   "start": 1.384,
+   "end": 2.086
+  },
+  {
+   "word": "o'xshaydi",
+   "start": 2.086,
+   "end": 2.613
+  },
+  {
+   "word": "lekin",
+   "start": 2.992,
+   "end": 3.517
+  },
+  {
+   "word": "bu",
+   "start": 3.517,
+   "end": 3.779
+  },
+  {
+   "word": "tuzoq",
+   "start": 3.779,
+   "end": 4.304
+  },
+  {
+   "word": "Uchta",
+   "start": 5.233,
+   "end": 5.599
+  },
+  {
+   "word": "savol",
+   "start": 5.599,
+   "end": 5.965
+  },
+  {
+   "word": "Nechtasini",
+   "start": 6.366,
+   "end": 7.338
+  },
+  {
+   "word": "topasiz",
+   "start": 7.338,
+   "end": 8.58
+  },
+  {
+   "word": "Birinchi",
+   "start": 9.069,
+   "end": 9.372
+  },
+  {
+   "word": "pain",
+   "start": 9.382,
+   "end": 9.483
+  },
+  {
+   "word": "Og'riqmi",
+   "start": 9.933,
+   "end": 10.566
+  },
+  {
+   "word": "yoki",
+   "start": 10.566,
+   "end": 10.988
+  },
+  {
+   "word": "non",
+   "start": 10.988,
+   "end": 11.199
+  },
+  {
+   "word": "Non",
+   "start": 11.62,
+   "end": 12.122
+  },
+  {
+   "word": "Fransuzchada",
+   "start": 12.534,
+   "end": 13.127
+  },
+  {
+   "word": "pain",
+   "start": 13.127,
+   "end": 13.275
+  },
+  {
+   "word": "non",
+   "start": 13.629,
+   "end": 13.97
+  },
+  {
+   "word": "Ikkinchi",
+   "start": 14.345,
+   "end": 14.587
+  },
+  {
+   "word": "chat",
+   "start": 15.124,
+   "end": 15.699
+  },
+  {
+   "word": "Suhbatmi",
+   "start": 16.133,
+   "end": 17.353
+  },
+  {
+   "word": "yoki",
+   "start": 17.353,
+   "end": 17.925
+  },
+  {
+   "word": "mushuk",
+   "start": 17.925,
+   "end": 18.497
+  },
+  {
+   "word": "Mushuk",
+   "start": 18.845,
+   "end": 19.402
+  },
+  {
+   "word": "Xuddi",
+   "start": 19.628,
+   "end": 20.019
+  },
+  {
+   "word": "Vivi",
+   "start": 20.019,
+   "end": 20.409
+  },
+  {
+   "word": "kabi",
+   "start": 20.409,
+   "end": 20.8
+  },
+  {
+   "word": "Uchinchi",
+   "start": 21.271,
+   "end": 21.576
+  },
+  {
+   "word": "poisson",
+   "start": 21.586,
+   "end": 21.79
+  },
+  {
+   "word": "Zaharmi",
+   "start": 22.173,
+   "end": 22.383
+  },
+  {
+   "word": "yoki",
+   "start": 22.383,
+   "end": 22.522
+  },
+  {
+   "word": "baliq",
+   "start": 22.522,
+   "end": 22.662
+  },
+  {
+   "word": "Baliq",
+   "start": 23.043,
+   "end": 24.563
+  },
+  {
+   "word": "Zahar",
+   "start": 24.868,
+   "end": 25.187
+  },
+  {
+   "word": "esa",
+   "start": 25.187,
+   "end": 25.506
+  },
+  {
+   "word": "poison",
+   "start": 25.772,
+   "end": 26.561
+  },
+  {
+   "word": "bitta",
+   "start": 26.858,
+   "end": 27.058
+  },
+  {
+   "word": "s",
+   "start": 27.058,
+   "end": 27.159
+  },
+  {
+   "word": "bilan",
+   "start": 27.159,
+   "end": 27.359
+  },
+  {
+   "word": "Natijangizni",
+   "start": 27.639,
+   "end": 29.394
+  },
+  {
+   "word": "izohda",
+   "start": 29.394,
+   "end": 30.149
+  },
+  {
+   "word": "yozing",
+   "start": 30.149,
+   "end": 30.653
+  },
+  {
+   "word": "uchdan",
+   "start": 31.032,
+   "end": 31.459
+  },
+  {
+   "word": "nechta",
+   "start": 31.459,
+   "end": 31.886
+  },
+  {
+   "word": "Bunday",
+   "start": 32.325,
+   "end": 32.699
+  },
+  {
+   "word": "tuzoqlarni",
+   "start": 32.699,
+   "end": 33.446
+  },
+  {
+   "word": "Vuala'da",
+   "start": 33.446,
+   "end": 34.007
+  },
+  {
+   "word": "o'rganing",
+   "start": 34.007,
+   "end": 34.567
+  }
+ ]
+}
