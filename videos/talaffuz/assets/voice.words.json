@@ -1,0 +1,295 @@
+{
+ "source": "recording:voice.mp3",
+ "precision": "silence",
+ "offset": 0,
+ "duration": 29.6,
+ "sentences": [
+  {
+   "text": "Bu uchta so'zni deyarli hamma noto'g'ri o'qiydi.",
+   "start": 0,
+   "end": 2.974
+  },
+  {
+   "text": "Birinchisi: Paris emas, Pari.",
+   "start": 3.466,
+   "end": 6.127
+  },
+  {
+   "text": "Oxiridagi S o'qilmaydi.",
+   "start": 6.642,
+   "end": 9.586
+  },
+  {
+   "text": "Ikkinchisi: Monsiyer emas, Monsieur.",
+   "start": 10.107,
+   "end": 13.15
+  },
+  {
+   "text": "Uchinchisi: Kruassant emas, croissant.",
+   "start": 13.618,
+   "end": 15.561
+  },
+  {
+   "text": "Nechtasini to'g'ri aytardingiz?",
+   "start": 16.14,
+   "end": 17.688
+  },
+  {
+   "text": "Izohga Bonjour deb yozing.",
+   "start": 18.148,
+   "end": 20.048
+  },
+  {
+   "text": "Kanalga obuna bo'ling, videoga layk bosing.",
+   "start": 20.491,
+   "end": 23.235
+  },
+  {
+   "text": "Voila ilovasi Telegramda ham bor: Voila AI bot.",
+   "start": 23.603,
+   "end": 27.382
+  },
+  {
+   "text": "Foydali bo'lsa, saqlab qo'ying.",
+   "start": 27.692,
+   "end": 29.382
+  }
+ ],
+ "words": [
+  {
+   "word": "Bu",
+   "start": 0,
+   "end": 0.186
+  },
+  {
+   "word": "uchta",
+   "start": 0.186,
+   "end": 0.558
+  },
+  {
+   "word": "so'zni",
+   "start": 0.558,
+   "end": 0.929
+  },
+  {
+   "word": "deyarli",
+   "start": 0.929,
+   "end": 1.301
+  },
+  {
+   "word": "hamma",
+   "start": 1.301,
+   "end": 1.673
+  },
+  {
+   "word": "noto'g'ri",
+   "start": 1.673,
+   "end": 2.416
+  },
+  {
+   "word": "o'qiydi",
+   "start": 2.416,
+   "end": 2.974
+  },
+  {
+   "word": "Birinchisi",
+   "start": 3.466,
+   "end": 4.051
+  },
+  {
+   "word": "Paris",
+   "start": 4.583,
+   "end": 4.964
+  },
+  {
+   "word": "emas",
+   "start": 4.964,
+   "end": 5.344
+  },
+  {
+   "word": "Pari",
+   "start": 5.799,
+   "end": 6.127
+  },
+  {
+   "word": "Oxiridagi",
+   "start": 6.642,
+   "end": 7.838
+  },
+  {
+   "word": "S",
+   "start": 7.838,
+   "end": 8.077
+  },
+  {
+   "word": "o'qilmaydi",
+   "start": 8.077,
+   "end": 9.586
+  },
+  {
+   "word": "Ikkinchisi",
+   "start": 10.107,
+   "end": 11.008
+  },
+  {
+   "word": "Monsiyer",
+   "start": 11.471,
+   "end": 11.712
+  },
+  {
+   "word": "emas",
+   "start": 11.712,
+   "end": 11.953
+  },
+  {
+   "word": "Monsieur",
+   "start": 12.476,
+   "end": 13.15
+  },
+  {
+   "word": "Uchinchisi",
+   "start": 13.618,
+   "end": 14.227
+  },
+  {
+   "word": "Kruassant",
+   "start": 14.227,
+   "end": 14.532
+  },
+  {
+   "word": "emas",
+   "start": 14.532,
+   "end": 15.249
+  },
+  {
+   "word": "croissant",
+   "start": 15.249,
+   "end": 15.561
+  },
+  {
+   "word": "Nechtasini",
+   "start": 16.14,
+   "end": 16.703
+  },
+  {
+   "word": "to'g'ri",
+   "start": 16.703,
+   "end": 17.125
+  },
+  {
+   "word": "aytardingiz",
+   "start": 17.125,
+   "end": 17.688
+  },
+  {
+   "word": "Izohga",
+   "start": 18.148,
+   "end": 18.861
+  },
+  {
+   "word": "Bonjour",
+   "start": 18.861,
+   "end": 19.336
+  },
+  {
+   "word": "deb",
+   "start": 19.336,
+   "end": 19.573
+  },
+  {
+   "word": "yozing",
+   "start": 19.573,
+   "end": 20.048
+  },
+  {
+   "word": "Kanalga",
+   "start": 20.491,
+   "end": 21.075
+  },
+  {
+   "word": "obuna",
+   "start": 21.075,
+   "end": 21.659
+  },
+  {
+   "word": "bo'ling",
+   "start": 21.659,
+   "end": 22.048
+  },
+  {
+   "word": "videoga",
+   "start": 22.067,
+   "end": 22.651
+  },
+  {
+   "word": "layk",
+   "start": 22.651,
+   "end": 22.846
+  },
+  {
+   "word": "bosing",
+   "start": 22.846,
+   "end": 23.235
+  },
+  {
+   "word": "Voila",
+   "start": 23.603,
+   "end": 23.952
+  },
+  {
+   "word": "ilovasi",
+   "start": 23.952,
+   "end": 24.651
+  },
+  {
+   "word": "Telegramda",
+   "start": 24.651,
+   "end": 25.35
+  },
+  {
+   "word": "ham",
+   "start": 25.35,
+   "end": 25.524
+  },
+  {
+   "word": "bor",
+   "start": 25.524,
+   "end": 25.699
+  },
+  {
+   "word": "Voila",
+   "start": 26.033,
+   "end": 26.708
+  },
+  {
+   "word": "AI",
+   "start": 26.708,
+   "end": 27.045
+  },
+  {
+   "word": "bot",
+   "start": 27.045,
+   "end": 27.382
+  },
+  {
+   "word": "Foydali",
+   "start": 27.692,
+   "end": 28.249
+  },
+  {
+   "word": "bo'lsa",
+   "start": 28.249,
+   "end": 28.621
+  },
+  {
+   "word": "saqlab",
+   "start": 28.639,
+   "end": 29.011
+  },
+  {
+   "word": "qo'ying",
+   "start": 29.011,
+   "end": 29.382
+  }
+ ]
+}
