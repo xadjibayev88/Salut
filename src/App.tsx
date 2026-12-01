@@ -60,9 +60,26 @@ function useMedia(q: string): boolean {
 const Loading = () => <div className="page-loading" aria-busy="true" />;
 
 /** Sahifa ichi: faqat id/onStart o'zgarsa chiziladi (ko'rsatish/yashirish uni qayta chizmaydi). */
+/** Pastki menyuda yo'q sahifalar (TOPIK, Lug'at, Ilova haqida, Admin) uchun tepada «Orqaga» — qaysi bo'limga qaytadi. */
+const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile' };
+const BACK_LABEL: Partial<Record<Tab, string>> = { practice: 'Mashqlar', profile: 'Profil' };
+
 const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id: Tab; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
+  const backTo = BACK_TO[id];
   return (
     <Suspense fallback={<Loading />}>
+      {backTo && (
+        <button
+          type="button"
+          className="page-back"
+          onClick={() => {
+            stopSpeaking();
+            location.hash = `#/${backTo}`;
+          }}
+        >
+          <span aria-hidden="true">←</span> {BACK_LABEL[backTo] ?? 'Orqaga'}
+        </button>
+      )}
       {id === 'learn' && <Learn onStart={onStart} />}
       {id === 'tutor' && <Tutor />}
       {id === 'practice' && <Practice onStart={onStart} />}
@@ -119,6 +136,7 @@ const Pane = memo(function Pane({ id, on, dir, onStart, onManageAiConsent }: { i
 }, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.onStart === b.onStart && a.onManageAiConsent === b.onManageAiConsent);
 
 import { initAds, loadAdsense, maybeInterstitial, setImmersive } from './engine/ads';
+import { stopSpeaking } from './engine/audio';
 
 type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin';
 
@@ -194,6 +212,21 @@ export function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
 
+  // Boshqa sahifaga o'tilganda o'qilayotgan ovoz (tinglash, lug'at, dialog) to'xtaydi.
+  useEffect(() => stopSpeaking(), [tab]);
+  // Dars/mashq ochiq bo'lsa, telefonning «orqaga» tugmasi ilovadan chiqarmaydi — darsni yopadi.
+  const sessionOpen = useRef(false);
+  useEffect(() => {
+    const on = () => {
+      if (!sessionOpen.current) return;
+      sessionOpen.current = false;
+      stopSpeaking();
+      setSession(null);
+    };
+    window.addEventListener('popstate', on);
+    return () => window.removeEventListener('popstate', on);
+  }, []);
+
   // Reklama: obuna holatiga qarab yoqiladi/o'chiriladi; dars paytida banner yashiriladi.
   useEffect(() => {
     void initAds(premium);
@@ -231,6 +264,11 @@ export function App() {
       setBlocked(true);
       return;
     }
+    stopSpeaking();
+    if (!sessionOpen.current) {
+      sessionOpen.current = true;
+      history.pushState({ session: 1 }, '', location.href);
+    }
     setSession(c);
   };
   startRef.current = start;
@@ -255,7 +293,12 @@ export function App() {
       <Session
         config={session}
         onExit={(completed?: boolean) => {
+          stopSpeaking();
           setSession(null);
+          if (sessionOpen.current) {
+            sessionOpen.current = false;
+            if ((history.state as { session?: number } | null)?.session) history.back();
+          }
           if (completed) void maybeInterstitial();
         }}
       />
