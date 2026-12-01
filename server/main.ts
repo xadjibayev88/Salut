@@ -7,7 +7,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { telegramBotId } from './accounts.ts';
-import { collectStats, recordVisit, statsTokenOk, type VisitSource } from './stats.ts';
+import { collectStats, dashSigOk, recordVisit, statsTokenOk, type VisitSource } from './stats.ts';
 import { startTgLogin, takeTgLogin, tgLoginStatus } from './tglogin.ts';
 import { clearCookie, createSessionToken, currentAiSubject, currentUserId, deleteUser, getProgress, getUser, login, putProgress, register, sessionCookie, upsertGoogleUser, verifyGoogleIdToken, upsertSocialUser, verifyAppleIdToken, verifyFacebookToken, verifyTelegramLogin, verifyTelegramWebApp } from './accounts.ts';
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
@@ -392,7 +392,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
 
   // Ikkinchi ilovaning boti shu raqamlarni oladi (umumiy STATS_TOKEN bilan).
   'GET /api/stats/peer': (req, res) => {
-    if (!statsTokenOk(req.headers.authorization)) return json(res, 403, { message: "Ruxsat yo'q" });
+    if (!statsTokenOk(req.headers.authorization) && !dashSigOk(req.headers['x-apex-dash'], '/api/stats/peer')) return json(res, 403, { message: "Ruxsat yo'q" });
     json(res, 200, collectStats());
   },
 
