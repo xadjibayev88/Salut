@@ -224,6 +224,9 @@ function meText(userId: string): string {
 
 /** Faqat admin chatida ko'rinadigan doimiy pastki tugma. */
 export const ADMIN_STATS_BUTTON = '📊 Statistika';
+export const ADMIN_DASH_BUTTON = '📈 Dashboard';
+/** Admin paneli bot ichida Mini App bo'lib ochiladi (faqat admin chatlariga yuboriladi; ma'lumot initData bilan tekshiriladi). */
+export const dashboardKb = () => ({ inline_keyboard: [[{ text: '📊 Dashboard ochish', web_app: { url: `${appUrl()}/admin-dashboard.html` } }]] });
 /** Pastki doimiy menyu tugmalari (matni bo'yicha ushlanadi). */
 export const MENU = {
   app: '🚀 Ilovani ochish',
@@ -243,10 +246,9 @@ function menuKb(admin: boolean) {
     [{ text: MENU.plans }, { text: MENU.me }],
     HAS_DICT ? [{ text: MENU.dict }, { text: MENU.help }] : [{ text: MENU.help }],
   ];
-  if (admin) rows.push([{ text: ADMIN_STATS_BUTTON }]);
+  if (admin) rows.push([{ text: ADMIN_STATS_BUTTON }, { text: ADMIN_DASH_BUTTON }]);
   return { keyboard: rows, resize_keyboard: true, is_persistent: true, input_field_placeholder: HAS_DICT ? "So'z yozing yoki menyudan tanlang" : 'Menyudan tanlang' };
 }
-const adminKb = () => menuKb(true);
 
 function helpText(): string {
   return [
@@ -349,8 +351,12 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
       if (!adminChats().includes(chat)) return; // faqat admin — boshqalarga hech narsa ko'rinmaydi
       void tg('sendChatAction', { chat_id: chat, action: 'typing' }).catch(() => {});
       const stats = statsText(collectStats(), await fetchPeerStats());
-      await send(chat, stats, { reply_markup: adminKb() });
+      await send(chat, stats, { reply_markup: menuKb(true) });
       return;
+    }
+    if (text === '/dashboard' || text === '/panel' || text === ADMIN_DASH_BUTTON) {
+      if (!adminChats().includes(chat)) return;
+      return send(chat, "📊 Boshqaruv paneli — onlayn, ro'yxatdan o'tganlar (Google/Telegram), obunalar, dars qilganlar.", { reply_markup: dashboardKb() });
     }
     if (text === '/me' || text === MENU.me) return send(chat, meText(userOf(from)), { reply_markup: mainKb() });
     if (text === MENU.plans) return send(chat, plansText(), { reply_markup: plansKb() });
@@ -573,7 +579,7 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
     await tg('setMyCommands', { commands: [{ command: 'start', description: '🚀 Boshlash va ilovaga kirish' }, { command: 'plans', description: '💎 Super tariflari' }, { command: 'me', description: '👤 Mening obunam' }, { command: 'menu', description: '⌨️ Menyu' }, { command: 'help', description: '❓ Yordam' }] }).catch(() => {});
     // Admin chatida qo'shimcha /stats buyrug'i va doimiy «📊 Statistika» tugmasi (boshqalar ko'rmaydi).
     for (const chat of adminChats()) {
-      await tg('setMyCommands', { commands: [...[{ command: 'start', description: '🚀 Boshlash va ilovaga kirish' }, { command: 'plans', description: '💎 Super tariflari' }, { command: 'me', description: '👤 Mening obunam' }, { command: 'menu', description: '⌨️ Menyu' }, { command: 'help', description: '❓ Yordam' }], { command: 'stats', description: '📊 Statistika (admin)' }], scope: { type: 'chat', chat_id: chat } }).catch(() => {});
+      await tg('setMyCommands', { commands: [...[{ command: 'start', description: '🚀 Boshlash va ilovaga kirish' }, { command: 'plans', description: '💎 Super tariflari' }, { command: 'me', description: '👤 Mening obunam' }, { command: 'menu', description: '⌨️ Menyu' }, { command: 'help', description: '❓ Yordam' }], { command: 'stats', description: '📊 Statistika (admin)' }, { command: 'dashboard', description: '📈 Dashboard (admin)' }], scope: { type: 'chat', chat_id: chat } }).catch(() => {});
       if (!dashOf(chat)?.message_id) await tg('sendMessage', { chat_id: chat, text: '🔐 Admin paneli: «📊 Statistika» tugmasini bosing — hozirgi statistika keladi.', reply_markup: menuKb(true) }).catch(() => {});
     }
     let offset = 0;
