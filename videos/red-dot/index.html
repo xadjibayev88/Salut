@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Voila — Kuniga 5 daqiqa</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/warm-luminance.mp3","name":"warm-luminance","start":0,"bpm":121,"confidence":0.672,"usable":true,"looped":false,"duration":26,"beats":[0.504,1,1.496,1.992,2.488,2.984,3.479,3.975,4.471,4.967,5.463,5.959,6.455,6.95,7.446,7.942,8.438,8.934,9.43,9.926,10.421,10.917,11.413,11.909,12.405,12.901,13.397,13.892,14.388,14.884,15.38,15.876,16.372,16.868,17.363,17.859,18.355,18.851,19.347,19.843,20.339,20.834,21.33,21.826,22.322,22.818,23.314,23.81,24.305,24.801,25.297,25.793,26.289,26.785,27.281,27.776,28.272,28.768,29.264,29.76,30.256,30.752,31.247,31.743,32.239,32.735,33.231,33.727,34.223,34.718,35.214,35.71],"downbeats":[0.504,2.488,4.471,6.455,8.438,10.421,12.405,14.388,16.372,18.355,20.339,22.322,24.305,26.289,28.272,30.256,32.239,34.223],"sections":[{"start":0,"end":2.488,"energy":0.256},{"start":2.488,"end":44.14,"energy":0.791}],"drops":[]}</script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/om.js"></script>
 <script src="assets/kit.js"></script>
@@ -92,8 +93,10 @@
 </head>
 <body>
 <div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="26" data-track-index="8" data-volume="1"></audio>
   <audio id="om-voice" src="assets/voice.wav" data-start="0.3" data-duration="23.92" data-track-index="9" data-volume="1"></audio>
   <div class="glow" id="g1"></div><div class="glow" id="g2"></div><div class="glow" id="g3"></div>
+  <div id="flw"></div>
 
   <section class="scene first" id="s1" data-om-id="hook">
     <div class="kick" style="top:330px">KUNIGA ATIGI</div>
@@ -140,6 +143,12 @@
   const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
   OM.music({ src: 'assets/warm-luminance.mp3', start: 0 });
   K.glows(26);
+  const FW = ['bonjour', 'merci', 'à', 'oui', 'chat', 'café', 'ami', 'salut', 'été', 'rêve', 'bien', 'voilà'];
+  const flw = document.getElementById('flw');
+  flw.innerHTML = FW.map((t, i) => `<div class="fl" style="left:${(i * 173) % 900 + 20}px;top:${1950 + (i * 331) % 1900}px;font-size:${44 + (i % 4) * 18}px">${t}</div>`).join('');
+  tl.fromTo('#flw .fl', { y: 0, rotation: (i) => (i % 2 ? -8 : 8) }, { y: -3900, rotation: (i) => (i % 2 ? 8 : -8), duration: 26, ease: 'none' }, 0);
+  // har sahnada sekin kamera yaqinlashuvi
+  [['#s1', 0, 2.3], ['#s2', 2.3, 8.6], ['#s3', 8.6, 15.5], ['#s4', 15.5, 21.1], ['#s5', 21.1, 26]].forEach(([s, a, b]) => tl.fromTo(s, { scale: 1 }, { scale: 1.08, duration: b - a, ease: 'none', immediateRender: false }, a));
 
   // nuqta yo'li: har sahnada bitta "joy"
   const D = '#dot';
@@ -150,7 +159,9 @@
   tl.fromTo('#five', { scale: 1.08 }, { scale: 1, duration: .5 }, 0)
     .fromTo('#sandT', { scaleY: 1 }, { scaleY: .1, duration: 2.2, ease: 'none' }, 0)
     .fromTo('#sandB', { scaleY: .1 }, { scaleY: 1, duration: 2.2, ease: 'none' }, 0)
-    .fromTo(D, { scale: 1 }, { scale: 1.35, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, .2);
+    .fromTo(D, { scale: 1 }, { scale: 1.35, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, .2)
+    .fromTo('#hg', { rotation: 0 }, { rotation: 180, duration: .45, ease: 'power3.inOut' }, 1.0)
+    .fromTo('#five', { rotation: -4 }, { rotation: 4, duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, .5);
   fx('pop', .05, .7);
   K.out('#s1', w(2.0));
   tl.set('#s1', { opacity: 0 }, w(2.0));
@@ -159,6 +170,8 @@
   tl.addLabel('scene:secret', w(2.0)); K.show('#s2', w(2.0), w(8.3));
   tl.to(D, { x: 540, y: 400, scale: .6, duration: .5 }, w(1.75));
   K.inn('#s2 .h', w(2.0));
+  tl.fromTo('#s2 .h', { rotation: -2 }, { rotation: 2, duration: .5, yoyo: true, repeat: 4, ease: 'sine.inOut', immediateRender: false }, w(2.6))
+    .fromTo('#s2 .h .grad', { scale: 1 }, { scale: 1.15, duration: .3, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, w(3.9));
   tl.fromTo('#s2 .h2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, w(4.84));
   const week = document.getElementById('week');
   week.innerHTML = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'].map((d) => `<div><i></i>${d}</div>`).join('');
@@ -187,7 +200,8 @@
   [['#k1', 10.3], ['#k2', 12.46], ['#k3', 13.42]].forEach(([s, t]) => {
     tl.fromTo(s, { x: 260, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, w(t)); fx('pop', w(t), .5);
   });
-  tl.to(D, { y: 470, duration: 3, ease: 'sine.inOut' }, w(9.2));
+  tl.to(D, { y: 470, rotation: 8, duration: .7, yoyo: true, repeat: 7, ease: 'sine.inOut' }, w(9.0));
+  [['#k1', 10.6], ['#k2', 12.5], ['#k3', 13.5]].forEach(([k, t]) => tl.fromTo(k, { borderColor: 'rgba(255,255,255,.22)', scale: 1 }, { borderColor: '#FF8FD0', scale: 1.04, duration: .4, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, w(t)));
   K.out('#s3', w(15.2));
 
   // 4 — 6 daraja: nuqta har birini yoqadi
@@ -212,7 +226,8 @@
   tl.fromTo('#cnt', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, w(15.8))
     .fromTo('#nx', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, w(19.24))
       .to(D, { x: 540, y: 1720, duration: .45, ease: 'power3.inOut' }, w(19.0))
-    .fromTo(D, { scale: 1 }, { scale: 1.4, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, w(19.5));
+    .fromTo(D, { scale: 1 }, { scale: 1.4, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, w(19.5))
+    .fromTo('#nx', { scale: 1 }, { scale: 1.08, duration: .3, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, w(19.7));
   fx('success', w(18.4), .6); fx('swish', w(19.24), .5);
   K.out('#s4', w(20.8));
 
