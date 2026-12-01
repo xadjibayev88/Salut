@@ -246,10 +246,7 @@ async function notifyAdmin(text: string) {
 }
 
 // ---------- Yo'nalishlar ----------
-// Google bilan kirish: GOOGLE_CLIENT_ID o'rnatilmagan bo'lsa — egasining umumiy OAuth Web client ID'si (ApexTrader bilan bir xil).
-// Client ID maxfiy emas (brauzerga baribir ochiq yuboriladi); tokenning «aud» maydoni shu ID bilan tekshiriladi.
-const DEFAULT_GOOGLE_CLIENT_ID = '1073299607975-q2q57vv1q5h2b5go2ssb5crplhvmnl5n.apps.googleusercontent.com';
-const googleClientIds = () => (env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID).split(',').map((v) => v.trim()).filter(Boolean);
+const googleClientIds = () => (env.GOOGLE_CLIENT_ID ?? '').split(',').map((v) => v.trim()).filter(Boolean);
 const isSecure = (req: IncomingMessage) =>
   (TRUST_PROXY && String(req.headers['x-forwarded-proto'] ?? '').startsWith('https')) || (env.PUBLIC_ORIGIN ?? '').startsWith('https://');
 const publicOrigin = (req: IncomingMessage) => env.PUBLIC_ORIGIN || `${isSecure(req) ? 'https' : 'http'}://${req.headers.host ?? 'localhost'}`;

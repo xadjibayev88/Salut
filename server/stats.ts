@@ -197,14 +197,15 @@ export function statsTokenOk(header: string | undefined): boolean {
   return given.length === exp.length && timingSafeEqual(given, exp);
 }
 
-// ApexTrader admin dashboard'i so'rovni Ed25519 bilan imzolaydi; bu yerda faqat ochiq kalit turadi (maxfiy emas).
+// ApexTrader admin dashboard'i so'rovni Ed25519 bilan imzolaydi; bu yerda faqat OCHIQ kalit turadi (DASH_PUBLIC_KEY, maxfiy emas —
+// ApexTrader'ning /api/dash-key manzilida ko'rinadi).
 // Sarlavha: x-apex-dash: <unix ms>.<base64 imzo>, imzolangan matn: "<unix ms>:<yo'l>". 2 daqiqadan eski so'rov rad etiladi.
-const DASH_PUBLIC_KEY = 'c1wFrbz2ggfZkISfExQRYcgv2lcMgILnmEKmDjWU524=';
+const dashPublicKey = () => (process.env.DASH_PUBLIC_KEY ?? '').trim();
 const dashKeys = new Map<string, ReturnType<typeof createPublicKey>>();
-export function dashSigOk(header: string | string[] | undefined, path: string, now = Date.now(), pub = DASH_PUBLIC_KEY): boolean {
+export function dashSigOk(header: string | string[] | undefined, path: string, now = Date.now(), pub = dashPublicKey()): boolean {
   const h = Array.isArray(header) ? header[0] : header;
   const m = /^(\d{13})\.([A-Za-z0-9+/=]{80,100})$/.exec(h ?? '');
-  if (!m || Math.abs(now - Number(m[1])) > 120_000) return false;
+  if (!m || !pub || Math.abs(now - Number(m[1])) > 120_000) return false;
   try {
     let key = dashKeys.get(pub);
     if (!key) dashKeys.set(pub, (key = createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(pub, 'base64')]), format: 'der', type: 'spki' })));
