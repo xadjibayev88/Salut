@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:02,416
+Bu uchta so'zni deyarli hamma noto'g'ri
+
+2
+00:00:02,416 --> 00:00:02,974
+o'qiydi
+
+3
+00:00:03,466 --> 00:00:06,127
+Birinchisi Paris emas Pari
+
+4
+00:00:06,642 --> 00:00:09,586
+Oxiridagi S o'qilmaydi
+
+5
+00:00:10,107 --> 00:00:13,150
+Ikkinchisi Monsiyer emas Monsieur
+
+6
+00:00:13,618 --> 00:00:15,561
+Uchinchisi Kruassant emas croissant
+
+7
+00:00:16,140 --> 00:00:17,688
+Nechtasini to'g'ri aytardingiz?
+
+8
+00:00:18,148 --> 00:00:20,048
+Izohga Bonjour deb yozing
+
+9
+00:00:20,491 --> 00:00:22,048
+Kanalga obuna bo'ling
+
+10
+00:00:22,067 --> 00:00:23,235
+videoga layk bosing
+
+11
+00:00:23,603 --> 00:00:25,699
+Voila ilovasi Telegramda ham bor
+
+12
+00:00:26,033 --> 00:00:27,382
+Voila AI bot
+
+13
+00:00:27,692 --> 00:00:29,382
+Foydali bo'lsa saqlab qo'ying

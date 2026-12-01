@@ -178,14 +178,14 @@
   // fon: sekin aylanib suzuvchi kichik gradient kartalar (ref-19)
   const orb = document.getElementById('orb');
   const OC = ['g1', 'g2', 'g3'];
-  orb.innerHTML = Array.from({ length: 8 }, (_, i) => `<div class="gc ${OC[i % 3]}" style="width:120px;height:150px;border-radius:26px;opacity:.28;left:${[60, 860, 140, 900, 40, 820, 300, 640][i]}px;top:${[180, 260, 1500, 1560, 1100, 1000, 1760, 1700][i]}px"></div>`).join('');
-  tl.fromTo('#orb .gc', { y: 0, rotation: (i) => (i % 2 ? -10 : 10) }, { y: (i) => (i % 2 ? -260 : -180), rotation: (i) => (i % 2 ? 10 : -10), duration: END, ease: 'none' }, 0);
+  orb.innerHTML = Array.from({ length: 8 }, (_, i) => `<div class="gc ${OC[i % 3]}" style="width:120px;height:150px;border-radius:26px;opacity:.5;left:${[60, 860, 140, 900, 40, 820, 300, 640][i]}px;top:${[180, 260, 1500, 1560, 1100, 1000, 1760, 1700][i]}px"></div>`).join('');
+  tl.fromTo('#orb .gc', { y: 0, x: 0, rotation: (i) => (i % 2 ? -18 : 18) }, { y: (i) => (i % 2 ? -900 : -700), x: (i) => (i % 2 ? -120 : 120), rotation: (i) => (i % 2 ? 30 : -30), duration: END, ease: 'none' }, 0);
 
   const SC = [['#s1', 0, w(3.3)], ['#w1', w(3.3), w(8.8)], ['#w2', w(8.8), w(12.4)], ['#w3', w(12.4), w(16.0)], ['#s5', w(16.0), w(20.25)], ['#s6', w(20.25), w(23.45)], ['#s7', w(23.45), w(27.5)], ['#s8', w(27.5), END]];
   SC.forEach(([s, a, b], i) => {
     if (i) { tl.set(s, { opacity: 1 }, a); tl.fromTo(s, { scale: 1.12, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: .45 }, a); fx('swish', a, .45); }
     if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
-    tl.fromTo(s, { y: 0 }, { y: -24, duration: Math.max(.3, b - a - .75), ease: 'none', immediateRender: false }, a + .45);
+    tl.fromTo(s, { y: 0, scale: 1 }, { y: -40, scale: 1.08, duration: Math.max(.3, b - a - .75), ease: 'none', immediateRender: false }, a + .45);
   });
 
   // 1 — hook: kartalar uchib kirib, orbitada aylanadi (frame 0 da hammasi ko'rinadi)
@@ -205,7 +205,9 @@
       .fromTo(`${s} .good`, { x: 300, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, w(good) - .1)
       .fromTo(`${s} .ipa`, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, w(good) + .1)
       .fromTo(`${s} .note`, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .4 }, w(note) + .2)
-      .fromTo(`${s} .good`, { scale: 1 }, { scale: 1.04, duration: .3, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, w(good) + .5);
+      .fromTo(`${s} .good`, { scale: 1 }, { scale: 1.04, duration: .3, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, w(good) + .5)
+      .fromTo(`${s} .fr`, { rotation: -3, y: 0 }, { rotation: 3, y: -20, duration: .6, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, w(a) + .6)
+      .fromTo(`${s} .row`, { y: 0 }, { y: -14, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false, stagger: .15 }, w(good) + .9);
     fx('click', w(bad), .45); fx('success', w(good), .6);
   });
 
