@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[{"id":"endHold","type":"number","label":"Yakun (s)","default":1.2,"min":0.5,"max":6,"step":0.1}]'>
+<head>
+<meta charset="utf-8">
+<title>Voila — Eng qiyin 3 so'z</title>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  /* "Buni o'qiy olasizmi?" — 3 ta eng qiyin so'z, sanoq bilan */
+  #hdr { position:absolute; left:0; right:0; top:200px; text-align:center; font-size:84px; z-index:5; }
+  #lvl { position:absolute; left:50%; top:110px; transform:translateX(-50%); z-index:5; }
+  .wc { position:absolute; left:70px; right:70px; top:470px; height:820px; border-radius:64px; text-align:center; }
+  .wc .no { position:absolute; left:0; right:0; top:46px; font-size:36px; color:var(--muted); letter-spacing:.2em; }
+  .wc .fr { position:absolute; left:0; right:0; top:150px; font-family:"Unbounded"; font-weight:900; color:#fff; white-space:nowrap; }
+  .wc .ipa { position:absolute; left:0; right:0; top:330px; font-size:58px; color:var(--violet); }
+  .wc .em { position:absolute; left:0; right:0; top:440px; font-size:170px; line-height:1; }
+  .wc .uz { position:absolute; left:0; right:0; top:640px; font-size:84px; }
+  #wv { position:absolute; left:330px; top:1330px; width:420px; height:110px; display:flex; align-items:center; justify-content:space-between; }
+  #wv i { width:16px; border-radius:8px; background:linear-gradient(#B49CFF,#FF8FD0); height:24px; }
+  #cd { position:absolute; left:430px; top:1320px; width:220px; height:220px; }
+  #cdn { position:absolute; left:430px; top:1320px; width:220px; line-height:220px; text-align:center; font-size:110px; }
+  #score { position:absolute; left:0; right:0; top:330px; text-align:center; font-size:66px; }
+  #dots { position:absolute; left:290px; top:560px; width:500px; display:flex; justify-content:space-between; }
+  #dots i { width:130px; height:130px; border-radius:50%; border:6px solid var(--line); display:grid; place-items:center; font-style:normal; font-size:60px; }
+  #cm { position:absolute; left:110px; right:110px; top:820px; }
+  .cmt { display:flex; gap:24px; align-items:center; margin-bottom:26px; padding:26px 34px; border-radius:40px; font-size:42px; }
+  .cmt b { width:80px; height:80px; border-radius:50%; flex:none; background:var(--grad); }
+  /* CTA */
+  #sub { position:absolute; left:150px; right:150px; top:620px; height:180px; border-radius:90px; background:var(--grad); color:#1b1240; display:flex; align-items:center; justify-content:center; gap:22px; font-size:56px; }
+  #heart { position:absolute; left:440px; top:900px; width:200px; height:200px; }
+  #lk { position:absolute; left:0; right:0; top:1130px; text-align:center; font-size:50px; color:var(--muted); }
+  #hand { position:absolute; left:620px; top:760px; font-size:120px; z-index:9; }
+  #tg { position:absolute; left:120px; right:120px; top:520px; padding:40px; border-radius:56px; }
+  #tg .top { display:flex; align-items:center; gap:28px; font-size:50px; }
+  #tg .top img { width:130px; height:130px; border-radius:50%; background:#fff; }
+  #tg .top small { display:block; font-size:34px; color:var(--muted); }
+  #tg .msg { margin-top:34px; padding:28px 34px; border-radius:36px; background:rgba(255,255,255,.08); font-size:42px; line-height:1.35; }
+  #tg .btn { margin-top:30px; height:120px; border-radius:60px; background:#229ED9; color:#fff; display:grid; place-items:center; font-size:46px; }
+  #tgh { position:absolute; left:0; right:0; top:300px; text-align:center; font-size:84px; }
+</style>
+<script type="application/json" id="om-cues">{"source":"recording:voice.mp3","precision":"silence","offset":0,"duration":28.32,"words":[
+{"word":"Bu","start":0,"end":0.197},
+{"word":"so'zni","start":0.197,"end":0.591},
+{"word":"o'qiy","start":0.591,"end":0.984},
+{"word":"olsangiz","start":0.984,"end":1.575},
+{"word":"fransuz","start":1.923,"end":2.391},
+{"word":"tilini","start":2.391,"end":3.092},
+{"word":"bilasiz","start":3.092,"end":4.227},
+{"word":"Uch","start":4.609,"end":4.795},
+{"word":"soniya","start":4.795,"end":5.166},
+{"word":"Birinchisi","start":5.559,"end":6.256},
+{"word":"é","start":6.667,"end":6.884},
+{"word":"cureuil","start":6.884,"end":7.318},
+{"word":"Ma'nosi","start":7.576,"end":7.865},
+{"word":"olmaxon","start":7.874,"end":8.163},
+{"word":"Endi","start":8.608,"end":9.31},
+{"word":"qiyinrog'i","start":9.31,"end":10.721},
+{"word":"grenouille","start":11.094,"end":11.643},
+{"word":"Qurbaqa","start":12.11,"end":12.373},
+{"word":"Va","start":12.572,"end":12.785},
+{"word":"eng","start":12.785,"end":12.997},
+{"word":"qiyini","start":12.997,"end":13.423},
+{"word":"serrurerie","start":13.738,"end":14.524},
+{"word":"Bu","start":14.819,"end":15.079},
+{"word":"chilangarlik","start":15.105,"end":16.145},
+{"word":"Nechtasini","start":16.553,"end":17.252},
+{"word":"topdingiz","start":17.252,"end":17.776},
+{"word":"Izohda","start":18.036,"end":18.494},
+{"word":"yozing","start":18.494,"end":18.799},
+{"word":"Kanalga","start":19.213,"end":19.792},
+{"word":"obuna","start":19.792,"end":20.371},
+{"word":"bo'ling","start":20.371,"end":20.757},
+{"word":"videoga","start":20.777,"end":21.356},
+{"word":"layk","start":21.356,"end":21.549},
+{"word":"bosing","start":21.549,"end":21.935},
+{"word":"Voila","start":22.323,"end":22.678},
+{"word":"ilovasi","start":22.678,"end":23.389},
+{"word":"Telegramda","start":23.389,"end":24.1},
+{"word":"ham","start":24.1,"end":24.277},
+{"word":"bor","start":24.277,"end":24.455},
+{"word":"Voila","start":24.666,"end":25.355},
+{"word":"AI","start":25.355,"end":25.699},
+{"word":"bot","start":25.699,"end":26.043},
+{"word":"Foydali","start":26.384,"end":26.95},
+{"word":"bo'lsa","start":26.95,"end":27.328},
+{"word":"saqlab","start":27.347,"end":27.724},
+{"word":"qo'ying","start":27.724,"end":28.102}
+]}</script>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-voice" src="assets/voice.wav" data-start="0" data-duration="28.32" data-track-index="9" data-volume="1"></audio>
+  <div class="glow" id="g1"></div><div class="glow" id="g2"></div><div class="glow" id="g3"></div>
+
+  <section class="scene first" id="s1" data-om-id="words">
+    <div class="pill glass" id="lvl">🇫🇷 FRANSUZCHA · QIYINLIK ★★★</div>
+    <div id="hdr" class="disp">Buni o'qiy <span class="grad">olasizmi?</span></div>
+    <div class="wc glass" id="c1"><div class="no">1 / 3</div><div class="fr" style="font-size:150px">écureuil</div><div class="ipa">[e·ky·ʁœj]</div><div class="em">🐿️</div><div class="uz disp grad">olmaxon</div></div>
+    <div class="wc glass" id="c2"><div class="no">2 / 3</div><div class="fr" style="font-size:128px">grenouille</div><div class="ipa">[ɡʁə·nuj]</div><div class="em">🐸</div><div class="uz disp grad">qurbaqa</div></div>
+    <div class="wc glass" id="c3"><div class="no">3 / 3</div><div class="fr" style="font-size:128px">serrurerie</div><div class="ipa">[sɛ·ʁyʁ·ʁi]</div><div class="em">🔐</div><div class="uz disp grad">chilangarlik</div></div>
+    <svg id="cd" viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="16"/><circle id="cdr" cx="110" cy="110" r="96" fill="none" stroke="#FF8FD0" stroke-width="16" stroke-linecap="round" transform="rotate(-90 110 110)"/></svg>
+    <div id="cdn" class="disp">3</div>
+    <div id="wv"></div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="score">
+    <div id="score" class="disp">Nechtasini <span class="grad">topdingiz?</span></div>
+    <div id="dots"><i>1</i><i>2</i><i>3</i></div>
+    <div id="cm">
+      <div class="cmt glass"><b></b>3/3 — oson ekan 😎</div>
+      <div class="cmt glass"><b></b>serrurerie… 😵 1/3</div>
+      <div class="cmt glass"><b></b>💬 Sizniki? Izohda yozing!</div>
+    </div>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="cta">
+    <div class="disp" style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:84px">Bizga <span class="grad">qo'shiling</span></div>
+    <div id="sub">🔔 Obuna bo'lish</div>
+    <svg id="heart" viewBox="0 0 200 200"><path id="hp" d="M100 175 C40 130 15 100 15 65 C15 35 40 15 65 15 C82 15 94 25 100 38 C106 25 118 15 135 15 C160 15 185 35 185 65 C185 100 160 130 100 175 Z" fill="none" stroke="#FF8FD0" stroke-width="12"/></svg>
+    <div id="lk">videoga layk bosing</div>
+    <div id="hand">👆</div>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="telegram">
+    <div id="tgh" class="disp">Voila <span class="grad">Telegramda</span> ham bor</div>
+    <div id="tg" class="glass" style="top:500px">
+      <div class="top"><img src="assets/vivi.svg" alt=""><div>Voila AI<small>@VoilaAi_bot</small></div></div>
+      <div class="msg">Bonjour! 👋 Men Vivi. Fransuz tilini birga o'rganamizmi?</div>
+      <div class="btn">▶ Boshlash</div>
+    </div>
+  </section>
+
+  <section class="scene endcard" id="s5" data-om-id="end">
+    <div class="icon"><img src="assets/voila-icon.svg" alt=""></div>
+    <div class="name disp grad">Voilà!</div>
+    <div class="line">Fransuz tili · o'zbek tilida</div>
+    <div class="cta pill">🔖 Foydali bo'lsa, saqlab qo'ying</div>
+    <div class="links">@voila_ai.uz · Telegram: @VoilaAi_bot</div>
+  </section>
+</div>
+<script>
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
+  OM.music({ src: 'assets/playful-spark.mp3', start: 0 });
+  const END = w(28.08) + V.endHold;
+  K.glows(END);
+  const SC = [['#s1', 0, w(16.3)], ['#s2', w(16.3), w(19.0)], ['#s3', w(19.0), w(22.15)], ['#s4', w(22.15), w(26.1)], ['#s5', w(26.1), END]];
+  SC.forEach(([s, a, b], i) => {
+    if (i) { tl.set(s, { opacity: 1 }, a); tl.fromTo(s, { scale: 1.12, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: .45 }, a); fx('swish', a, .45); }
+    if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
+  });
+
+  // 1 — so'z kartalari. Frame 0: écureuil + "Buni o'qiy olasizmi?"
+  const C = [['#c1', 0, 5.14, 7.32, 8.12], ['#c2', 8.12, 9.66, 10.62, 12.04], ['#c3', 12.04, 13.44, 14.44, 16.3]];
+  tl.set(['#c2', '#c3'], { opacity: 0 }, 0);
+  tl.set(['#c1 .ipa', '#c1 .em', '#c1 .uz', '#c2 .ipa', '#c2 .em', '#c2 .uz', '#c3 .ipa', '#c3 .em', '#c3 .uz'], { opacity: 0 }, 0);
+  C.forEach(([c, a, say, mean, out], i) => {
+    const A = i ? w(a) : 0;
+    if (i) { tl.set(c, { opacity: 1 }, A); tl.fromTo(c, { x: 1100, rotation: 8 }, { x: 0, rotation: 0, duration: .5 }, A); fx('swish', A, .5); }
+    tl.fromTo(c + ' .fr', { scale: 1.15 }, { scale: 1, duration: .5 }, A)
+      .fromTo(c, { rotation: 0 }, { rotation: (i % 2 ? 1.5 : -1.5), duration: 1.2, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, A + .5)
+      .fromTo(c + ' .ipa', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, w(say))
+      .fromTo(c + ' .fr', { color: '#ffffff' }, { color: '#FF8FD0', duration: .3, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, w(say))
+      .fromTo(c + ' .em', { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .45 }, w(mean) - .1)
+      .fromTo(c + ' .uz', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, w(mean))
+      .fromTo(c + ' .em', { y: 0 }, { y: -20, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, w(mean) + .4);
+    if (i < 2) tl.to(c, { x: -1100, rotation: -8, duration: .35, ease: 'power3.in' }, w(out) - .3).set(c, { opacity: 0 }, w(out) + .05);
+    fx('pop', w(say), .5); fx('success', w(mean), .55);
+  });
+  // sanoq 3-2-1 (birinchi so'z oldidan), keyin talaffuz to'lqini
+  const cdr = document.getElementById('cdr'); const R = 2 * Math.PI * 96; cdr.style.strokeDasharray = R;
+  const cdn = document.getElementById('cdn'); const cc = { v: 3 };
+  tl.fromTo(cdr, { strokeDashoffset: 0 }, { strokeDashoffset: R, duration: w(5.1), ease: 'none' }, 0)
+    .fromTo(cc, { v: 3 }, { v: 0, duration: w(5.1), ease: 'none', onUpdate: () => { cdn.textContent = Math.max(1, Math.ceil(cc.v)); } }, 0)
+    .fromTo('#cdn', { scale: 1.25 }, { scale: 1, duration: .4, repeat: 4, ease: 'power2.out', repeatDelay: Math.max(0, w(5.1) / 5 - .4) }, 0)
+    .set(['#cd', '#cdn'], { opacity: 0 }, w(5.14));
+  [w(3.52), w(4.24)].forEach((t) => fx('click', t, .5));
+  const wv = document.getElementById('wv'); wv.innerHTML = '<i></i>'.repeat(14); const wb = [...wv.children]; const wp = { t: 0 };
+  tl.fromTo('#wv', { opacity: 0 }, { opacity: 1, duration: .2, ease: 'none' }, w(5.14));
+  tl.fromTo(wp, { t: 0 }, { t: 1, duration: w(16.3) - w(5.14), ease: 'none', onUpdate: () => wb.forEach((b, i) => { b.style.height = (20 + Math.abs(Math.sin(wp.t * 90 + i * .7) * Math.sin(wp.t * 23 + i)) * 90) + 'px'; }) }, w(5.14));
+  tl.fromTo('#hdr', { scale: 1 }, { scale: 1.06, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, .3)
+    .fromTo('#lvl', { y: 0 }, { y: -10, duration: .6, yoyo: true, repeat: 23, ease: 'sine.inOut', immediateRender: false }, .2);
+  tl.set('#hdr', { textContent: 'Endi qiyinrog\'i 😬' }, w(8.12)).set('#hdr', { textContent: 'Eng qiyini 🔥' }, w(12.04));
+  tl.fromTo('#hdr', { scale: 1.3 }, { scale: 1, duration: .4, immediateRender: false }, w(8.12)).fromTo('#hdr', { scale: 1.3 }, { scale: 1, duration: .4, immediateRender: false }, w(12.04));
+
+  // 2 — natija + izohlar
+  tl.fromTo('#dots i', { scale: 0 }, { scale: 1, duration: .4, stagger: .15 }, w(16.6))
+    .to('#dots i', { backgroundColor: 'rgba(255,143,208,.25)', borderColor: '#FF8FD0', duration: .25, stagger: .25, ease: 'none' }, w(17.0))
+    .fromTo('.cmt', { x: 400, opacity: 0 }, { x: 0, opacity: 1, duration: .4, stagger: .3 }, w(17.2));
+  fx('pop', w(16.6), .5); fx('ping', w(17.92), .6);
+
+  // 3 — obuna + layk
+  const hp = document.getElementById('hp'); const HL = hp.getTotalLength(); hp.style.strokeDasharray = HL;
+  tl.fromTo('#sub', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, w(19.1))
+    .fromTo('#hand', { x: 200, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .4 }, w(19.4))
+    .fromTo('#sub', { scale: 1 }, { scale: .94, duration: .1, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false }, w(20.0))
+    .set('#sub', { textContent: '✓ Obuna bo\'ldingiz', background: 'rgba(255,255,255,.12)', color: '#EEF0FF' }, w(20.1))
+    .to('#hand', { x: -120, y: 260, duration: .45, ease: 'power3.inOut' }, w(20.4))
+    .fromTo(hp, { strokeDashoffset: HL }, { strokeDashoffset: 0, duration: .45, ease: 'power2.out' }, w(20.44))
+    .to(hp, { fill: '#FF8FD0', duration: .2, ease: 'none' }, w(21.12))
+    .fromTo('#heart', { scale: 1 }, { scale: 1.3, duration: .18, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, w(21.12))
+    .fromTo('#lk', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, w(20.44));
+  fx('click', w(20.0), .8); fx('pop', w(21.12), .8);
+
+  // 4 — Telegram
+  tl.fromTo('#tg', { y: 300, opacity: 0, rotation: 4 }, { y: 0, opacity: 1, rotation: 0, duration: .5 }, w(22.3))
+    .fromTo('#tg .msg', { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: .4 }, w(23.0))
+    .fromTo('#tg .btn', { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .4 }, w(24.62))
+    .fromTo('#tg .btn', { scale: 1 }, { scale: 1.05, duration: .3, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, w(25.0));
+  fx('ping', w(22.3), .6); fx('pop', w(24.62), .5);
+
+  // 5 — yakun
+  tl.fromTo('#s5 .icon', { scale: .3, rotation: -15 }, { scale: 1, rotation: 0, duration: .55 }, w(26.1))
+    .fromTo('#s5 .name', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, w(26.2))
+    .fromTo('#s5 .line', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, w(26.4))
+    .fromTo('#s5 .cta', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, w(26.5))
+    .fromTo('#s5 .links', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, w(26.8))
+    .fromTo('#s5 .icon', { y: 0 }, { y: -26, duration: .9, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, w(26.7))
+    .to({}, { duration: .01 }, END);
+  fx('shine', w(26.1), .8);
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>

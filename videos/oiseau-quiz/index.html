@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[
+  {"id":"link","type":"string","label":"Havola","default":"voila-fr.up.railway.app"},
+  {"id":"endHold","type":"number","label":"Yakun (s)","default":1.5,"min":0.5,"max":6,"step":0.1,"group":"Ritm"}
+]'>
+<head>
+<meta charset="utf-8">
+<title>Voilà! — oiseau</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/bright-step.mp3","name":"bright-step","start":9.36,"bpm":118,"confidence":0.739,"usable":true,"looped":false,"duration":28,"beats":[0.004,0.513,1.021,1.53,2.038,2.547,3.055,3.564,4.072,4.581,5.089,5.598,6.106,6.615,7.123,7.631,8.14,8.648,9.157,9.665,10.174,10.682,11.191,11.699,12.208,12.716,13.225,13.733,14.242,14.75,15.259,15.767,16.276,16.784,17.292,17.801,18.309,18.818,19.326,19.835,20.343,20.852,21.36,21.869,22.377,22.886,23.394,23.903,24.411,24.92,25.428,25.936,26.445,26.953,27.462,27.97,28.479,28.987,29.496,30.004,30.513,31.021,31.53,32.038,32.547,33.055,33.564,34.072,34.581,35.089,35.597,36.106,36.614,37.123,37.631],"downbeats":[0.004,2.038,4.072,6.106,8.14,10.174,12.208,14.242,16.276,18.309,20.343,22.377,24.411,26.445,28.479,30.513,32.547,34.581,36.614],"sections":[{"start":0,"end":81.36,"energy":1}],"drops":[]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #s1 .q { position:absolute; left:0; right:0; top:260px; text-align:center; font-size:84px; }
+  #tiny { position:absolute; left:0; right:0; top:900px; text-align:center; font-family:"Unbounded"; font-weight:900; font-size:220px; letter-spacing:.02em; color:#fff; }
+  #tiny u { text-decoration:none; border-bottom:14px solid var(--pink); }
+
+  #tiles { position:absolute; left:60px; right:60px; top:600px; display:flex; gap:18px; justify-content:center; }
+  .tile { width:146px; height:190px; border-radius:36px; display:grid; place-items:center; font-family:"Unbounded"; font-weight:900; font-size:110px; color:#fff; position:relative; }
+  .tile.v { box-shadow:0 0 0 0 rgba(255,143,208,0); }
+  .tile .x { position:absolute; left:10px; right:10px; top:50%; height:12px; border-radius:6px; background:var(--pink); transform-origin:0 50%; transform:scaleX(0) rotate(-14deg); }
+  #count6 { position:absolute; left:0; right:0; top:330px; text-align:center; font-size:72px; font-weight:800; }
+  #timer { position:absolute; left:340px; top:950px; width:400px; height:400px; }
+  #tnum { position:absolute; left:340px; top:950px; width:400px; height:400px; display:grid; place-items:center; font-family:"Unbounded"; font-weight:900; font-size:220px; }
+  #hint { position:absolute; left:0; right:0; top:1460px; text-align:center; font-size:50px; font-weight:800; color:var(--muted); }
+
+  #ans { position:absolute; left:0; right:0; top:560px; text-align:center; font-size:250px; }
+  #ipa { position:absolute; left:0; right:0; top:860px; text-align:center; font-size:60px; color:var(--muted); font-weight:700; }
+  #mean { position:absolute; left:50%; top:1020px; transform:translateX(-50%); font-size:64px; background:var(--grad); color:#1b1240; font-weight:800; }
+  #bird { position:absolute; left:440px; top:1240px; width:200px; height:200px; }
+
+  #s4 .head { position:absolute; left:0; right:0; top:260px; text-align:center; font-size:80px; }
+  #map { position:absolute; left:110px; right:110px; top:1000px; display:flex; flex-direction:column; gap:24px; }
+  .mp { display:flex; align-items:center; justify-content:space-between; padding:24px 44px; border-radius:40px; font-family:"Unbounded"; font-weight:900; font-size:70px; }
+  .mp .a { color:#fff; } .mp .b { color:var(--pink); } .mp .arr { color:var(--muted); font-size:56px; }
+
+  #s5 .head { position:absolute; left:80px; top:300px; font-size:110px; }
+  #cbox { position:absolute; left:70px; right:70px; top:900px; padding:40px 44px; border-radius:44px; }
+  #cbox .who { font-size:38px; color:var(--muted); font-weight:700; }
+  #ctext { font-size:72px; font-weight:800; margin-top:14px; min-height:90px; color:#fff; }
+  #c2 { position:absolute; left:70px; right:200px; top:1220px; padding:30px 40px; border-radius:40px; font-size:52px; font-weight:800; }
+  #c3 { position:absolute; left:200px; right:70px; top:1400px; padding:30px 40px; border-radius:40px; font-size:52px; font-weight:800; }
+
+  #ph6 { left:260px; top:560px; }
+  #s6 .head { position:absolute; left:0; right:0; top:220px; text-align:center; font-size:88px; }
+  #orb7 { left:340px; top:470px; width:400px; height:400px; }
+</style>
+<script type="application/json" id="om-cues">{"source":"recording:voice.mp3","precision":"silence","offset":0,"duration":24.96,"words":[
+{"word":"Bu","start":0,"end":0.185},
+{"word":"so'zni","start":0.185,"end":0.555},
+{"word":"o'qiy","start":0.555,"end":0.924},
+{"word":"olasizmi","start":0.924,"end":1.664},
+{"word":"Olti","start":2.097,"end":2.444},
+{"word":"harf","start":2.444,"end":2.618},
+{"word":"Uch","start":3.171,"end":3.428},
+{"word":"soniya","start":3.428,"end":3.942},
+{"word":"vaqtingiz","start":3.942,"end":5.304},
+{"word":"bor","start":5.304,"end":5.561},
+{"word":"Uch","start":6.075,"end":6.432},
+{"word":"ikki","start":6.477,"end":7.303},
+{"word":"bir","start":7.348,"end":7.497},
+{"word":"Javob","start":8.195,"end":8.827},
+{"word":"uazo","start":9.155,"end":9.725},
+{"word":"qush","start":10.133,"end":10.307},
+{"word":"degani","start":10.307,"end":10.827},
+{"word":"Unda","start":11.33,"end":11.754},
+{"word":"beshta","start":11.754,"end":12.178},
+{"word":"unli","start":12.178,"end":12.602},
+{"word":"bor","start":12.602,"end":12.814},
+{"word":"a","start":13.306,"end":13.65},
+{"word":"e","start":13.987,"end":14.341},
+{"word":"i","start":14.635,"end":14.929},
+{"word":"o","start":15.242,"end":15.507},
+{"word":"u","start":15.775,"end":15.956},
+{"word":"lekin","start":16.196,"end":16.591},
+{"word":"hech","start":16.591,"end":16.789},
+{"word":"biri","start":16.789,"end":17.184},
+{"word":"yozilganidek","start":17.184,"end":18.172},
+{"word":"o'qilmaydi","start":18.172,"end":18.963},
+{"word":"Siz","start":19.44,"end":19.612},
+{"word":"qanday","start":19.612,"end":19.956},
+{"word":"o'qidingiz","start":19.956,"end":20.645},
+{"word":"Izohda","start":21.001,"end":21.459},
+{"word":"yozing","start":21.459,"end":21.765},
+{"word":"Fransuzchani","start":22.481,"end":23.303},
+{"word":"Vuala","start":23.303,"end":23.714},
+{"word":"bilan","start":23.714,"end":24.125},
+{"word":"o'rganing","start":24.125,"end":24.742}
+]}</script>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="28" data-track-index="8" data-volume="1"></audio>
+  <audio id="om-voice" src="assets/voice.wav" data-start="0.3" data-duration="24.96" data-track-index="9" data-volume="1"></audio>
+  <div class="glow" id="g1"></div><div class="glow" id="g2"></div><div class="glow" id="g3"></div>
+
+  <section class="scene first" id="s1" data-om-id="hook">
+    <div class="q disp"><span class="mask"><span>Buni o'qiy</span></span><br><span class="mask"><span class="grad">olasizmi?</span></span></div>
+    <div id="tiny" data-om-id="word"><u>oiseau</u></div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="quiz">
+    <div id="count6" class="grad disp">6 harf · 3 soniya</div>
+    <div id="tiles"><div class="tile glass v">O</div><div class="tile glass v">I</div><div class="tile glass">S</div><div class="tile glass v">E</div><div class="tile glass v">A</div><div class="tile glass v">U</div></div>
+    <svg id="timer" viewBox="0 0 400 400"><circle cx="200" cy="200" r="170" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="22"/>
+      <circle id="ring" cx="200" cy="200" r="170" fill="none" stroke="url(#tg)" stroke-width="22" stroke-linecap="round" transform="rotate(-90 200 200)" stroke-dasharray="1068" stroke-dashoffset="0"/>
+      <defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#B49CFF"/><stop offset="1" stop-color="#FF8FD0"/></linearGradient></defs></svg>
+    <div id="tnum" class="grad">3</div>
+    <div id="hint">💬 javobingizni izohda yozing</div>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="answer">
+    <div id="ans" class="disp grad" data-om-id="answerWord">«uazo»</div>
+    <div id="ipa">[wa·zo]</div>
+    <div class="pill" id="mean">= qush</div>
+    <svg id="bird" viewBox="0 0 64 64"><path d="M8 38c10 0 14-10 24-10 6 0 9 3 12 6l10-4-6 8c0 9-9 16-21 16-9 0-15-5-19-16z" fill="url(#bg2)"/><circle cx="42" cy="34" r="2.6" fill="#1b1240"/><defs><linearGradient id="bg2" x1="0" x2="1"><stop offset="0" stop-color="#B49CFF"/><stop offset="1" stop-color="#FF8FD0"/></linearGradient></defs></svg>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="vowels">
+    <div class="head disp"><span class="mask"><span>5 ta unli —</span></span><br><span class="mask"><span class="grad">hech biri o'zi emas</span></span></div>
+    <div id="tiles4" style="position:absolute;left:60px;right:60px;top:620px;display:flex;gap:18px;justify-content:center"><div class="tile glass">O<i class="x"></i></div><div class="tile glass">I<i class="x"></i></div><div class="tile glass" style="opacity:.35">S</div><div class="tile glass">E<i class="x"></i></div><div class="tile glass">A<i class="x"></i></div><div class="tile glass">U<i class="x"></i></div></div>
+    <div id="map"><div class="mp glass"><span class="a">oi</span><span class="arr">→</span><span class="b">ua</span></div><div class="mp glass"><span class="a">s</span><span class="arr">→</span><span class="b">z</span></div><div class="mp glass"><span class="a">eau</span><span class="arr">→</span><span class="b">o</span></div></div>
+  </section>
+
+  <section class="scene" id="s5" data-om-id="comments">
+    <div class="head disp"><span class="mask"><span>Siz-chi?</span></span></div>
+    <div id="cbox" class="glass"><div class="who">💬 Izoh yozing…</div><div id="ctext"></div></div>
+    <div id="c2" class="glass">ozeau? 🤔</div>
+    <div id="c3" class="glass">uazo! 🐦</div>
+  </section>
+
+  <section class="scene" id="s6" data-om-id="app">
+    <div class="head disp"><span class="mask"><span>Fransuzchani —</span></span></div>
+    <div class="phone" id="ph6"><img src="assets/shots/app-practice.png" alt=""></div>
+  </section>
+
+  <section class="scene endcard" id="s7" data-om-id="end">
+    <div class="orb" id="orb7"></div>
+    <div class="icon"><img src="assets/voila-icon.svg" alt=""></div>
+    <div class="name disp grad">Voilà!</div>
+    <div class="line">bilan o'rganing</div>
+    <div class="links"><span data-var-text="link">voila-fr.up.railway.app</span></div>
+  </section>
+</div>
+
+<script>
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
+  OM.music({ src: 'assets/bright-step.mp3', start: 9.36 });
+  K.glows(28);
+  const B = 60 / 118, C = [0, 4 * B, 16 * B, 22 * B, 37 * B, 43 * B, 46 * B];
+
+  // 1 — kichkina so'z → zoom
+  tl.addLabel('scene:hook', 0); K.show('#s1', 0, C[1]);
+  K.rise('#s1 .q .mask > span', 0, .18);
+  tl.fromTo('#tiny', { scale: .22 }, { scale: 1, duration: 1.1, ease: 'expo.inOut' }, .5)
+    .fromTo('#tiny', { y: 0 }, { y: -30, duration: 1, ease: 'none', immediateRender: false }, 1.4);
+  fx('whoosh', .5, .6);
+  K.out('#s1', C[1], { scale: 1.4, filter: 'blur(14px)', yPercent: 0 });
+
+  // 2 — harflar va 3 soniyalik taymer
+  tl.addLabel('scene:quiz', C[1]); K.show('#s2', C[1], C[2]);
+  tl.fromTo('#tiles .tile', { y: -300, opacity: 0, rotation: (i) => (i % 2 ? 10 : -10) }, { y: 0, opacity: 1, rotation: 0, duration: .5, stagger: .08 }, C[1])
+    .fromTo('#count6', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .45 }, w(1.92))
+    .fromTo(['#timer', '#tnum'], { scale: 0 }, { scale: 1, duration: .5 }, w(3.2))
+    .fromTo('#hint', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, w(3.64))
+    .fromTo('#tiles', { y: 0 }, { y: -30, duration: 5, ease: 'none', immediateRender: false }, C[1] + .5);
+  const tn = document.getElementById('tnum'); const ring = document.getElementById('ring');
+  [[w(5.0), '3'], [w(5.54), '2'], [w(6.92), '1']].forEach(([t, n]) => {
+    tl.fromTo('#tnum', { scale: 1.5, opacity: .3 }, { scale: 1, opacity: 1, duration: .35, immediateRender: false }, t);
+    fx('pop', t, .7);
+  });
+  const cd = { t: 0 };
+  tl.fromTo(cd, { t: C[1] }, { t: C[2], duration: C[2] - C[1], ease: 'none', onUpdate: () => { tn.textContent = cd.t >= w(6.92) ? '1' : cd.t >= w(5.54) ? '2' : '3'; } }, C[1]);
+  tl.fromTo(ring, { strokeDashoffset: 0 }, { strokeDashoffset: 1068, duration: w(7.9) - w(5.0), ease: 'none' }, w(5.0));
+  [0, .08, .16, .24, .32, .4].forEach((d) => fx('bloop', C[1] + d, .3));
+  K.out('#s2', C[2]);
+
+  // 3 — javob
+  tl.addLabel('scene:answer', C[2]); K.show('#s3', C[2], C[3]);
+  tl.fromTo('#ans', { scale: 2.2, filter: 'blur(22px)', opacity: 0 }, { scale: 1, filter: 'blur(0px)', opacity: 1, duration: .55 }, w(8.74) - .1)
+    .fromTo('#ipa', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, w(9.0))
+    .fromTo('#mean', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, w(9.68))
+    .fromTo('#bird', { x: -500, y: 120, rotation: -20 }, { x: 0, y: 0, rotation: 0, duration: .8 }, w(9.9))
+    .fromTo('#bird', { y: 0 }, { y: -40, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, w(10.7));
+  fx('success', w(8.7), .8); fx('swish', w(9.9), .5);
+  K.out('#s3', C[3]);
+
+  // 4 — 5 unli, hech biri o'zi emas
+  tl.addLabel('scene:vowels', C[3]); K.show('#s4', C[3], C[4]); K.inn('#s4', C[3]);
+  K.rise('#s4 .head .mask > span', w(10.92), .9);
+  tl.fromTo('#tiles4 .tile', { y: 200, opacity: 0 }, { y: 0, opacity: (i) => (i === 2 ? .35 : 1), duration: .45, stagger: .06 }, C[3] + .1);
+  const vt = [[4, 12.84], [3, 13.56], [1, 14.2], [0, 14.9], [5, 15.2]];
+  vt.forEach(([i, t]) => {
+    const el = document.querySelectorAll('#tiles4 .tile')[i];
+    tl.fromTo(el, { scale: 1, borderColor: 'rgba(255,255,255,.22)' }, { scale: 1.12, borderColor: '#FF8FD0', duration: .2, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, w(t));
+    fx('pop', w(t), .4);
+  });
+  tl.fromTo('#tiles4 .x', { scaleX: 0, rotation: -14 }, { scaleX: 1, rotation: -14, duration: .3, stagger: .1, ease: 'power3.out' }, w(16.76))
+    .fromTo('#map .mp', { x: 700, opacity: 0 }, { x: 0, opacity: 1, duration: .45, stagger: .3 }, w(17.2));
+  K.drift('#tiles4', C[3] + .6, C[4] - C[3], -30);
+  fx('draw', w(16.76), .5);
+  K.out('#s4', C[4]);
+
+  // 5 — izohlar
+  tl.addLabel('scene:comments', C[4]); K.show('#s5', C[4], C[5]); K.inn('#s5', C[4]);
+  K.rise('#s5 .head .mask > span', C[4]);
+  tl.fromTo('#cbox', { y: 200, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, C[4] + .1);
+  const ct = document.getElementById('ctext'); const msg = 'uazo 🐦'; const ctw = { n: 0 };
+  tl.fromTo(ctw, { n: 0 }, { n: msg.length, duration: .8, ease: 'none', onUpdate: () => { ct.textContent = [...msg].slice(0, Math.round(ctw.n)).join(''); } }, w(19.96));
+  tl.fromTo('#c2', { x: -700, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, w(20.72))
+    .fromTo('#c3', { x: 700, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, w(21.2));
+  fx('typing', w(19.96), .5); fx('ping', w(20.72), .5); fx('ping', w(21.2), .5);
+  K.out('#s5', C[5]);
+
+  // 6 — ilova
+  tl.addLabel('scene:app', C[5]); K.show('#s6', C[5], C[6]); K.inn('#s6', C[5]);
+  K.rise('#s6 .head .mask > span', C[5]);
+  tl.fromTo('#ph6', { y: 900, rotationX: 30, rotationY: -12, transformPerspective: 2200 }, { y: 0, rotationX: 8, rotationY: 6, transformPerspective: 2200, duration: .7 }, C[5] + .05);
+  fx('whoosh', C[5], .6);
+  K.out('#s6', C[6], { scale: .6, filter: 'blur(14px)', yPercent: 0 });
+
+  // 7 — logo
+  tl.addLabel('scene:end', C[6]); K.show('#s7', C[6]); K.inn('#s7', C[6]);
+  tl.fromTo('#orb7', { scale: 1.6, opacity: 1 }, { scale: .2, opacity: 0, duration: .7, ease: 'expo.inOut' }, C[6])
+    .fromTo('#s7 .icon', { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: .7 }, C[6] + .15)
+    .fromTo('#s7 .icon', { y: 0 }, { y: -40, duration: 3, ease: 'sine.inOut', immediateRender: false }, C[6] + .9)
+    .fromTo('#s7 .name', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .55 }, w(23.26) - .1)
+    .fromTo('#s7 .line', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5 }, w(23.84))
+    .fromTo('#s7 .links', { opacity: 0 }, { opacity: 1, duration: .5, ease: 'none' }, w(24.2))
+    .to({}, { duration: V.endHold }, w(24.7));
+  fx('shine', C[6] + .15, .8);
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>

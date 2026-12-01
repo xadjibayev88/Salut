@@ -1,7 +1,7 @@
 // Admin statistikasi: kiruvchilar (anonim qurilma ID — mehmonlar ham), ro'yxatdan o'tganlar, faollar, Super, to'lovlar, AI.
 // Telegram botda admin chatiga qadalgan xabar sifatida har 5 daqiqada yangilanadi (bot.ts) va kunlik hisobot yuboriladi.
 // Ikkinchi ilovaning (PEER_STATS_URL) raqamlari ham shu xabarga qo'shiladi — umumiy STATS_TOKEN bilan.
-import { timingSafeEqual } from 'node:crypto';
+import { createPublicKey, timingSafeEqual, verify } from 'node:crypto';
 import { db } from './db.ts';
 
 export const APP_NAME = 'Voilà!';
@@ -71,6 +71,17 @@ export interface AppStats {
   aiUsersToday: number;
   aiRequestsToday: number;
   ttsCharsToday: number;
+  /** Ro'yxatdan o'tish usuli bo'yicha: google | telegram | email | facebook | apple | other. */
+  providers: Record<string, number>;
+  providers7d: Record<string, number>;
+  /** 14 kunlik qatorlar (eskidan yangiga): yangi ro'yxatdan o'tganlar va kirgan qurilmalar. */
+  signups14: number[];
+  visitors14: number[];
+  /** Kamida bir marta dars qilganlar (progress saqlangan) va 7 kunda dars qilganlar. */
+  learners: number;
+  active7d: number;
+  /** Oxirgi ro'yxatdan o'tganlar (faqat ism, usul, vaqt — email yo'q). */
+  recent: { name: string; provider: string; at: number }[];
 }
 
 const one = (sql: string, ...args: (string | number)[]) => Number((db().prepare(sql).get(...args) as { n: number | null } | undefined)?.n ?? 0);
@@ -108,6 +119,38 @@ export function collectStats(now = Date.now()): AppStats {
     aiUsersToday: one("SELECT COUNT(*) AS n FROM ai_quota_usage WHERE day = ? AND scope_type = 'subject'", aiDay),
     aiRequestsToday: aiGlobal?.requests ?? 0,
     ttsCharsToday: aiGlobal?.tts_characters ?? 0,
+    ...dashExtras(start),
+  };
+}
+
+// Foydalanuvchi qaysi usul bilan kirgan: Google → ijtimoiy tarmoq (telegram/facebook/apple) → email/parol.
+const PROVIDER_SQL = `COALESCE(CASE WHEN u.google_sub IS NOT NULL THEN 'google' END,
+  (SELECT i.provider FROM identities i WHERE i.user_id = u.id ORDER BY i.provider LIMIT 1),
+  CASE WHEN u.password_hash IS NOT NULL THEN 'email' END, 'other')`;
+
+function dashExtras(start: number) {
+  const byProvider = (since: number) => {
+    const out: Record<string, number> = {};
+    for (const r of db().prepare(`SELECT ${PROVIDER_SQL} AS p, COUNT(*) AS n FROM users u WHERE u.created_at >= ? GROUP BY p`).all(since) as { p: string; n: number }[]) out[r.p] = r.n;
+    return out;
+  };
+  const signups14: number[] = [];
+  const visitors14: number[] = [];
+  for (let i = 13; i >= 0; i--) {
+    const a = start - i * 86_400_000;
+    signups14.push(one('SELECT COUNT(*) AS n FROM users WHERE created_at >= ? AND created_at < ?', a, a + 86_400_000));
+    visitors14.push(one('SELECT COUNT(*) AS n FROM visits WHERE day = ?', dayOf(a)));
+  }
+  const recent = (db().prepare(`SELECT u.name AS name, ${PROVIDER_SQL} AS provider, u.created_at AS at FROM users u ORDER BY u.created_at DESC LIMIT 12`).all() as { name: string; provider: string; at: number }[])
+    .map((r) => ({ name: (r.name || 'Foydalanuvchi').split(/\s+/)[0].slice(0, 24), provider: r.provider, at: r.at }));
+  return {
+    providers: byProvider(0),
+    providers7d: byProvider(start - 6 * 86_400_000),
+    signups14,
+    visitors14,
+    learners: one('SELECT COUNT(*) AS n FROM progress'),
+    active7d: one('SELECT COUNT(*) AS n FROM progress WHERE updated_at >= ?', start - 6 * 86_400_000),
+    recent,
   };
 }
 
@@ -152,6 +195,24 @@ export function statsTokenOk(header: string | undefined): boolean {
   const given = Buffer.from(header.replace(/^Bearer\s+/i, ''));
   const exp = Buffer.from(want);
   return given.length === exp.length && timingSafeEqual(given, exp);
+}
+
+// ApexTrader admin dashboard'i so'rovni Ed25519 bilan imzolaydi; bu yerda faqat OCHIQ kalit turadi (DASH_PUBLIC_KEY, maxfiy emas —
+// ApexTrader'ning /api/dash-key manzilida ko'rinadi).
+// Sarlavha: x-apex-dash: <unix ms>.<base64 imzo>, imzolangan matn: "<unix ms>:<yo'l>". 2 daqiqadan eski so'rov rad etiladi.
+const dashPublicKey = () => (process.env.DASH_PUBLIC_KEY ?? '').trim();
+const dashKeys = new Map<string, ReturnType<typeof createPublicKey>>();
+export function dashSigOk(header: string | string[] | undefined, path: string, now = Date.now(), pub = dashPublicKey()): boolean {
+  const h = Array.isArray(header) ? header[0] : header;
+  const m = /^(\d{13})\.([A-Za-z0-9+/=]{80,100})$/.exec(h ?? '');
+  if (!m || !pub || Math.abs(now - Number(m[1])) > 120_000) return false;
+  try {
+    let key = dashKeys.get(pub);
+    if (!key) dashKeys.set(pub, (key = createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(pub, 'base64')]), format: 'der', type: 'spki' })));
+    return verify(null, Buffer.from(`${m[1]}:${path}`), key, Buffer.from(m[2], 'base64'));
+  } catch {
+    return false;
+  }
 }
 
 export async function fetchPeerStats(): Promise<AppStats | null> {

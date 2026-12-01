@@ -1,0 +1,255 @@
+{
+ "source": "recording:voice.mp3",
+ "precision": "silence",
+ "offset": 0,
+ "duration": 23.92,
+ "sentences": [
+  {
+   "text": "Kuniga atigi besh daqiqa.",
+   "start": 0,
+   "end": 1.805
+  },
+  {
+   "text": "Ishoning, buni ko'pchilik bilmaydi: fransuz tilini boshlash uchun shuning o'zi yetadi.",
+   "start": 2.312,
+   "end": 8.955
+  },
+  {
+   "text": "Salom, men Vivi.",
+   "start": 9.235,
+   "end": 9.937
+  },
+  {
+   "text": "Men sizga so'zlarni o'rgataman.",
+   "start": 10.353,
+   "end": 13.23
+  },
+  {
+   "text": "Talaffuzni.",
+   "start": 13.508,
+   "end": 15.028
+  },
+  {
+   "text": "Va jonli suhbatni.",
+   "start": 15.369,
+   "end": 16.449
+  },
+  {
+   "text": "A1 dan C2 gacha, oltita daraja.",
+   "start": 16.669,
+   "end": 18.955
+  },
+  {
+   "text": "Keyingisi — sizniki.",
+   "start": 19.285,
+   "end": 20.686
+  },
+  {
+   "text": "Vuala!",
+   "start": 21.021,
+   "end": 21.517
+  },
+  {
+   "text": "Foydali bo'lsa, saqlab qo'ying.",
+   "start": 21.999,
+   "end": 23.68
+  }
+ ],
+ "words": [
+  {
+   "word": "Kuniga",
+   "start": 0,
+   "end": 0.542
+  },
+  {
+   "word": "atigi",
+   "start": 0.542,
+   "end": 1.083
+  },
+  {
+   "word": "besh",
+   "start": 1.083,
+   "end": 1.264
+  },
+  {
+   "word": "daqiqa",
+   "start": 1.264,
+   "end": 1.805
+  },
+  {
+   "word": "Ishoning",
+   "start": 2.312,
+   "end": 2.745
+  },
+  {
+   "word": "buni",
+   "start": 3.066,
+   "end": 3.407
+  },
+  {
+   "word": "ko'pchilik",
+   "start": 3.407,
+   "end": 3.917
+  },
+  {
+   "word": "bilmaydi",
+   "start": 3.917,
+   "end": 4.428
+  },
+  {
+   "word": "fransuz",
+   "start": 4.636,
+   "end": 5.094
+  },
+  {
+   "word": "tilini",
+   "start": 5.094,
+   "end": 5.781
+  },
+  {
+   "word": "boshlash",
+   "start": 5.781,
+   "end": 6.239
+  },
+  {
+   "word": "uchun",
+   "start": 6.239,
+   "end": 6.698
+  },
+  {
+   "word": "shuning",
+   "start": 6.698,
+   "end": 7.156
+  },
+  {
+   "word": "o'zi",
+   "start": 7.156,
+   "end": 7.614
+  },
+  {
+   "word": "yetadi",
+   "start": 7.614,
+   "end": 8.955
+  },
+  {
+   "word": "Salom",
+   "start": 9.235,
+   "end": 9.51
+  },
+  {
+   "word": "men",
+   "start": 9.524,
+   "end": 9.662
+  },
+  {
+   "word": "Vivi",
+   "start": 9.662,
+   "end": 9.937
+  },
+  {
+   "word": "Men",
+   "start": 10.353,
+   "end": 10.604
+  },
+  {
+   "word": "sizga",
+   "start": 10.604,
+   "end": 11.106
+  },
+  {
+   "word": "so'zlarni",
+   "start": 11.106,
+   "end": 11.86
+  },
+  {
+   "word": "o'rgataman",
+   "start": 11.86,
+   "end": 13.23
+  },
+  {
+   "word": "Talaffuzni",
+   "start": 13.508,
+   "end": 15.028
+  },
+  {
+   "word": "Va",
+   "start": 15.369,
+   "end": 15.549
+  },
+  {
+   "word": "jonli",
+   "start": 15.549,
+   "end": 15.909
+  },
+  {
+   "word": "suhbatni",
+   "start": 15.909,
+   "end": 16.449
+  },
+  {
+   "word": "A1",
+   "start": 16.669,
+   "end": 16.977
+  },
+  {
+   "word": "dan",
+   "start": 16.977,
+   "end": 17.131
+  },
+  {
+   "word": "C2",
+   "start": 17.131,
+   "end": 17.439
+  },
+  {
+   "word": "gacha",
+   "start": 17.439,
+   "end": 17.747
+  },
+  {
+   "word": "oltita",
+   "start": 18.122,
+   "end": 18.539
+  },
+  {
+   "word": "daraja",
+   "start": 18.539,
+   "end": 18.955
+  },
+  {
+   "word": "Keyingisi",
+   "start": 19.285,
+   "end": 19.974
+  },
+  {
+   "word": "sizniki",
+   "start": 19.997,
+   "end": 20.686
+  },
+  {
+   "word": "Vuala",
+   "start": 21.021,
+   "end": 21.517
+  },
+  {
+   "word": "Foydali",
+   "start": 21.999,
+   "end": 22.553
+  },
+  {
+   "word": "bo'lsa",
+   "start": 22.553,
+   "end": 22.923
+  },
+  {
+   "word": "saqlab",
+   "start": 22.941,
+   "end": 23.311
+  },
+  {
+   "word": "qo'ying",
+   "start": 23.311,
+   "end": 23.68
+  }
+ ]
+}

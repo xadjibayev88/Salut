@@ -1,0 +1,285 @@
+{
+ "source": "recording:voice.mp3",
+ "precision": "silence",
+ "offset": 0,
+ "duration": 27.2,
+ "sentences": [
+  {
+   "text": "Fransuzchadagi r nega bunchalik qiyin?",
+   "start": 0,
+   "end": 2.683
+  },
+  {
+   "text": "Chunki u til uchida emas — tomoqda aytiladi.",
+   "start": 3.133,
+   "end": 6.137
+  },
+  {
+   "text": "Lekin bizda deyarli xuddi shunday tovush bor!",
+   "start": 6.386,
+   "end": 10.025
+  },
+  {
+   "text": "Bu — o'zbekcha g'. G'oz.",
+   "start": 10.275,
+   "end": 12.504
+  },
+  {
+   "text": "Bog'. Tog'.",
+   "start": 12.831,
+   "end": 13.341
+  },
+  {
+   "text": "Endi fransuzcha ayting: Paris — Pag'i.",
+   "start": 13.768,
+   "end": 17.346
+  },
+  {
+   "text": "Merci — Meg'si.",
+   "start": 17.722,
+   "end": 19.18
+  },
+  {
+   "text": "Bonjour — Bonjug'.",
+   "start": 19.524,
+   "end": 20.139
+  },
+  {
+   "text": "Mana, siz fransuzcha r ni allaqachon bilasiz.",
+   "start": 20.465,
+   "end": 24.445
+  },
+  {
+   "text": "Bunday sirlar — Vuala ilovasida.",
+   "start": 24.913,
+   "end": 27.006
+  }
+ ],
+ "words": [
+  {
+   "word": "Fransuzchadagi",
+   "start": 0,
+   "end": 1.118
+  },
+  {
+   "word": "r",
+   "start": 1.118,
+   "end": 1.342
+  },
+  {
+   "word": "nega",
+   "start": 1.342,
+   "end": 1.789
+  },
+  {
+   "word": "bunchalik",
+   "start": 1.789,
+   "end": 2.459
+  },
+  {
+   "word": "qiyin",
+   "start": 2.459,
+   "end": 2.683
+  },
+  {
+   "word": "Chunki",
+   "start": 3.133,
+   "end": 3.513
+  },
+  {
+   "word": "u",
+   "start": 3.513,
+   "end": 3.704
+  },
+  {
+   "word": "til",
+   "start": 3.704,
+   "end": 3.894
+  },
+  {
+   "word": "uchida",
+   "start": 3.894,
+   "end": 4.465
+  },
+  {
+   "word": "emas",
+   "start": 4.465,
+   "end": 4.845
+  },
+  {
+   "word": "tomoqda",
+   "start": 5.175,
+   "end": 5.587
+  },
+  {
+   "word": "aytiladi",
+   "start": 5.587,
+   "end": 6.137
+  },
+  {
+   "word": "Lekin",
+   "start": 6.386,
+   "end": 6.88
+  },
+  {
+   "word": "bizda",
+   "start": 6.88,
+   "end": 7.373
+  },
+  {
+   "word": "deyarli",
+   "start": 7.373,
+   "end": 7.867
+  },
+  {
+   "word": "xuddi",
+   "start": 7.867,
+   "end": 8.36
+  },
+  {
+   "word": "shunday",
+   "start": 8.36,
+   "end": 8.854
+  },
+  {
+   "word": "tovush",
+   "start": 8.854,
+   "end": 9.778
+  },
+  {
+   "word": "bor",
+   "start": 9.778,
+   "end": 10.025
+  },
+  {
+   "word": "Bu",
+   "start": 10.275,
+   "end": 11.39
+  },
+  {
+   "word": "o'zbekcha",
+   "start": 11.888,
+   "end": 12.186
+  },
+  {
+   "word": "g",
+   "start": 12.186,
+   "end": 12.285
+  },
+  {
+   "word": "G'oz",
+   "start": 12.305,
+   "end": 12.504
+  },
+  {
+   "word": "Bog",
+   "start": 12.831,
+   "end": 13.063
+  },
+  {
+   "word": "Tog",
+   "start": 13.109,
+   "end": 13.341
+  },
+  {
+   "word": "Endi",
+   "start": 13.768,
+   "end": 14.799
+  },
+  {
+   "word": "fransuzcha",
+   "start": 14.799,
+   "end": 15.37
+  },
+  {
+   "word": "ayting",
+   "start": 15.37,
+   "end": 15.751
+  },
+  {
+   "word": "Paris",
+   "start": 16.19,
+   "end": 16.581
+  },
+  {
+   "word": "Pag'i",
+   "start": 16.978,
+   "end": 17.346
+  },
+  {
+   "word": "Merci",
+   "start": 17.722,
+   "end": 18.239
+  },
+  {
+   "word": "Meg'si",
+   "start": 18.595,
+   "end": 19.18
+  },
+  {
+   "word": "Bonjour",
+   "start": 19.524,
+   "end": 19.824
+  },
+  {
+   "word": "Bonjug",
+   "start": 19.839,
+   "end": 20.139
+  },
+  {
+   "word": "Mana",
+   "start": 20.465,
+   "end": 21.098
+  },
+  {
+   "word": "siz",
+   "start": 21.481,
+   "end": 21.709
+  },
+  {
+   "word": "fransuzcha",
+   "start": 21.709,
+   "end": 22.393
+  },
+  {
+   "word": "r",
+   "start": 22.393,
+   "end": 22.621
+  },
+  {
+   "word": "ni",
+   "start": 22.621,
+   "end": 22.849
+  },
+  {
+   "word": "allaqachon",
+   "start": 22.849,
+   "end": 23.761
+  },
+  {
+   "word": "bilasiz",
+   "start": 23.761,
+   "end": 24.445
+  },
+  {
+   "word": "Bunday",
+   "start": 24.913,
+   "end": 25.29
+  },
+  {
+   "word": "sirlar",
+   "start": 25.29,
+   "end": 25.667
+  },
+  {
+   "word": "Vuala",
+   "start": 25.686,
+   "end": 26.063
+  },
+  {
+   "word": "ilovasida",
+   "start": 26.063,
+   "end": 27.006
+  }
+ ]
+}
