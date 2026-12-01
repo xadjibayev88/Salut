@@ -1,0 +1,220 @@
+{
+ "source": "recording:voice.mp3",
+ "precision": "silence",
+ "offset": 0,
+ "duration": 20.88,
+ "sentences": [
+  {
+   "text": "Fransuz tilini qayerdan boshlashni bilmayapsizmi?",
+   "start": 0,
+   "end": 2.722
+  },
+  {
+   "text": "Hamma shuni qidiradi: fransuz tilini qanday o'rganaman?",
+   "start": 3.076,
+   "end": 8.108
+  },
+  {
+   "text": "Buning siri nimada?",
+   "start": 8.681,
+   "end": 9.882
+  },
+  {
+   "text": "Javob bitta — Vuala.",
+   "start": 10.247,
+   "end": 11.834
+  },
+  {
+   "text": "Darslar, Vivi AI ustoz, lug'at va turnir — hammasi bitta ilovada, o'zbek tilida.",
+   "start": 12.099,
+   "end": 17.569
+  },
+  {
+   "text": "Vuala.",
+   "start": 17.97,
+   "end": 18.486
+  },
+  {
+   "text": "Foydali bo'lsa, saqlab qo'ying.",
+   "start": 19.002,
+   "end": 20.88
+  }
+ ],
+ "words": [
+  {
+   "word": "Fransuz",
+   "start": 0,
+   "end": 0.389
+  },
+  {
+   "word": "tilini",
+   "start": 0.389,
+   "end": 0.972
+  },
+  {
+   "word": "qayerdan",
+   "start": 0.972,
+   "end": 1.361
+  },
+  {
+   "word": "boshlashni",
+   "start": 1.361,
+   "end": 1.944
+  },
+  {
+   "word": "bilmayapsizmi",
+   "start": 1.944,
+   "end": 2.722
+  },
+  {
+   "word": "Hamma",
+   "start": 3.076,
+   "end": 3.437
+  },
+  {
+   "word": "shuni",
+   "start": 3.437,
+   "end": 3.797
+  },
+  {
+   "word": "qidiradi",
+   "start": 3.797,
+   "end": 4.518
+  },
+  {
+   "word": "fransuz",
+   "start": 4.964,
+   "end": 5.473
+  },
+  {
+   "word": "tilini",
+   "start": 5.473,
+   "end": 6.237
+  },
+  {
+   "word": "qanday",
+   "start": 6.237,
+   "end": 6.746
+  },
+  {
+   "word": "o'rganaman",
+   "start": 6.746,
+   "end": 8.108
+  },
+  {
+   "word": "Buning",
+   "start": 8.681,
+   "end": 8.965
+  },
+  {
+   "word": "siri",
+   "start": 8.965,
+   "end": 9.456
+  },
+  {
+   "word": "nimada",
+   "start": 9.456,
+   "end": 9.882
+  },
+  {
+   "word": "Javob",
+   "start": 10.247,
+   "end": 10.508
+  },
+  {
+   "word": "bitta",
+   "start": 10.508,
+   "end": 10.769
+  },
+  {
+   "word": "Vuala",
+   "start": 11.308,
+   "end": 11.834
+  },
+  {
+   "word": "Darslar",
+   "start": 12.099,
+   "end": 12.494
+  },
+  {
+   "word": "Vivi",
+   "start": 12.494,
+   "end": 12.878
+  },
+  {
+   "word": "AI",
+   "start": 12.878,
+   "end": 13.07
+  },
+  {
+   "word": "ustoz",
+   "start": 13.07,
+   "end": 13.453
+  },
+  {
+   "word": "lug'at",
+   "start": 13.453,
+   "end": 13.837
+  },
+  {
+   "word": "va",
+   "start": 13.837,
+   "end": 14.029
+  },
+  {
+   "word": "turnir",
+   "start": 14.029,
+   "end": 14.413
+  },
+  {
+   "word": "hammasi",
+   "start": 14.413,
+   "end": 15.195
+  },
+  {
+   "word": "bitta",
+   "start": 15.195,
+   "end": 15.576
+  },
+  {
+   "word": "ilovada",
+   "start": 15.576,
+   "end": 16.337
+  },
+  {
+   "word": "o'zbek",
+   "start": 16.337,
+   "end": 16.993
+  },
+  {
+   "word": "tilida",
+   "start": 16.993,
+   "end": 17.569
+  },
+  {
+   "word": "Vuala",
+   "start": 17.97,
+   "end": 18.486
+  },
+  {
+   "word": "Foydali",
+   "start": 19.002,
+   "end": 19.489
+  },
+  {
+   "word": "bo'lsa",
+   "start": 19.489,
+   "end": 19.814
+  },
+  {
+   "word": "saqlab",
+   "start": 20.003,
+   "end": 20.441
+  },
+  {
+   "word": "qo'ying",
+   "start": 20.441,
+   "end": 20.88
+  }
+ ]
+}

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[{"id":"endHold","type":"number","label":"Yakun (s)","default":0.8,"min":0.2,"max":4,"step":0.1}]'>
+<head>
+<meta charset="utf-8">
+<title>Voilà! — qayerdan boshlash</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/bright-step.mp3","name":"bright-step","start":9.36,"bpm":118,"confidence":0.739,"usable":true,"looped":false,"duration":22.1,"beats":[0.004,0.513,1.021,1.53,2.038,2.547,3.055,3.564,4.072,4.581,5.089,5.598,6.106,6.615,7.123,7.631,8.14,8.648,9.157,9.665,10.174,10.682,11.191,11.699,12.208,12.716,13.225,13.733,14.242,14.75,15.259,15.767,16.276,16.784,17.292,17.801,18.309,18.818,19.326,19.835,20.343,20.852,21.36,21.869,22.377,22.886,23.394,23.903,24.411,24.92,25.428,25.936,26.445,26.953,27.462,27.97,28.479,28.987,29.496,30.004,30.513,31.021,31.53,32.038],"downbeats":[0.004,2.038,4.072,6.106,8.14,10.174,12.208,14.242,16.276,18.309,20.343,22.377,24.411,26.445,28.479,30.513],"sections":[{"start":0,"end":81.36,"energy":1}],"drops":[]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  /* Kvadrat, minimal, kunduzgi palitra (MOTION.md §1: #F3F1FB fon, #1A1640 matn, #E0479E urg'u, #7B5CF0 tugma) */
+  #film { width:1080px; height:1080px; background:#F3F1FB; color:#1A1640; }
+  .bgk { position:absolute; inset:0; background:#0B0D24; opacity:0; }
+  .pinkglow { position:absolute; left:140px; top:140px; width:800px; height:800px; border-radius:50%; background:radial-gradient(circle, rgba(224,71,158,.0) 35%, rgba(224,71,158,.35) 55%, rgba(224,71,158,0) 75%); filter:blur(30px); opacity:0; }
+  .grid { position:absolute; inset:0; background-image:linear-gradient(rgba(224,71,158,.18) 2px, transparent 2px), linear-gradient(90deg, rgba(224,71,158,.18) 2px, transparent 2px); background-size:180px 180px; background-color:#FBE9F3; opacity:0; }
+  .kin { position:absolute; left:0; right:0; top:420px; text-align:center; font-family:"Onest"; font-weight:600; font-size:94px; letter-spacing:-.03em; white-space:nowrap; }
+  .kin .a { color:#E0479E; }
+  .kin span { display:inline-block; }
+  .small { position:absolute; left:0; right:0; top:510px; text-align:center; font-size:44px; font-weight:600; letter-spacing:-.01em; opacity:0; }
+  #orbit { position:absolute; left:540px; top:540px; width:0; height:0; }
+  .cd { position:absolute; width:170px; height:120px; margin:-60px 0 0 -85px; border-radius:16px; background-size:cover; background-position:center 30%; box-shadow:0 14px 30px rgba(26,22,64,.25); }
+  .cd.dia { width:70px; height:70px; margin:-35px 0 0 -35px; background:#fff; display:grid; place-items:center; }
+  .cd.dia i { width:26px; height:26px; background:#1A1640; transform:rotate(45deg); }
+  #search { position:absolute; left:70px; top:470px; width:940px; height:140px; border-radius:70px; background:#fff; box-shadow:0 20px 60px rgba(26,22,64,.12); display:flex; align-items:center; padding:0 44px; gap:20px; opacity:0; }
+  #q { font-size:38px; font-weight:600; white-space:nowrap; }
+  #caret { width:5px; height:60px; background:#E0479E; border-radius:3px; }
+  #sbtn { margin-left:auto; flex:none; height:84px; padding:0 30px; border-radius:42px; background:#E9E6F8; color:#A9A6D6; font-size:30px; font-weight:800; display:grid; place-items:center; }
+  #pill { position:absolute; left:390px; top:490px; width:300px; height:100px; border-radius:50px; background:#7B5CF0; color:#fff; font-size:40px; font-weight:800; display:grid; place-items:center; opacity:0; }
+  #circ { position:absolute; left:440px; top:440px; width:200px; height:200px; border-radius:50%; background:linear-gradient(135deg,#7B5CF0,#E0479E); display:grid; place-items:center; opacity:0; }
+  #circ svg { width:100px; height:100px; }
+  #logo { position:absolute; left:440px; top:440px; width:200px; height:200px; border-radius:54px; overflow:hidden; opacity:0; box-shadow:0 20px 60px rgba(123,92,240,.35); z-index:3; }
+  #logo img { width:100%; height:100%; display:block; }
+  #net { position:absolute; left:0; top:0; width:1080px; height:1080px; }
+  #net line { stroke:#1A1640; stroke-width:3; }
+  .nd { position:absolute; width:210px; height:150px; margin:-75px 0 0 -105px; border-radius:20px; background-size:cover; background-position:center 25%; box-shadow:0 14px 34px rgba(26,22,64,.25); opacity:0; }
+  .nd b { position:absolute; left:50%; bottom:-26px; transform:translateX(-50%); white-space:nowrap; background:#1A1640; color:#fff; font-size:26px; font-weight:800; padding:8px 18px; border-radius:999px; }
+  #dot { position:absolute; left:522px; top:522px; width:36px; height:36px; border-radius:50%; background:#1A1640; opacity:0; }
+  #word { position:absolute; left:0; right:0; top:440px; text-align:center; font-family:"Unbounded"; font-weight:900; font-size:150px; letter-spacing:-.02em; opacity:0; white-space:nowrap; }
+  #save { position:absolute; left:50%; top:700px; transform:translateX(-50%); white-space:nowrap; font-size:42px; font-weight:800; padding:20px 40px; border-radius:999px; background:#1A1640; color:#fff; opacity:0; }
+  #cur { position:absolute; left:0; top:0; width:70px; height:70px; z-index:9; opacity:0; }
+</style>
+<script type="application/json" id="om-cues">{"source":"recording:voice.mp3","precision":"silence","offset":0,"duration":20.88,"words":[
+{"word":"Fransuz","start":0,"end":0.389},
+{"word":"tilini","start":0.389,"end":0.972},
+{"word":"qayerdan","start":0.972,"end":1.361},
+{"word":"boshlashni","start":1.361,"end":1.944},
+{"word":"bilmayapsizmi","start":1.944,"end":2.722},
+{"word":"Hamma","start":3.076,"end":3.437},
+{"word":"shuni","start":3.437,"end":3.797},
+{"word":"qidiradi","start":3.797,"end":4.518},
+{"word":"fransuz","start":4.964,"end":5.473},
+{"word":"tilini","start":5.473,"end":6.237},
+{"word":"qanday","start":6.237,"end":6.746},
+{"word":"o'rganaman","start":6.746,"end":8.108},
+{"word":"Buning","start":8.681,"end":8.965},
+{"word":"siri","start":8.965,"end":9.456},
+{"word":"nimada","start":9.456,"end":9.882},
+{"word":"Javob","start":10.247,"end":10.508},
+{"word":"bitta","start":10.508,"end":10.769},
+{"word":"Vuala","start":11.308,"end":11.834},
+{"word":"Darslar","start":12.099,"end":12.494},
+{"word":"Vivi","start":12.494,"end":12.878},
+{"word":"AI","start":12.878,"end":13.07},
+{"word":"ustoz","start":13.07,"end":13.453},
+{"word":"lug'at","start":13.453,"end":13.837},
+{"word":"va","start":13.837,"end":14.029},
+{"word":"turnir","start":14.029,"end":14.413},
+{"word":"hammasi","start":14.413,"end":15.195},
+{"word":"bitta","start":15.195,"end":15.576},
+{"word":"ilovada","start":15.576,"end":16.337},
+{"word":"o'zbek","start":16.337,"end":16.993},
+{"word":"tilida","start":16.993,"end":17.569},
+{"word":"Vuala","start":17.97,"end":18.486},
+{"word":"Foydali","start":19.002,"end":19.489},
+{"word":"bo'lsa","start":19.489,"end":19.814},
+{"word":"saqlab","start":20.003,"end":20.441},
+{"word":"qo'ying","start":20.441,"end":20.88}
+]}</script>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1080" data-height="1080">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="22.1" data-track-index="8" data-volume="1"></audio>
+  <audio id="om-voice" src="assets/voice.wav" data-start="0.3" data-duration="20.88" data-track-index="9" data-volume="1"></audio>
+  <div class="grid"></div>
+  <div class="pinkglow"></div>
+  <div class="bgk"></div>
+  <div class="kin" id="kin" data-om-id="hook"></div>
+  <div class="small" id="small">Qayerdan boshlash?</div>
+  <div id="orbit"></div>
+  <div id="search"><span id="q"></span><span id="caret"></span><span id="sbtn">Qidirish</span></div>
+  <div id="pill">Qidirish</div>
+  <div id="circ"><svg viewBox="0 0 24 24"><path id="arr" d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <svg id="net" viewBox="0 0 1080 1080"></svg>
+  <div id="nodes"></div>
+  <div id="logo"><img src="assets/voila-icon.svg" alt=""></div>
+  <div id="dot"></div>
+  <div id="word">Voilà!</div>
+  <div id="save">🔖 Foydali bo'lsa, saqlab qo'ying</div>
+  <svg id="cur" viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.1 1.3L10 19z" fill="#1A1640" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+<script>
+  const CFG = {"kin": [["<span>Qayerdan</span> <span class='a'>boshlash?</span>", 0], ["<span class='a'>Fransuz</span> <span>tili?</span>", 0.76], ["<span>Qayerdan</span> <span class='a'>…?</span>", 1.16], ["<span>Qayerdan</span> <span class='a'>boshlash?</span>", 1.7]], "cards": ["app-learn.png", "dia", "app-tutor.png", "app-practice.png", "dia", "app-leagues.png", "app-shop.png", "dia", "app-learn.png", "app-tutor.png"], "query": "Fransuz tilini qanday o'rganaman?", "nodes": [["app-learn.png", "Darslar", 11.6], ["app-tutor.png", "Vivi AI", 12.54], ["app-practice.png", "Lug'at · mashq", 13.92], ["app-leagues.png", "Turnir", 14.54], ["app-shop.png", "Super", 15.3], ["app-learn.png", "A1 → C2", 15.6], ["app-tutor.png", "Talaffuz", 15.9], ["app-leagues.png", "XP · seriya", 16.2]], "t": {"s2": 3.3, "s3": 4.9, "qStart": 5.14, "qEnd": 6.7, "s4": 7.2, "click": 7.5, "arrow": 8.92, "logo": 10.4, "net": 11.2, "collapse": 17.1, "word": 18.26, "save": 19.22, "loop": 20.7}};
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
+  OM.music({ src: 'assets/bright-step.mp3', start: 9.36 });
+  const T = CFG.t;
+
+  // 1 — kinetik sarlavha: so'zlar almashib turadi (frame 0 = hook)
+  tl.addLabel('scene:hook', 0);
+  const kin = document.getElementById('kin');
+  const frames = CFG.kin;   // [[html, at], ...]
+  kin.innerHTML = frames[0][0];
+  const kp = { i: 0 };
+  tl.fromTo(kp, { i: 0 }, { i: frames.length - 1, duration: frames[frames.length - 1][1], ease: 'none', onUpdate: () => {
+    let k = 0; const t = tl.time(); frames.forEach(([, at], j) => { if (t >= at) k = j; }); if (kin.dataset.k !== String(k)) { kin.dataset.k = k; kin.innerHTML = frames[k][0]; } } }, 0);
+  tl.fromTo('#kin', { scale: 1.08 }, { scale: 1, duration: 2.6, ease: 'power2.out' }, 0)
+    .fromTo('#kin', { opacity: 1, scale: 1 }, { opacity: 0, scale: .4, duration: .35, ease: 'power3.in', immediateRender: false }, T.s2 - .35);
+  frames.forEach(([, at], j) => j && fx('click', at, .25));
+
+  // 2 — kichik sarlavha atrofida kartalar halqasi, pushti nur, keyin to'planadi
+  tl.addLabel('scene:orbit', T.s2);
+  const orbit = document.getElementById('orbit');
+  orbit.innerHTML = CFG.cards.map((c, i) => { const a = i / CFG.cards.length * Math.PI * 2; const r = i % 2 ? 330 : 400;
+    return c === 'dia' ? `<div class="cd dia" style="left:${Math.cos(a) * r}px;top:${Math.sin(a) * r}px"><i></i></div>` : `<div class="cd" style="left:${Math.cos(a) * r}px;top:${Math.sin(a) * r}px;background-image:url(assets/shots/${c})"></div>`; }).join('');
+  tl.fromTo('#small', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .4 }, T.s2)
+    .fromTo('.pinkglow', { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .8 }, T.s2)
+    .fromTo('#orbit', { rotation: -30, scale: 1.6, opacity: 0 }, { rotation: 25, scale: 1, opacity: 1, duration: T.s3 - T.s2 - .3, ease: 'power2.out' }, T.s2)
+    .fromTo('#orbit .cd', { rotation: 30 }, { rotation: -25, duration: T.s3 - T.s2 - .3, ease: 'power2.out' }, T.s2)
+    .fromTo('#orbit .cd', { x: 0, y: 0 }, { x: (i, el) => -parseFloat(el.style.left), y: (i, el) => -parseFloat(el.style.top), duration: .4, ease: 'power3.in', immediateRender: false }, T.s3 - .4)
+    .fromTo(['#small', '.pinkglow'], { opacity: 1 }, { opacity: 0, duration: .3, ease: 'none', immediateRender: false }, T.s3 - .3)
+    .fromTo('#orbit', { opacity: 1 }, { opacity: 0, duration: .15, ease: 'none', immediateRender: false }, T.s3);
+  fx('whoosh', T.s2, .6); fx('swish', T.s3 - .4, .6);
+
+  // 3 — pushti to'r ustida qidiruv qatori, savol yoziladi
+  tl.addLabel('scene:search', T.s3);
+  tl.fromTo('.grid', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, T.s3)
+    .fromTo('#search', { opacity: 0, scale: .6, y: 80 }, { opacity: 1, scale: 1, y: 0, duration: .5 }, T.s3);
+  const q = document.getElementById('q'); const qt = CFG.query; const qp = { n: 0 };
+  tl.fromTo(qp, { n: 0 }, { n: qt.length, duration: T.qEnd - T.qStart, ease: 'none', onUpdate: () => { q.textContent = qt.slice(0, Math.round(qp.n)); } }, T.qStart)
+    .fromTo('#caret', { opacity: 1 }, { opacity: 0, duration: .25, repeat: 9, yoyo: true, ease: 'steps(1)' }, T.s3)
+    .fromTo('#sbtn', { background: '#E9E6F8', color: '#A9A6D6' }, { background: '#7B5CF0', color: '#ffffff', duration: .25, ease: 'none' }, T.qEnd)
+    .fromTo('#cur', { opacity: 0, x: 1000, y: 900 }, { opacity: 1, x: 860, y: 560, duration: .6 }, T.qEnd - .1)
+    .fromTo(['#search', '.grid'], { opacity: 1 }, { opacity: 0, duration: .2, ease: 'none', immediateRender: false }, T.s4);
+  fx('typing', T.qStart, .5);
+
+  // 4 — qora fon: kursor tugmani bosadi → doira → o'q → logo
+  tl.addLabel('scene:click', T.s4);
+  tl.fromTo('.bgk', { opacity: 0 }, { opacity: 1, duration: .15, ease: 'none' }, T.s4)
+    .fromTo('#pill', { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: .35 }, T.s4)
+    .fromTo('#cur', { x: 860, y: 560, fill: '#1A1640' }, { x: 560, y: 540, duration: .5, ease: 'power3.out', immediateRender: false }, T.s4 + .05)
+    .fromTo('#cur', { scale: 1 }, { scale: .8, duration: .08, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false }, T.click)
+    .fromTo('#pill', { scale: 1 }, { scale: .95, duration: .08, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false }, T.click)
+    .fromTo('#pill', { opacity: 1, scaleX: 1 }, { opacity: 0, scaleX: .66, duration: .3, ease: 'expo.inOut', immediateRender: false }, T.click + .2)
+    .fromTo('#circ', { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .35 }, T.click + .25)
+    .fromTo('#cur', { opacity: 1 }, { opacity: 0, duration: .2, immediateRender: false }, T.click + .3)
+    .fromTo('#circ svg', { rotation: 0 }, { rotation: 90, duration: .4, ease: 'expo.inOut' }, T.arrow)
+    .fromTo('#circ svg', { rotation: 90 }, { rotation: 405, duration: .5, ease: 'expo.inOut', immediateRender: false }, T.logo - .5)
+    .fromTo('#circ', { opacity: 1, borderRadius: '50%' }, { opacity: 0, borderRadius: '27%', duration: .25, ease: 'none', immediateRender: false }, T.logo)
+    .fromTo('#logo', { opacity: 0, scale: .6, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: .5 }, T.logo)
+    .fromTo('.bgk', { opacity: 1 }, { opacity: 0, duration: .3, ease: 'none', immediateRender: false }, T.net - .2);
+  fx('click', T.click, .8); fx('swish', T.arrow, .5); fx('shine', T.logo, .9);
+
+  // 5 — logo tarmog'i: 8 ta karta chiziqlar bilan, so'zlar ovozda chiqadi
+  tl.addLabel('scene:network', T.net);
+  const net = document.getElementById('net'), nodes = document.getElementById('nodes');
+  const N = CFG.nodes;   // [[img, label, at], ...]
+  const pos = N.map((_, i) => { const a = -Math.PI / 2 + i / N.length * Math.PI * 2; return [540 + Math.cos(a) * 360, 540 + Math.sin(a) * 340]; });
+  net.innerHTML = pos.map(([x, y], i) => `<line id="ln${i}" x1="540" y1="540" x2="${x}" y2="${y}"/>`).join('');
+  nodes.innerHTML = N.map(([img, lab], i) => `<div class="nd" id="nd${i}" style="left:${pos[i][0]}px;top:${pos[i][1]}px;background-image:url(assets/shots/${img})"><b>${lab}</b></div>`).join('');
+  tl.fromTo('.pinkglow', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1.3, duration: .4, ease: 'none', immediateRender: false }, T.net);
+  N.forEach(([, , at], i) => {
+    const L = document.getElementById(`ln${i}`); const len = Math.hypot(pos[i][0] - 540, pos[i][1] - 540);
+    L.style.strokeDasharray = len;
+    tl.fromTo(L, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: .35, ease: 'power2.out' }, at)
+      .fromTo(`#nd${i}`, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .4 }, at + .15);
+    fx('pop', at + .15, .35);
+  });
+  tl.fromTo(['#net', '#nodes'], { rotation: 0, transformOrigin: '540px 540px' }, { rotation: 22, transformOrigin: '540px 540px', duration: T.collapse - T.net, ease: 'sine.inOut' }, T.net)
+    .fromTo('#nodes .nd', { x: 0, y: 0, opacity: 1 }, { x: (i) => 540 - pos[i][0], y: (i) => 540 - pos[i][1], opacity: 0, duration: .45, ease: 'power3.in', stagger: .03, immediateRender: false }, T.collapse)
+    .fromTo('#net', { opacity: 1 }, { opacity: 0, duration: .3, ease: 'none', immediateRender: false }, T.collapse)
+    .fromTo('#logo', { scale: 1, opacity: 1 }, { scale: .18, opacity: 0, duration: .4, ease: 'power3.in', immediateRender: false }, T.collapse + .4)
+    .fromTo('.pinkglow', { opacity: 1 }, { opacity: 0, duration: .4, ease: 'none', immediateRender: false }, T.collapse + .2);
+  fx('swish', T.collapse, .5);
+
+  // 6 — nuqta → nom; saqlab qo'ying; sarlavhaga qaytish (loop)
+  tl.addLabel('scene:end', T.word - .4);
+  tl.fromTo('#dot', { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .3 }, T.collapse + .7)
+    .fromTo('#dot', { y: 0, scaleY: 1 }, { y: -60, scaleY: 2.2, duration: .35, ease: 'expo.inOut', immediateRender: false }, T.word - .45)
+    .fromTo('#dot', { opacity: 1 }, { opacity: 0, duration: .1, ease: 'none', immediateRender: false }, T.word - .1)
+    .fromTo('#word', { opacity: 0, letterSpacing: '.4em', filter: 'blur(14px)' }, { opacity: 1, letterSpacing: '-.02em', filter: 'blur(0px)', duration: .6 }, T.word - .1)
+    .fromTo('#word', { color: '#1A1640' }, { color: '#E0479E', duration: .3, ease: 'none', immediateRender: false }, T.word + .7)
+    .fromTo('#save', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .45 }, T.save)
+    .fromTo('#word', { scale: 1 }, { scale: 1.06, duration: 2.5, ease: 'none', immediateRender: false }, T.word + .4)
+    .fromTo(['#word', '#save'], { opacity: 1 }, { opacity: 0, duration: .25, ease: 'none', immediateRender: false }, T.loop)
+    .fromTo('#kin', { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, immediateRender: false }, T.loop + .1)
+    .to({}, { duration: V.endHold }, T.loop + .6);
+  tl.call(() => {}, null, T.loop);
+  fx('shine', T.word, .7); fx('pop', T.save, .5);
+  // loop'da 0-kadrdagi sarlavha qaytadi
+  tl.fromTo(kp, { i: 0 }, { i: 0, duration: .01, onUpdate: () => { if (tl.time() >= T.loop) { kin.dataset.k = 'L'; kin.innerHTML = frames[frames.length - 1][0]; } } }, T.loop + .1);
+
+  // ushlanishlarda yengil harakat (MOTION.md: 0.5 s dan ortiq qotish yo'q)
+  tl.fromTo('#kin', { y: 0 }, { y: -18, duration: .3, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, 1.4)
+    .fromTo('#search', { scale: 1 }, { scale: 1.07, duration: T.s4 - T.s3 - .5, ease: 'none', immediateRender: false }, T.s3 + .5)
+    .fromTo('.grid', { backgroundPosition: '0px 0px' }, { backgroundPosition: '0px -180px', duration: T.s4 - T.s3, ease: 'none' }, T.s3)
+    .fromTo('#circ', { boxShadow: '0 0 0 0 rgba(224,71,158,.55)' }, { boxShadow: '0 0 0 70px rgba(224,71,158,0)', duration: .7, repeat: Math.max(1, Math.round((T.logo - T.click - .4) / .7) - 1), ease: 'power2.out', immediateRender: false }, T.click + .4)
+    .fromTo('#circ', { scale: 1 }, { scale: 1.12, duration: T.logo - T.click - .6, ease: 'none', immediateRender: false }, T.click + .6)
+    .fromTo('.pinkglow', { scale: 1.3 }, { scale: 1.5, duration: .8, yoyo: true, repeat: Math.max(1, Math.round((T.collapse - T.net) / .8) - 1), ease: 'sine.inOut', immediateRender: false }, T.net + .4)
+    .fromTo('#nodes .nd', { y: 0 }, { y: -18, duration: .6, yoyo: true, repeat: Math.max(1, Math.round((T.collapse - T.net - 1) / .6) - 1), ease: 'sine.inOut', immediateRender: false }, T.net + 1)
+    .fromTo('#save', { y: 0 }, { y: -16, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, T.save + .5);
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>
