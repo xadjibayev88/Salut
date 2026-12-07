@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[{"id":"endHold","type":"number","label":"Yakun (s)","default":1.2,"min":0.5,"max":6,"step":0.1}]'>
+<head>
+<meta charset="utf-8">
+<title>Voila — Merci ga nima deb javob berasiz</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/bright-step.mp3","name":"bright-step","start":0,"bpm":118,"confidence":0.739,"usable":true,"looped":false,"duration":27.114,"beats":[0.212,0.72,1.229,1.737,2.246,2.754,3.263,3.771,4.28,4.788,5.297,5.805,6.314,6.822,7.331,7.839,8.347,8.856,9.364,9.873,10.381,10.89,11.398,11.907,12.415,12.924,13.432,13.941,14.449,14.958,15.466,15.975,16.483,16.991,17.5,18.008,18.517,19.025,19.534,20.042,20.551,21.059,21.568,22.076,22.585,23.093,23.602,24.11,24.619,25.127,25.636,26.144,26.652,27.161,27.669,28.178,28.686,29.195,29.703,30.212,30.72,31.229,31.737,32.246,32.754,33.263,33.771,34.28,34.788,35.296,35.805,36.313,36.822],"downbeats":[1.229,3.263,5.297,7.331,9.364,11.398,13.432,15.466,17.5,19.534,21.568,23.602,25.636,27.669,29.703,31.737,33.771,35.805],"sections":[{"start":0,"end":5.297,"energy":0.662},{"start":5.297,"end":90.72,"energy":1}],"drops":[{"t":1.229,"score":0.157}]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/textpath.js"></script>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  /* ref-22: blur → aniq savol, qidiruv qatoriga yoziladi, emoji, qo'l kartani bosadi, «Bajarildi» ro'yxat UI + TextOnPath */
+  #s1 .k { position:absolute; left:0; right:0; top:230px; text-align:center; font-size:44px; color:var(--muted); }
+  #s1 .h { position:absolute; left:60px; right:60px; top:310px; text-align:center; font-size:84px; }
+  #bub { position:absolute; left:250px; top:900px; width:580px; height:330px; border-radius:90px; display:grid; place-items:center; }
+  #bub b { font-family:"Unbounded"; font-weight:900; font-size:130px; }
+  #bub::after { content:""; position:absolute; left:110px; bottom:-46px; border:30px solid transparent; border-top:46px solid rgba(255,255,255,.22); }
+  #s1 .who { position:absolute; left:0; right:0; top:1300px; text-align:center; font-size:110px; }
+  #search { position:absolute; left:90px; right:90px; top:260px; height:140px; border-radius:70px; display:flex; align-items:center; gap:24px; padding:0 40px; font-size:46px; }
+  #search .ic { font-size:50px; } #search .cur { width:4px; height:54px; background:#FF8FD0; }
+  .opt { position:absolute; left:110px; right:110px; height:190px; border-radius:52px; display:flex; align-items:center; gap:34px; padding:0 46px; }
+  .opt .l { width:110px; height:110px; border-radius:50%; display:grid; place-items:center; font-family:"Unbounded"; font-weight:900; font-size:54px; background:rgba(255,255,255,.1); flex:none; }
+  .opt b { font-family:"Unbounded"; font-weight:900; font-size:72px; }
+  .opt.o1 { top:520px; } .opt.o2 { top:750px; } .opt.o3 { top:980px; }
+  .opt.ok { background:linear-gradient(110deg,rgba(180,156,255,.45),rgba(255,143,208,.45)); border-color:#FFC4E6; }
+  .opt .tick { margin-left:auto; width:96px; height:96px; border-radius:50%; background:var(--grad); color:#1b1240; display:grid; place-items:center; font-size:56px; opacity:0; }
+  #emo { position:absolute; left:0; right:0; top:1250px; text-align:center; font-size:150px; }
+  #ask { position:absolute; left:50%; top:1480px; transform:translateX(-50%); background:var(--grad); color:#1b1240; }
+  #hand { position:absolute; left:760px; top:1150px; font-size:140px; z-index:9; }
+  #s3 .ttl { position:absolute; left:0; right:0; top:260px; text-align:center; font-size:56px; color:var(--muted); }
+  #s3 .big { position:absolute; left:0; right:0; top:360px; text-align:center; font-family:"Unbounded"; font-weight:900; font-size:170px; }
+  #s3 .ipa { position:absolute; left:0; right:0; top:590px; text-align:center; font-size:56px; color:var(--violet); }
+  #ring { position:absolute; left:340px; top:1240px; width:400px; height:400px; }
+  .li { position:absolute; left:100px; right:100px; height:200px; border-radius:48px; display:flex; align-items:center; gap:30px; padding:0 44px; }
+  .li .ck { width:100px; height:100px; border-radius:50%; background:var(--grad); color:#1b1240; display:grid; place-items:center; font-size:54px; flex:none; }
+  .li b { font-family:"Unbounded"; font-weight:900; font-size:64px; } .li span { display:block; font-size:40px; color:var(--muted); font-weight:700; margin-top:6px; }
+  #s4 .ttl { position:absolute; left:0; right:0; top:300px; text-align:center; font-size:80px; }
+  .li.l1 { top:560px; } .li.l2 { top:800px; } .li.l3 { top:1040px; }
+  #done { position:absolute; left:50%; top:1340px; transform:translateX(-50%); font-size:44px; }
+  #sub { position:absolute; left:150px; right:150px; top:620px; height:180px; border-radius:90px; background:var(--grad); color:#1b1240; display:flex; align-items:center; justify-content:center; gap:22px; font-size:56px; }
+  #heart { position:absolute; left:440px; top:900px; width:200px; height:200px; }
+  #lk { position:absolute; left:0; right:0; top:1130px; text-align:center; font-size:50px; color:var(--muted); }
+  #hand2 { position:absolute; left:620px; top:760px; font-size:120px; z-index:9; }
+  #tg { position:absolute; left:120px; right:120px; top:600px; padding:40px; border-radius:56px; }
+  #tg .top { display:flex; align-items:center; gap:28px; font-size:50px; }
+  #tg .top img { width:130px; height:130px; border-radius:50%; background:#fff; }
+  #tg .top small { display:block; font-size:34px; color:var(--muted); }
+  #tg .msg { margin-top:34px; padding:28px 34px; border-radius:36px; background:rgba(255,255,255,.08); font-size:42px; line-height:1.35; }
+  #tg .btn { margin-top:30px; height:120px; border-radius:60px; background:#229ED9; color:#fff; display:grid; place-items:center; font-size:46px; }
+  #fl { position:absolute; inset:0; }
+</style>
+<script type="application/json" id="om-cues">{"source": "recording:voice.mp3", "precision": "edge-tts", "offset": 0, "duration": 26.42, "words": [{"word": "Fransuz", "start": 0.132, "end": 0.514}, {"word": "sizga", "start": 0.549, "end": 0.838}, {"word": "merci", "start": 0.85, "end": 1.162}, {"word": "desa", "start": 1.162, "end": 1.428}, {"word": "nima", "start": 1.498, "end": 1.729}, {"word": "deb", "start": 1.741, "end": 1.914}, {"word": "javob", "start": 1.914, "end": 2.181}, {"word": "berasiz", "start": 2.181, "end": 2.609}, {"word": "Uchta", "start": 3.543, "end": 3.752}, {"word": "variant", "start": 3.798, "end": 4.226}, {"word": "pardon", "start": 4.296, "end": 4.805}, {"word": "bonsoir", "start": 4.84, "end": 5.361}, {"word": "yoki", "start": 5.361, "end": 5.638}, {"word": "de", "start": 5.638, "end": 5.754}, {"word": "rien", "start": 5.777, "end": 6.02}, {"word": "Javobingizni", "start": 6.901, "end": 7.561}, {"word": "izohga", "start": 7.607, "end": 8.024}, {"word": "yozing", "start": 8.024, "end": 8.382}, {"word": "keyin", "start": 8.429, "end": 8.764}, {"word": "tekshiring", "start": 8.776, "end": 9.262}, {"word": "To'g'risi", "start": 10.094, "end": 10.511}, {"word": "de", "start": 10.638, "end": 10.777}, {"word": "rien", "start": 10.812, "end": 11.078}, {"word": "Ya'ni", "start": 11.969, "end": 12.166}, {"word": "arzimaydi", "start": 12.259, "end": 12.826}, {"word": "Pardon", "start": 13.682, "end": 14.064}, {"word": "kechirasiz", "start": 14.134, "end": 14.655}, {"word": "degani", "start": 14.655, "end": 15.025}, {"word": "Bonsoir", "start": 15.894, "end": 16.415}, {"word": "esa", "start": 16.438, "end": 16.669}, {"word": "xayrli", "start": 16.739, "end": 17.109}, {"word": "kech", "start": 17.121, "end": 17.445}, {"word": "Kanalga", "start": 18.312, "end": 18.659}, {"word": "obuna", "start": 18.706, "end": 19.018}, {"word": "bo'ling", "start": 19.018, "end": 19.319}, {"word": "videoga", "start": 19.354, "end": 19.851}, {"word": "layk", "start": 19.863, "end": 20.083}, {"word": "bosing", "start": 20.083, "end": 20.465}, {"word": "Voila", "start": 21.31, "end": 21.611}, {"word": "ilovasi", "start": 21.657, "end": 22.131}, {"word": "Telegramda", "start": 22.143, "end": 22.733}, {"word": "ham", "start": 22.733, "end": 22.942}, {"word": "bor", "start": 22.953, "end": 23.196}, {"word": "Voila", "start": 23.289, "end": 23.717}, {"word": "AI", "start": 23.717, "end": 23.833}, {"word": "bot", "start": 23.844, "end": 24.064}, {"word": "Foydali", "start": 24.076, "end": 24.458}, {"word": "bo'lsa", "start": 24.469, "end": 24.782}, {"word": "saqlab", "start": 24.875, "end": 25.291}, {"word": "qo'ying", "start": 25.303, "end": 25.604}]}</script>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="27.114" data-track-index="8" data-volume="1"></audio>
+  <audio id="om-voice" src="assets/voice.wav" data-start="0.3" data-duration="26.42" data-track-index="9" data-volume="1"></audio>
+  <div class="glow" id="g1"></div><div class="glow" id="g2"></div><div class="glow" id="g3"></div>
+  <div id="fl"></div>
+
+  <section class="scene first" id="s1" data-om-id="hook">
+    <div class="k">🇫🇷 10 soniyalik test</div>
+    <div class="h disp">Fransuz sizga <span class="grad">«merci»</span> desa…</div>
+    <div id="bub" class="glass"><b class="grad">Merci!</b></div>
+    <div class="who">🧑‍🎨</div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="options">
+    <div id="search" class="glass"><span class="ic">🔍</span><span id="typed"></span><span class="cur"></span></div>
+    <div class="opt glass o1"><div class="l">A</div><b>Pardon</b><div class="tick">✓</div></div>
+    <div class="opt glass o2"><div class="l">B</div><b>Bonsoir</b><div class="tick">✓</div></div>
+    <div class="opt glass o3"><div class="l">C</div><b>De rien</b><div class="tick">✓</div></div>
+    <div id="emo">🤔</div>
+    <div id="ask" class="pill">💬 Javobni izohga yozing</div>
+    <div id="hand">👆</div>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="reveal">
+    <div class="ttl">To'g'ri javob</div>
+    <div class="big grad">De rien</div>
+    <div class="ipa">[də ʁjɛ̃]</div>
+    <div id="tp3"></div>
+    <svg id="ring" viewBox="0 0 400 400"><circle id="rc" cx="200" cy="200" r="170" fill="none" stroke="url(#rg)" stroke-width="22" stroke-linecap="round"/><path id="rk" d="M120 205 L180 262 L290 148" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#B49CFF"/><stop offset="1" stop-color="#FF8FD0"/></linearGradient></defs></svg>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="others">
+    <div class="ttl disp">Qolgan <span class="grad">ikkitasi</span></div>
+    <div class="li glass l1"><div class="ck">✓</div><div><b>De rien</b><span>arzimaydi</span></div></div>
+    <div class="li glass l2"><div class="ck">✓</div><div><b>Pardon</b><span>kechirasiz</span></div></div>
+    <div class="li glass l3"><div class="ck">✓</div><div><b>Bonsoir</b><span>xayrli kech</span></div></div>
+    <div id="done" class="pill glass">🎉 Dars tugadi · Bravo!</div>
+  </section>
+
+  <section class="scene" id="s5" data-om-id="cta">
+    <div id="tp5"></div>
+    <div id="sub">🔔 Obuna bo'lish</div>
+    <svg id="heart" viewBox="0 0 200 200"><path id="hp" d="M100 175 C40 130 15 100 15 65 C15 35 40 15 65 15 C82 15 94 25 100 38 C106 25 118 15 135 15 C160 15 185 35 185 65 C185 100 160 130 100 175 Z" fill="none" stroke="#FF8FD0" stroke-width="12"/></svg>
+    <div id="lk">videoga layk bosing</div>
+    <div id="hand2">👆</div>
+  </section>
+
+  <section class="scene" id="s6" data-om-id="telegram">
+    <div class="disp" style="position:absolute;left:0;right:0;top:320px;text-align:center;font-size:80px">Voila <span class="grad">Telegramda</span><br>ham bor</div>
+    <div id="tg" class="glass">
+      <div class="top"><img src="assets/vivi.svg" alt=""><div>Voila AI<small>@VoilaAi_bot</small></div></div>
+      <div class="msg">Merci! 👋 Men Vivi. Bugungi so'zlarni birga takrorlaymizmi?</div>
+      <div class="btn">▶ Boshlash</div>
+    </div>
+  </section>
+
+  <section class="scene endcard" id="s7" data-om-id="end">
+    <div class="icon"><img src="assets/voila-icon.svg" alt=""></div>
+    <div class="name disp grad">Voilà!</div>
+    <div class="line">Fransuz tili · o'zbek tilida</div>
+    <div class="cta pill">🔖 Foydali bo'lsa, saqlab qo'ying</div>
+    <div class="links">@voila_ai.uz · Telegram: @VoilaAi_bot</div>
+  </section>
+</div>
+<script>
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
+  const CW = JSON.parse(document.getElementById('om-cues').textContent).words;
+  const nrm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const A = (word, n = 1) => { let c = 0; for (const x of CW) if (nrm(x.word) === nrm(word) && ++c === n) return w(x.start); throw new Error('cue ' + word + n); };
+  OM.music({ src: 'assets/bright-step.mp3', start: 0 });
+  const END = w(CW[CW.length - 1].end) + V.endHold;
+  K.glows(END);
+
+  // fon: suzuvchi fransuz so'zlari
+  const FW = ['merci', 'oui', 'bonjour', 'salut', 'ça va', 'bien', 'café', 'voilà'];
+  document.getElementById('fl').innerHTML = FW.map((t, i) => `<div class="fl" style="font-size:${46 + (i % 3) * 14}px;left:${[60, 760, 120, 700, 40, 800, 330, 560][i]}px;top:${[170, 240, 1480, 1560, 1080, 980, 1760, 1700][i]}px">${t}</div>`).join('');
+  K.floats('#fl .fl', 0, END);
+
+  const SC = [['#s1', 0, A('Uchta')], ['#s2', A('Uchta'), A("To'g'risi")], ['#s3', A("To'g'risi"), A('Pardon', 2)], ['#s4', A('Pardon', 2), A('Kanalga')],
+              ['#s5', A('Kanalga'), A('Voila')], ['#s6', A('Voila'), A('Foydali')], ['#s7', A('Foydali'), END]];
+  SC.forEach(([s, a, b], i) => {
+    if (i) { tl.set(s, { opacity: 1 }, a); tl.fromTo(s, { scale: 1.12, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: .45 }, a); fx('swish', a, .45); }
+    if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
+    tl.fromTo(s, { y: 0, scale: 1 }, { y: -40, scale: 1.06, duration: Math.max(.3, b - a - .75), ease: 'none', immediateRender: false }, a + .45);
+  });
+
+  // 1 — hook: savol blur → aniq (ref-22), pufakcha suzadi
+  tl.fromTo('#s1 .h', { filter: 'blur(4px)', scale: 1.08 }, { filter: 'blur(0px)', scale: 1, duration: .6 }, 0)
+    .fromTo('#bub', { scale: .85, rotation: -8, y: 40 }, { scale: 1, rotation: 0, y: 0, duration: .55 }, .15)
+    .fromTo('#bub', { rotation: -3, y: 0 }, { rotation: 3, y: -26, duration: .6, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, .7)
+    .fromTo('#s1 .who', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, .35);
+  fx('whoosh', .02, .6); fx('pop', .2, .6);
+
+  // 2 — qidiruv + variantlar + emoji + qo'l
+  const typed = document.getElementById('typed'); const tp = { n: 0 }; const TXT = 'merci ga javob?';
+  const s2 = A('Uchta');
+  tl.set(typed, { textContent: '' }, 0)
+    .fromTo('#search', { y: -120, opacity: 0 }, { y: 0, opacity: 1, duration: .45 }, s2)
+    .fromTo(tp, { n: 0 }, { n: TXT.length, duration: .8, ease: 'none', onUpdate: () => { typed.textContent = TXT.slice(0, Math.round(tp.n)); } }, s2 + .2)
+    .fromTo('#s2 .o1', { x: -500, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('pardon'))
+    .fromTo('#s2 .o2', { x: 500, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('bonsoir'))
+    .fromTo('#s2 .o3', { x: -500, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('de'))
+    .fromTo('#emo', { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, A('Javobingizni'))
+    .fromTo('#emo', { rotation: -10 }, { rotation: 10, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, A('Javobingizni') + .4)
+    .fromTo('#ask', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .45 }, A('izohga'))
+    .fromTo('#s2 .opt', { y: 0 }, { y: -12, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut', stagger: .15, immediateRender: false }, A('de') + .5)
+    .fromTo('#hand', { x: 260, y: 300, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .45 }, A('tekshiring') - .2)
+    .to('#hand', { x: -40, y: -120, duration: .3, ease: 'power3.inOut' }, A('tekshiring') + .3)
+    .set('#s2 .o3', { className: 'opt glass o3 ok' }, A("To'g'risi") - .35)
+    .to('#s2 .o3 .tick', { opacity: 1, duration: .15, ease: 'none' }, A("To'g'risi") - .35);
+  fx('typing', s2 + .2, .5); fx('click', A('pardon'), .4); fx('click', A('bonsoir'), .4); fx('click', A('de'), .4); fx('ping', A('izohga'), .5); fx('click', A("To'g'risi") - .35, .8);
+
+  // 3 — javob + TextOnPath (to'lqin bo'ylab)
+  const s3 = A("To'g'risi");
+  tl.fromTo('#s3 .big', { scale: 1.4, rotationX: 70 }, { scale: 1, rotationX: 0, duration: .55 }, s3 + .1)
+    .fromTo('#s3 .ipa', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, s3 + .4)
+    .fromTo('#s3 .big', { rotation: -2, y: 0 }, { rotation: 2, y: -16, duration: .6, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, s3 + .7);
+  TOP(tl, document.getElementById('tp3'), { d: 'M60 960 C 300 780, 520 1140, 760 950 S 1000 860, 1040 900', text: "ya'ni *arzimaydi*", at: A("Ya'ni") - .15, travel: 320, settle: .7, stagger: .18, size: 78, hl: '#FF8FD0', line: true, lineColor: 'rgba(180,156,255,.35)' });
+  const rc = document.getElementById('rc'), rk = document.getElementById('rk'); const RL = rc.getTotalLength(), KL = rk.getTotalLength();
+  rc.style.strokeDasharray = RL; rk.style.strokeDasharray = KL;
+  tl.fromTo(rc, { strokeDashoffset: RL }, { strokeDashoffset: 0, duration: .55, ease: 'power2.out' }, s3 + .2)
+    .fromTo(rk, { strokeDashoffset: KL }, { strokeDashoffset: 0, duration: .35, ease: 'power2.out' }, s3 + .6)
+    .fromTo('#ring', { scale: 1, rotation: 0 }, { scale: 1.06, rotation: 6, duration: .7, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, s3 + 1);
+  fx('success', s3 + .2, .7); fx('draw', A("Ya'ni") - .15, .5);
+
+  // 4 — ro'yxat UI (ref-22 buyurtmalar ro'yxati)
+  const s4 = A('Pardon', 2);
+  tl.fromTo('#s4 .ttl', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, s4)
+    .fromTo('#s4 .l1', { x: 400, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, s4 + .05)
+    .fromTo('#s4 .l2', { x: 400, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, s4 + .25)
+    .fromTo('#s4 .l3', { x: 400, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, A('Bonsoir', 2))
+    .fromTo('#s4 .li', { y: 0 }, { y: -12, duration: .5, yoyo: true, repeat: 3, ease: 'sine.inOut', stagger: .15, immediateRender: false }, s4 + .8)
+    .fromTo('#done', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, A('kech') + .1);
+  fx('click', s4 + .25, .5); fx('click', A('Bonsoir', 2), .5); fx('success', A('kech') + .1, .6);
+
+  // 5 — obuna + layk + TextOnPath sarlavha (yoy bo'ylab)
+  const s5 = A('Kanalga');
+  TOP(tl, document.getElementById('tp5'), { d: 'M110 470 Q 540 250 970 470', text: 'Bizga *qo\'shiling*', at: s5 + .05, travel: 260, settle: .6, stagger: .15, size: 86, hl: '#FF8FD0' });
+  const hp = document.getElementById('hp'); const HL = hp.getTotalLength(); hp.style.strokeDasharray = HL;
+  tl.fromTo('#sub', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, s5 + .1)
+    .fromTo('#hand2', { x: 200, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .4 }, s5 + .3)
+    .fromTo('#sub', { scale: 1 }, { scale: .94, duration: .1, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false }, A("bo'ling"))
+    .set('#sub', { textContent: '✓ Obuna bo\'ldingiz', background: 'rgba(255,255,255,.12)', color: '#EEF0FF' }, A("bo'ling") + .1)
+    .to('#hand2', { x: -120, y: 260, duration: .45, ease: 'power3.inOut' }, A('videoga'))
+    .fromTo(hp, { strokeDashoffset: HL }, { strokeDashoffset: 0, duration: .45, ease: 'power2.out' }, A('videoga') + .2)
+    .to(hp, { fill: '#FF8FD0', duration: .2, ease: 'none' }, A('layk'))
+    .fromTo('#heart', { scale: 1 }, { scale: 1.3, duration: .18, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, A('layk'))
+    .fromTo('#lk', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, A('videoga'));
+  fx('click', A("bo'ling"), .8); fx('pop', A('layk'), .8);
+
+  // 6 — Telegram
+  const s6 = A('Voila');
+  tl.fromTo('#tg', { y: 300, opacity: 0, rotation: 4 }, { y: 0, opacity: 1, rotation: 0, duration: .5 }, s6 + .1)
+    .fromTo('#tg .msg', { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: .4 }, s6 + .6)
+    .fromTo('#tg .btn', { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .4 }, A('Voila', 2))
+    .fromTo('#tg', { y: 0 }, { y: -24, duration: .7, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, s6 + .7)
+    .fromTo('#tg .top img', { rotation: -10 }, { rotation: 10, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, s6 + .4);
+  fx('ping', s6 + .1, .6); fx('pop', A('Voila', 2), .5);
+
+  // 7 — yakun
+  const s7 = A('Foydali');
+  tl.fromTo('#s7 .icon', { scale: .3, rotation: -15 }, { scale: 1, rotation: 0, duration: .55 }, s7)
+    .fromTo('#s7 .name', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, s7 + .1)
+    .fromTo('#s7 .line', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, s7 + .3)
+    .fromTo('#s7 .cta', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, s7 + .4)
+    .fromTo('#s7 .links', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, s7 + .7)
+    .fromTo('#s7 .icon', { y: 0 }, { y: -26, duration: .9, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, s7 + .6)
+    .to({}, { duration: .01 }, END);
+  fx('shine', s7, .8);
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>
