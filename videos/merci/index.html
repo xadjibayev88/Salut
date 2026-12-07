@@ -136,9 +136,9 @@
   const SC = [['#s1', 0, A('Uchta')], ['#s2', A('Uchta'), A("To'g'risi")], ['#s3', A("To'g'risi"), A('Pardon', 2)], ['#s4', A('Pardon', 2), A('Kanalga')],
               ['#s5', A('Kanalga'), A('Voila')], ['#s6', A('Voila'), A('Foydali')], ['#s7', A('Foydali'), END]];
   SC.forEach(([s, a, b], i) => {
-    if (i) { tl.set(s, { opacity: 1 }, a); tl.fromTo(s, { scale: 1.12, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: .45 }, a); fx('swish', a, .45); }
+    if (i) { tl.set(s, { opacity: 1 }, a); tl.fromTo(s, { scale: 1.25, rotation: i % 2 ? -4 : 4, filter: 'blur(14px)' }, { scale: 1, rotation: 0, filter: 'blur(0px)', duration: .5 }, a); fx('swish', a, .45); }
     if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
-    tl.fromTo(s, { y: 0, scale: 1 }, { y: -40, scale: 1.06, duration: Math.max(.3, b - a - .75), ease: 'none', immediateRender: false }, a + .45);
+    tl.fromTo(s, { y: 0, scale: 1, rotation: 0 }, { y: -110, scale: 1.14, rotation: i % 2 ? 1.5 : -1.5, duration: Math.max(.3, b - a - .75), ease: 'sine.inOut', immediateRender: false }, a + .45);
   });
 
   // 1 — hook: savol blur → aniq (ref-22), pufakcha suzadi
