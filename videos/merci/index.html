@@ -53,7 +53,7 @@
 <script type="application/json" id="om-cues">{"source": "recording:voice.mp3", "precision": "edge-tts", "offset": 0, "duration": 26.42, "words": [{"word": "Fransuz", "start": 0.132, "end": 0.514}, {"word": "sizga", "start": 0.549, "end": 0.838}, {"word": "merci", "start": 0.85, "end": 1.162}, {"word": "desa", "start": 1.162, "end": 1.428}, {"word": "nima", "start": 1.498, "end": 1.729}, {"word": "deb", "start": 1.741, "end": 1.914}, {"word": "javob", "start": 1.914, "end": 2.181}, {"word": "berasiz", "start": 2.181, "end": 2.609}, {"word": "Uchta", "start": 3.543, "end": 3.752}, {"word": "variant", "start": 3.798, "end": 4.226}, {"word": "pardon", "start": 4.296, "end": 4.805}, {"word": "bonsoir", "start": 4.84, "end": 5.361}, {"word": "yoki", "start": 5.361, "end": 5.638}, {"word": "de", "start": 5.638, "end": 5.754}, {"word": "rien", "start": 5.777, "end": 6.02}, {"word": "Javobingizni", "start": 6.901, "end": 7.561}, {"word": "izohga", "start": 7.607, "end": 8.024}, {"word": "yozing", "start": 8.024, "end": 8.382}, {"word": "keyin", "start": 8.429, "end": 8.764}, {"word": "tekshiring", "start": 8.776, "end": 9.262}, {"word": "To'g'risi", "start": 10.094, "end": 10.511}, {"word": "de", "start": 10.638, "end": 10.777}, {"word": "rien", "start": 10.812, "end": 11.078}, {"word": "Ya'ni", "start": 11.969, "end": 12.166}, {"word": "arzimaydi", "start": 12.259, "end": 12.826}, {"word": "Pardon", "start": 13.682, "end": 14.064}, {"word": "kechirasiz", "start": 14.134, "end": 14.655}, {"word": "degani", "start": 14.655, "end": 15.025}, {"word": "Bonsoir", "start": 15.894, "end": 16.415}, {"word": "esa", "start": 16.438, "end": 16.669}, {"word": "xayrli", "start": 16.739, "end": 17.109}, {"word": "kech", "start": 17.121, "end": 17.445}, {"word": "Kanalga", "start": 18.312, "end": 18.659}, {"word": "obuna", "start": 18.706, "end": 19.018}, {"word": "bo'ling", "start": 19.018, "end": 19.319}, {"word": "videoga", "start": 19.354, "end": 19.851}, {"word": "layk", "start": 19.863, "end": 20.083}, {"word": "bosing", "start": 20.083, "end": 20.465}, {"word": "Voila", "start": 21.31, "end": 21.611}, {"word": "ilovasi", "start": 21.657, "end": 22.131}, {"word": "Telegramda", "start": 22.143, "end": 22.733}, {"word": "ham", "start": 22.733, "end": 22.942}, {"word": "bor", "start": 22.953, "end": 23.196}, {"word": "Voila", "start": 23.289, "end": 23.717}, {"word": "AI", "start": 23.717, "end": 23.833}, {"word": "bot", "start": 23.844, "end": 24.064}, {"word": "Foydali", "start": 24.076, "end": 24.458}, {"word": "bo'lsa", "start": 24.469, "end": 24.782}, {"word": "saqlab", "start": 24.875, "end": 25.291}, {"word": "qo'ying", "start": 25.303, "end": 25.604}]}</script>
 </head>
 <body>
-<div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+<div id="film" data-om-signature="off" data-composition-id="film" data-width="1080" data-height="1920">
   <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="27.114" data-track-index="8" data-volume="1"></audio>
   <audio id="om-voice" src="assets/voice.wav" data-start="0.3" data-duration="26.42" data-track-index="9" data-volume="1"></audio>
   <div class="glow" id="g1"></div><div class="glow" id="g2"></div><div class="glow" id="g3"></div>
@@ -142,11 +142,14 @@
   });
 
   // 1 — hook: savol blur → aniq (ref-22), pufakcha suzadi
-  tl.fromTo('#s1 .h', { filter: 'blur(4px)', scale: 1.08 }, { filter: 'blur(0px)', scale: 1, duration: .6 }, 0)
-    .fromTo('#bub', { scale: .85, rotation: -8, y: 40 }, { scale: 1, rotation: 0, y: 0, duration: .55 }, .15)
+  tl.fromTo('#s1', { scale: 1.45, rotation: -4 }, { scale: 1, rotation: 0, duration: .8 }, 0)
+    .fromTo('#s1 .h', { filter: 'blur(4px)', y: -160 }, { filter: 'blur(0px)', y: 0, duration: .6 }, 0)
+    .fromTo('#bub', { x: -760, scale: .9, rotation: -28 }, { x: 0, scale: 1, rotation: 0, duration: .6 }, .1)
+    .fromTo('#bub', { scale: 1 }, { scale: 1.18, duration: .2, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, 1.6)
+    .fromTo('#fl .fl', { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: .7, stagger: .04 }, 0)
     .fromTo('#bub', { rotation: -3, y: 0 }, { rotation: 3, y: -26, duration: .6, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, .7)
     .fromTo('#s1 .who', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, .35);
-  fx('whoosh', .02, .6); fx('pop', .2, .6);
+  fx('whoosh', .02, .7); fx('pop', .5, .6); fx('pop', 1.6, .5);
 
   // 2 — qidiruv + variantlar + emoji + qo'l
   const typed = document.getElementById('typed'); const tp = { n: 0 }; const TXT = 'merci ga javob?';
