@@ -1,4 +1,5 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
+import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
 import { VideoShelf } from '../components/VideoShelf';
 import { Ic } from '../components/Icons';
 import { HoldButton, RangeValue } from '../components/Micro';
@@ -165,7 +166,8 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
 
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">
-        <LanguageSetting />
+        <TargetSetting />
+      <LanguageSetting />
         <ThemeSetting />
         <TabMotionSetting />
         {liquidGlassSupported() && (
@@ -245,6 +247,26 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <small className="muted">Ball, seriya, so'zlar va yutuqlar qaytarib bo'lmaydigan tarzda o'chadi.</small>
       </div>
     </div>
+  );
+}
+
+/** O'rganilayotgan til (Safar AI). Tanlansa ilova shu til kursiga o'tadi; har tilning progressi alohida saqlanadi. */
+function TargetSetting() {
+  const cur = targetMeta();
+  return (
+    <Folder className="setting-folder lang-folder" icon={<Ic name="compass" size={22} />} title="O'rganilayotgan til" summary={<span data-no-i18n>{cur.flag} {cur.name}</span>}>
+      {TARGET_ORDER.map((code) => {
+        const t = TARGETS[code];
+        const on = code === cur.code;
+        return (
+          <button key={code} type="button" role="radio" aria-checked={on} disabled={!t.ready} className={`lang-chip ${on ? 'on' : ''}`} onClick={() => !on && t.ready && setTargetLang(code)} data-no-i18n>
+            <span className="lang-flag">{t.flag}</span>
+            <b>{t.name}</b>
+            {on ? <span className="lang-tick">✓</span> : !t.ready && <small style={{ opacity: 0.6, marginLeft: 'auto' }}>tez kunda</small>}
+          </button>
+        );
+      })}
+    </Folder>
   );
 }
 

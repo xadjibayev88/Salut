@@ -1,4 +1,8 @@
-// Fransuzcha talaffuz (Web Speech API) va ovoz effektlari (WebAudio sintez).
+// Maqsad tildagi talaffuz (Web Speech API) va ovoz effektlari (WebAudio sintez).
+import { targetMeta } from '../langs';
+
+const LOCALE = targetMeta().locale;
+const PREFIX = LOCALE.slice(0, 2).toLowerCase();
 
 let frVoice: SpeechSynthesisVoice | null = null;
 
@@ -20,11 +24,11 @@ export function ttsSupported(): boolean {
 function pickVoice() {
   if (!webTts()) return;
   const voices = window.speechSynthesis.getVoices();
-  const fr = voices.filter((v) => v.lang?.toLowerCase().startsWith('fr'));
+  const fr = voices.filter((v) => v.lang?.toLowerCase().startsWith(PREFIX));
   // Yuqori sifatli (Google / Enhanced / Natural) ovozlarni afzal ko'ramiz.
   frVoice =
-    fr.find((v) => /natural|enhanced|premium|google/i.test(v.name) && /fr-FR/i.test(v.lang)) ??
-    fr.find((v) => /fr-FR/i.test(v.lang)) ??
+    fr.find((v) => /natural|enhanced|premium|google/i.test(v.name) && v.lang.toLowerCase().replace('_', '-') === LOCALE.toLowerCase()) ??
+    fr.find((v) => v.lang.toLowerCase().replace('_', '-') === LOCALE.toLowerCase()) ??
     fr[0] ??
     null;
 }
@@ -41,12 +45,12 @@ export function hasFrenchVoice(): boolean {
 
 function localSpeak(text: string, rate = 0.9): void {
   const n = nativeTts();
-  if (n) return n.speak(text, 'fr-FR', rate, false);
+  if (n) return n.speak(text, LOCALE, rate, false);
   if (!webTts()) return;
   const synth = window.speechSynthesis;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'fr-FR';
+  u.lang = LOCALE;
   if (frVoice) u.voice = frVoice;
   u.rate = rate;
   u.pitch = 1;
@@ -56,13 +60,13 @@ function localSpeak(text: string, rate = 0.9): void {
 /** Bir nechta fransuzcha iborani ketma-ket o'qiydi. */
 function localQueue(parts: string[], rate = 0.9): void {
   const n = nativeTts();
-  if (n && parts.length) return parts.forEach((p, i) => n.speak(p, 'fr-FR', rate, i > 0));
+  if (n && parts.length) return parts.forEach((p, i) => n.speak(p, LOCALE, rate, i > 0));
   if (!webTts() || !parts.length) return;
   const synth = window.speechSynthesis;
   synth.cancel();
   for (const p of parts) {
     const u = new SpeechSynthesisUtterance(p);
-    u.lang = 'fr-FR';
+    u.lang = LOCALE;
     if (frVoice) u.voice = frVoice;
     u.rate = rate;
     synth.speak(u);
@@ -97,7 +101,7 @@ function playServer(text: string, rate: number): Promise<boolean> {
     };
     a.onended = () => finish(true);
     a.onerror = () => finish(false);
-    a.src = `./api/say?t=${encodeURIComponent(text)}`;
+    a.src = `./api/say?t=${encodeURIComponent(text)}${PREFIX === 'fr' ? '' : `&l=${PREFIX}`}`;
     a.playbackRate = rate < 0.75 ? 0.75 : 1;
     a.play().catch(() => finish(false));
   });

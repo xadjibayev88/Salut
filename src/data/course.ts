@@ -1,6 +1,8 @@
 // Kurs mazmuni: Fransuz tili (A1 → C2) — o'zbek tilida so'zlashuvchilar uchun.
 // Birinchi 6 bo'lim qo'lda yozilgan (A1), qolganlari course-ext.ts da.
 import { COURSE_EXT } from './course-ext.ts';
+import { DE_COURSE } from './course-de.ts';
+import { targetLang, type TargetLang } from '../langs';
 // Har bir dars: yangi so'zlar + shu so'zlardan tuzilgan gaplar.
 // `alt` — qabul qilinadigan muqobil tarjimalar.
 
@@ -584,7 +586,16 @@ const BASE_COURSE: Unit[] = [
   },
 ];
 
-export const COURSE: Unit[] = [...BASE_COURSE.map((u) => ({ ...u, level: u.level ?? ('A1' as const) })), ...COURSE_EXT];
+const FR_COURSE: Unit[] = [...BASE_COURSE.map((u) => ({ ...u, level: u.level ?? ('A1' as const) })), ...COURSE_EXT];
+
+/** Har til uchun kurs. Tayyor bo'lmagan til hozircha bo'sh — tanlash ekranida «tez kunda» deb ko'rsatiladi. */
+const COURSES: Partial<Record<TargetLang, Unit[]>> = {
+  fr: FR_COURSE,
+  de: DE_COURSE.map((u) => ({ ...u, level: u.level ?? ('A1' as const) })),
+};
+
+/** Joriy til kursi (til almashtirilganda ilova qayta yuklanadi). */
+export const COURSE: Unit[] = COURSES[targetLang()] ?? FR_COURSE;
 
 export const ALL_LESSONS: Lesson[] = COURSE.flatMap((u) => u.lessons);
 

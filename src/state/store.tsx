@@ -1,8 +1,10 @@
 // Global holat: React context + localStorage'da saqlash.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { initialState, tick, type GameState } from '../engine/game';
+import { targetLang } from '../langs';
 
-const KEY = 'salut.state.v1';
+// Har til uchun alohida progress. Fransuz — eski Voilà kaliti (mavjud foydalanuvchilar progressi saqlanadi).
+const KEY = targetLang() === 'fr' ? 'salut.state.v1' : `safar.state.${targetLang()}.v1`;
 
 function load(): GameState {
   try {

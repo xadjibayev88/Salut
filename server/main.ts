@@ -483,7 +483,8 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
 
   // Lug'at so'zining ovozi (bosganda): keshlangan MP3. Telefonda ovoz dvigateli bo'lmasa ham ishlaydi.
   'GET /api/say': async (req, res) => {
-    const buf = await sayAudio(new URL(req.url ?? '/', 'http://x').searchParams.get('t'));
+    const q = new URL(req.url ?? '/', 'http://x').searchParams;
+    const buf = await sayAudio(q.get('t'), fetch, Date.now(), q.get('l') ?? undefined);
     if (!buf) return json(res, 503, { message: 'Ovoz hozir olinmadi' });
     res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': buf.byteLength, 'cache-control': 'public, max-age=31536000, immutable' });
     res.end(buf);

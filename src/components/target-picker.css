@@ -1,0 +1,16 @@
+.tp { min-height: 100dvh; display: flex; flex-direction: column; gap: 18px; padding: 28px 16px calc(24px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; }
+.tp-head { text-align: center; }
+.tp-brand { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; margin-bottom: 14px; }
+.tp-brand b { background: linear-gradient(90deg, #22B8E0, #8B5CF6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tp-head h1 { font-size: 26px; margin: 0 0 6px; }
+.tp-head p { margin: 0; opacity: .75; font-size: 14px; }
+.tp-list { display: flex; flex-direction: column; gap: 10px; }
+.tp-item { box-shadow: 0 6px 20px rgba(40, 30, 90, .08); display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); color: inherit; text-align: left; cursor: pointer; transition: transform .2s cubic-bezier(.2, .8, .2, 1), background .2s; }
+.tp-item:active { transform: scale(.98); }
+.tp-item.is-on { border-color: #7FE3FF; background: rgba(127, 227, 255, .12); }
+.tp-item.is-soon { opacity: .5; cursor: default; }
+.tp-flag { font-size: 30px; line-height: 1; }
+.tp-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tp-text b { font-size: 17px; }
+.tp-text small { font-size: 12.5px; opacity: .7; }
+.tp-hello { font-size: 13px; opacity: .65; white-space: nowrap; }

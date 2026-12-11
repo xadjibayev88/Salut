@@ -11,6 +11,8 @@ import { useAccount } from './state/account';
 import { Learn } from './screens/Learn';
 import { Practice } from './screens/Practice';
 import { Onboarding } from './screens/Onboarding';
+import { TargetPicker } from './components/TargetPicker';
+import { targetChosen } from './langs';
 import type { SessionConfig } from './screens/Session';
 import { WeekStrip } from './screens/Result';
 import { Mascot } from './components/Mascot';
@@ -286,6 +288,7 @@ export function App() {
     if (lvl === 'A2' || lvl === 'B1' || lvl === 'B2') setSession({ kind: 'jump', level: lvl });
   }, [state.onboarded]);
 
+  if (!state.onboarded && !targetChosen()) return <TargetPicker />;
   if (!state.onboarded) return <Onboarding />;
   if (session)
     return (

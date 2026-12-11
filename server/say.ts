@@ -7,6 +7,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 export const SAY_LANG = 'fr';
+/** Safar AI tillari: ?l=de|en|fr|ru|ja|pl (standart — fr). */
+export const SAY_LANGS = ['de', 'en', 'fr', 'ru', 'ja', 'pl'] as const;
+export const sayLang = (raw: unknown): string => (typeof raw === 'string' && (SAY_LANGS as readonly string[]).includes(raw) ? raw : SAY_LANG);
 const MAX_CHARS = 160;
 const MISSES_PER_MINUTE = 90;
 
@@ -21,8 +24,8 @@ let misses = 0;
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
-async function synth(text: string, fetchImpl: Fetch): Promise<Buffer | null> {
-  const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${SAY_LANG}&q=${encodeURIComponent(text)}`;
+async function synth(text: string, fetchImpl: Fetch, lang: string): Promise<Buffer | null> {
+  const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encodeURIComponent(text)}`;
   const r = await fetchImpl(url, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(7000) });
   if (!r.ok || !(r.headers.get('content-type') ?? '').includes('audio')) return null;
   const buf = Buffer.from(await r.arrayBuffer());
@@ -30,10 +33,11 @@ async function synth(text: string, fetchImpl: Fetch): Promise<Buffer | null> {
 }
 
 /** MP3 (audio/mpeg) yoki null. */
-export async function sayAudio(raw: unknown, fetchImpl: Fetch = fetch, now = Date.now()): Promise<Buffer | null> {
+export async function sayAudio(raw: unknown, fetchImpl: Fetch = fetch, now = Date.now(), langRaw: unknown = SAY_LANG): Promise<Buffer | null> {
   const text = sayText(raw);
+  const lang = sayLang(langRaw);
   if (!text) return null;
-  const key = createHash('sha1').update(`${SAY_LANG}:${text}`).digest('hex');
+  const key = createHash('sha1').update(`${lang}:${text}`).digest('hex');
   const file = join(dir(), `${key}.mp3`);
   try {
     return await readFile(file);
@@ -47,7 +51,7 @@ export async function sayAudio(raw: unknown, fetchImpl: Fetch = fetch, now = Dat
     misses = 0;
   }
   if (++misses > MISSES_PER_MINUTE) return null;
-  const job = synth(text, fetchImpl)
+  const job = synth(text, fetchImpl, lang)
     .then(async (buf) => {
       if (buf) {
         await mkdir(dir(), { recursive: true });

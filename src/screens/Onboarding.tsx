@@ -1,4 +1,5 @@
 import { currentLang, LANGUAGES, type Lang } from '../i18n';
+import { targetAcc, targetMeta } from '../langs';
 import { chooseLanguage } from '../i18n/choose';
 import { useState } from 'react';
 import { useStore } from '../state/store';
@@ -20,7 +21,7 @@ const FEATURES: { icon: IconName; title: string; text: string; c1: string; c2: s
 /** Daraja so'rovi: A1 dan yuqorisi tanlansa — tanishtiruvdan keyin o'sha darajaga qisqa test (o'tsa — oldingi darslar ochiladi). */
 const LEVELS: { id: string; title: string; sub: string; bars: number; jump: Cefr | null }[] = [
   { id: 'zero', title: 'Umuman bilmayman', sub: "Noldan boshlayman", bars: 0, jump: null },
-  { id: 'words', title: "Bir necha so'z bilaman", sub: 'Bonjour, merci, au revoir…', bars: 1, jump: null },
+  { id: 'words', title: "Bir necha so'z bilaman", sub: targetMeta().sample, bars: 1, jump: null },
   { id: 'basic', title: 'Oddiy gaplar tuzaman', sub: "O'zim haqimda gapira olaman — A2", bars: 2, jump: 'A2' },
   { id: 'talk', title: 'Suhbatlasha olaman', sub: 'Kundalik mavzularda — B1', bars: 3, jump: 'B1' },
   { id: 'fluent', title: 'Erkin gapiraman', sub: 'Murakkab mavzular — B2', bars: 4, jump: 'B2' },
@@ -123,8 +124,8 @@ export function Onboarding() {
           <LangPick />
           <Mascot mood="cheer" size={200} className="bounce-in" />
           <h1 className="brand">Voilà!</h1>
-          <p className="lead">Fransuz tilini o'zbek tilida — bepul, qiziqarli va samarali.</p>
-          <button type="button" className="btn btn-primary btn-lg" onClick={() => { speak('Salut ! Bienvenue !'); setStep(1); }}>
+          <p className="lead">{targetMeta().name}ni o'zbek tilida — bepul, qiziqarli va samarali.</p>
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => { speak(targetMeta().welcome); setStep(1); }}>
             Boshlash
           </button>
           {!me.user && (
@@ -164,7 +165,7 @@ export function Onboarding() {
         <div className="onboard-step">
           <div className="say">
             <Mascot mood="think" size={90} />
-            <div className="bubble">Fransuz tilini qanchalik bilasiz?</div>
+            <div className="bubble">{targetMeta().name}ni qanchalik bilasiz?</div>
           </div>
           <div className="options ob-levels">
             {LEVELS.map((l) => (
@@ -196,7 +197,7 @@ export function Onboarding() {
         <div className="onboard-step">
           <div className="say">
             <Mascot mood="think" size={90} />
-            <div className="bubble">Nima uchun fransuz tilini o'rganmoqchisiz?</div>
+            <div className="bubble">Nima uchun {targetAcc()} o'rganmoqchisiz?</div>
           </div>
           <div className="options">
             {REASONS.map((r) => (

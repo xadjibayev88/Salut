@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ViviPeek } from './ViviPeek';
 import { COURSE, type Word } from '../data/course';
+import { targetMeta } from '../langs';
 import type { Exercise } from '../engine/exercises';
 import type { Answer } from '../engine/evaluate';
 import { playSfx, speak, ttsSupported } from '../engine/audio';
@@ -249,7 +250,8 @@ export function ChooseView({ ex, locked, onAnswer }: ViewProps<'choose'>) {
 
 // ---------- 4. Yozib tarjima qilish ----------
 
-const ACCENTS = ['é', 'è', 'ê', 'à', 'â', 'ç', 'ô', 'î', 'û', 'ù', 'ë', 'ï', 'œ'];
+// Maqsad tilning maxsus harflari (nemis: ä ö ü ß, polyak: ą ę ł …).
+const ACCENTS = targetMeta().chars.filter((c) => c === c.toLowerCase());
 
 export function TypeView({ ex, locked, onAnswer }: ViewProps<'type'>) {
   const [text, setText] = useState('');
@@ -326,7 +328,7 @@ export function TypeView({ ex, locked, onAnswer }: ViewProps<'type'>) {
         }}
       />
       </div>
-      {ex.dir === 'uz2fr' && (
+      {ex.dir === 'uz2fr' && ACCENTS.length > 0 && (
         <div className="accent-row">
           {ACCENTS.map((a) => (
             <button key={a} type="button" className="accent-key" onClick={() => insert(a)} disabled={locked}>

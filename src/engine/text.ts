@@ -19,6 +19,8 @@ export function stripAccents(s: string): string {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/œ/g, 'oe')
+    .replace(/ß/g, 'ss')
+    .replace(/ł/g, 'l')
     .replace(/æ/g, 'ae');
 }
 
