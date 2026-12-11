@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[{"id":"endHold","type":"number","label":"Yakun (s)","default":1.2,"min":0.5,"max":6,"step":0.1}]'>
+<head>
+<meta charset="utf-8">
+<title>Voila — Kuniga 5 daqiqa</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/warm-luminance.mp3","name":"warm-luminance","start":0,"bpm":121,"confidence":0.672,"usable":true,"looped":false,"duration":26,"beats":[0.504,1,1.496,1.992,2.488,2.984,3.479,3.975,4.471,4.967,5.463,5.959,6.455,6.95,7.446,7.942,8.438,8.934,9.43,9.926,10.421,10.917,11.413,11.909,12.405,12.901,13.397,13.892,14.388,14.884,15.38,15.876,16.372,16.868,17.363,17.859,18.355,18.851,19.347,19.843,20.339,20.834,21.33,21.826,22.322,22.818,23.314,23.81,24.305,24.801,25.297,25.793,26.289,26.785,27.281,27.776,28.272,28.768,29.264,29.76,30.256,30.752,31.247,31.743,32.239,32.735,33.231,33.727,34.223,34.718,35.214,35.71],"downbeats":[0.504,2.488,4.471,6.455,8.438,10.421,12.405,14.388,16.372,18.355,20.339,22.322,24.305,26.289,28.272,30.256,32.239,34.223],"sections":[{"start":0,"end":2.488,"energy":0.256},{"start":2.488,"end":44.14,"energy":0.791}],"drops":[]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  /* ref-18: bitta pushti nuqta barcha sahnalardan o'tadi */
+  #dot { position:absolute; left:0; top:0; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:50%; background:var(--pink); box-shadow:0 0 60px rgba(255,143,208,.8); z-index:30; overflow:hidden; display:grid; place-items:center; }
+  #dot img { width:78%; height:78%; opacity:0; }
+  .kick { position:absolute; left:0; right:0; text-align:center; font-size:46px; font-weight:800; letter-spacing:.12em; color:var(--muted); }
+  /* 1 — 5 daqiqa */
+  #five { position:absolute; left:0; right:0; top:470px; text-align:center; font-size:640px; line-height:1; }
+  #s1 .lab { position:absolute; left:0; right:0; top:1150px; text-align:center; font-size:120px; }
+  #hg { position:absolute; left:470px; top:1380px; width:140px; height:220px; }
+  #hg .f { position:absolute; left:0; width:140px; height:110px; border:6px solid var(--violet); }
+  #hg .t { top:0; clip-path:polygon(0 0,100% 0,50% 100%); border:0; background:rgba(180,156,255,.18); }
+  #hg .b { top:110px; clip-path:polygon(50% 0,100% 100%,0 100%); border:0; background:rgba(180,156,255,.18); }
+  #sandT { position:absolute; left:0; top:0; width:140px; height:110px; clip-path:polygon(0 0,100% 0,50% 100%); background:var(--pink); transform-origin:50% 100%; }
+  #sandB { position:absolute; left:0; top:110px; width:140px; height:110px; clip-path:polygon(50% 0,100% 100%,0 100%); background:var(--pink); transform-origin:50% 100%; }
+  /* 2 — sir + hafta panjarasi */
+  #s2 .h { position:absolute; left:70px; right:70px; top:440px; text-align:center; font-size:96px; }
+  #s2 .h2 { position:absolute; left:70px; right:70px; top:740px; text-align:center; font-size:58px; font-weight:800; line-height:1.25; }
+  #week { position:absolute; left:110px; right:110px; top:1050px; display:grid; grid-template-columns:repeat(7,1fr); gap:20px; }
+  #week div { text-align:center; font-size:30px; font-weight:800; color:var(--muted); }
+  #week i { display:block; width:96px; height:96px; margin:0 auto 14px; border-radius:50%; border:4px solid var(--line); }
+  #sum { position:absolute; left:0; right:0; top:1330px; text-align:center; font-size:84px; }
+  #sum2 { position:absolute; left:0; right:0; top:1450px; text-align:center; font-size:44px; color:var(--muted); font-weight:700; }
+  /* 3 — Vivi va 3 ko'nikma */
+  #s3 .hi { position:absolute; left:0; right:0; top:820px; text-align:center; font-size:96px; white-space:nowrap; }
+  .sk { position:absolute; left:90px; right:90px; height:190px; border-radius:48px; display:flex; align-items:center; gap:36px; padding:0 44px; }
+  .sk .n { width:110px; height:110px; border-radius:50%; background:rgba(255,255,255,.08); display:grid; place-items:center; font-size:56px; flex:none; }
+  .sk b { display:block; font-size:54px; } .sk span { font-size:38px; color:var(--muted); font-weight:700; }
+  #k1 { top:1080px; } #k2 { top:1300px; } #k3 { top:1520px; }
+  #wv { display:inline-flex; gap:8px; align-items:center; height:40px; vertical-align:middle; margin-left:10px; }
+  #wv i { width:10px; height:16px; border-radius:5px; background:var(--pink); }
+  /* 4 — daraja panjarasi */
+  #s4 .h { position:absolute; left:0; right:0; top:360px; text-align:center; font-size:150px; }
+  #lv { position:absolute; left:110px; right:110px; top:720px; display:grid; grid-template-columns:repeat(3,1fr); gap:46px 30px; }
+  #lv div { text-align:center; }
+  #lv i { display:block; width:190px; height:190px; margin:0 auto 18px; border-radius:50%; border:5px solid var(--line); }
+  #lv b { font-family:"Unbounded"; font-size:58px; }
+  #cnt { position:absolute; left:0; right:0; top:1430px; text-align:center; font-size:64px; }
+  #nx { position:absolute; left:50%; top:1560px; transform:translateX(-50%); }
+  /* 5 — yakun */
+  #s5 .w { position:absolute; left:0; right:0; top:560px; text-align:center; font-size:220px; }
+</style>
+<script type="application/json" id="om-cues">{"source":"recording:voice.mp3","precision":"silence","offset":0,"duration":23.92,"words":[
+{"word":"Kuniga","start":0,"end":0.542},
+{"word":"atigi","start":0.542,"end":1.083},
+{"word":"besh","start":1.083,"end":1.264},
+{"word":"daqiqa","start":1.264,"end":1.805},
+{"word":"Ishoning","start":2.312,"end":2.745},
+{"word":"buni","start":3.066,"end":3.407},
+{"word":"ko'pchilik","start":3.407,"end":3.917},
+{"word":"bilmaydi","start":3.917,"end":4.428},
+{"word":"fransuz","start":4.636,"end":5.094},
+{"word":"tilini","start":5.094,"end":5.781},
+{"word":"boshlash","start":5.781,"end":6.239},
+{"word":"uchun","start":6.239,"end":6.698},
+{"word":"shuning","start":6.698,"end":7.156},
+{"word":"o'zi","start":7.156,"end":7.614},
+{"word":"yetadi","start":7.614,"end":8.955},
+{"word":"Salom","start":9.235,"end":9.51},
+{"word":"men","start":9.524,"end":9.662},
+{"word":"Vivi","start":9.662,"end":9.937},
+{"word":"Men","start":10.353,"end":10.604},
+{"word":"sizga","start":10.604,"end":11.106},
+{"word":"so'zlarni","start":11.106,"end":11.86},
+{"word":"o'rgataman","start":11.86,"end":13.23},
+{"word":"Talaffuzni","start":13.508,"end":15.028},
+{"word":"Va","start":15.369,"end":15.549},
+{"word":"jonli","start":15.549,"end":15.909},
+{"word":"suhbatni","start":15.909,"end":16.449},
+{"word":"A1","start":16.669,"end":16.977},
+{"word":"dan","start":16.977,"end":17.131},
+{"word":"C2","start":17.131,"end":17.439},
+{"word":"gacha","start":17.439,"end":17.747},
+{"word":"oltita","start":18.122,"end":18.539},
+{"word":"daraja","start":18.539,"end":18.955},
+{"word":"Keyingisi","start":19.285,"end":19.974},
+{"word":"sizniki","start":19.997,"end":20.686},
+{"word":"Vuala","start":21.021,"end":21.517},
+{"word":"Foydali","start":21.999,"end":22.553},
+{"word":"bo'lsa","start":22.553,"end":22.923},
+{"word":"saqlab","start":22.941,"end":23.311},
+{"word":"qo'ying","start":23.311,"end":23.68}
+]}</script>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="26" data-track-index="8" data-volume="1"></audio>
+  <audio id="om-voice" src="assets/voice.wav" data-start="0.3" data-duration="23.92" data-track-index="9" data-volume="1"></audio>
+  <div class="glow" id="g1"></div><div class="glow" id="g2"></div><div class="glow" id="g3"></div>
+
+  <section class="scene first" id="s1" data-om-id="hook">
+    <div class="kick" style="top:330px">KUNIGA ATIGI</div>
+    <div id="five" class="disp grad">5</div>
+    <div class="lab disp">daqiqa</div>
+    <div id="hg"><div class="f t"></div><div class="f b"></div><div id="sandT"></div><div id="sandB"></div></div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="secret">
+    <div class="h disp">🤫 Buni ko'pchilik<br><span class="grad">bilmaydi</span></div>
+    <div class="h2">Fransuz tilini boshlash uchun<br>shuning o'zi yetadi</div>
+    <div id="week"></div>
+    <div id="sum" class="disp">7 × 5 = <span class="grad">35</span> daqiqa</div>
+    <div id="sum2">bir haftada — bitta serial qismidan ham kam</div>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="vivi">
+    <div class="hi disp">Salom, men <span class="grad">Vivi</span></div>
+    <div class="sk glass" id="k1"><div class="n">📖</div><div><b>So'zlar</b><span><em class="fr" style="font-style:normal">bonjour</em> — salom</span></div></div>
+    <div class="sk glass" id="k2"><div class="n">🎙️</div><div><b>Talaffuz <span id="wv"></span></b><span>har tovushni tinglab, qaytaring</span></div></div>
+    <div class="sk glass" id="k3"><div class="n">💬</div><div><b>Jonli suhbat</b><span>Vivi bilan fransuzcha gaplashing</span></div></div>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="levels">
+    <div class="h disp">A1 → <span class="grad">C2</span></div>
+    <div id="lv"></div>
+    <div id="cnt" class="disp"><span id="cn">0</span> / 6 daraja</div>
+    <div id="nx" class="pill glass">👉 Keyingisi — sizniki</div>
+  </section>
+
+  <section class="scene endcard" id="s5" data-om-id="end">
+    <div class="icon"><img src="assets/voila-icon.svg" alt=""></div>
+    <div class="name disp grad">Voilà!</div>
+    <div class="line">Fransuz tili · o'zbek tilida</div>
+    <div class="cta pill">🔖 Foydali bo'lsa, saqlab qo'ying</div>
+    <div class="links">@voila_ai.uz</div>
+  </section>
+
+  <div id="dot"><img src="assets/vivi.svg" alt=""></div>
+</div>
+<script>
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const K = KIT(tl, 0.3), w = K.w, fx = K.fx;
+  OM.music({ src: 'assets/warm-luminance.mp3', start: 0 });
+  K.glows(26);
+
+  // nuqta yo'li: har sahnada bitta "joy"
+  const D = '#dot';
+  tl.set(D, { x: 760, y: 1015, scale: 1 }, 0); // "5" yonidagi nuqta (frame 0)
+
+  // 1 — KUNIGA ATIGI 5 DAQIQA (frame 0 = hook, hammasi ko'rinadi)
+  tl.addLabel('scene:hook', 0);
+  tl.fromTo('#five', { scale: 1.08 }, { scale: 1, duration: .5 }, 0)
+    .fromTo('#sandT', { scaleY: 1 }, { scaleY: .1, duration: 2.2, ease: 'none' }, 0)
+    .fromTo('#sandB', { scaleY: .1 }, { scaleY: 1, duration: 2.2, ease: 'none' }, 0)
+    .fromTo(D, { scale: 1 }, { scale: 1.35, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, .2);
+  fx('pop', .05, .7);
+  K.out('#s1', w(2.0));
+  tl.set('#s1', { opacity: 0 }, w(2.0));
+
+  // 2 — sir + hafta: 7 nuqta yonadi
+  tl.addLabel('scene:secret', w(2.0)); K.show('#s2', w(2.0), w(8.3));
+  tl.to(D, { x: 540, y: 400, scale: .6, duration: .5 }, w(1.75));
+  K.inn('#s2 .h', w(2.0));
+  tl.fromTo('#s2 .h2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, w(4.84));
+  const week = document.getElementById('week');
+  week.innerHTML = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'].map((d) => `<div><i></i>${d}</div>`).join('');
+  const days = [...week.querySelectorAll('i')];
+  tl.fromTo('#week', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, w(5.3));
+  days.forEach((d, i) => {
+    const t = w(5.6) + i * .2;
+    tl.fromTo(d, { backgroundColor: 'rgba(255,143,208,0)', borderColor: 'rgba(255,255,255,.14)', scale: .8 }, { backgroundColor: '#FF8FD0', borderColor: '#FF8FD0', scale: 1, duration: .3 }, t);
+    fx('click', t, .35);
+  });
+  tl.to(D, { x: 110 + 860 / 14, y: 1098, scale: 1.2, duration: .3 }, w(5.4));
+  days.forEach((d, i) => tl.to(D, { x: 110 + (860 / 7) * (i + .5), duration: .18, ease: 'power2.inOut' }, w(5.6) + i * .2));
+  tl.fromTo('#sum', { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .45 }, w(7.1))
+    .fromTo('#sum2', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, w(7.4));
+  fx('success', w(7.1), .6);
+  K.out('#s2', w(8.3));
+
+  // 3 — nuqta kattalashib Vivi bo'ladi
+  tl.addLabel('scene:vivi', w(8.3)); K.show('#s3', w(8.3), w(15.2));
+  tl.to(D, { x: 540, y: 500, duration: .4, ease: 'power3.inOut' }, w(8.0))
+    .to(D, { scale: 6.5, background: 'rgba(255,143,208,.22)', boxShadow: '0 0 20px rgba(255,143,208,.5)', duration: .55 }, w(8.4))
+    .to('#dot img', { opacity: 1, duration: .35, ease: 'none' }, w(8.5));
+  K.inn('#s3 .hi', w(8.46)); fx('shine', w(8.46), .7);
+  const wv = document.getElementById('wv'); wv.innerHTML = '<i></i>'.repeat(7); const wb = [...wv.children]; const wp = { t: 0 };
+  tl.fromTo(wp, { t: 0 }, { t: 1, duration: 6, ease: 'none', onUpdate: () => wb.forEach((b, i) => { b.style.height = (12 + Math.abs(Math.sin(wp.t * 50 + i)) * 28) + 'px'; }) }, w(9));
+  [['#k1', 10.3], ['#k2', 12.46], ['#k3', 13.42]].forEach(([s, t]) => {
+    tl.fromTo(s, { x: 260, opacity: 0 }, { x: 0, opacity: 1, duration: .45 }, w(t)); fx('pop', w(t), .5);
+  });
+  tl.to(D, { y: 470, duration: 3, ease: 'sine.inOut' }, w(9.2));
+  K.out('#s3', w(15.2));
+
+  // 4 — 6 daraja: nuqta har birini yoqadi
+  tl.addLabel('scene:levels', w(15.2)); K.show('#s4', w(15.2), w(20.8));
+  tl.to('#dot img', { opacity: 0, duration: .2, ease: 'none' }, w(14.9))
+    .to(D, { scale: 1, background: '#FF8FD0', boxShadow: '0 0 60px rgba(255,143,208,.8)', duration: .35 }, w(14.9));
+  K.inn('#s4 .h', w(15.38));
+  const lv = document.getElementById('lv');
+  const L = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  lv.innerHTML = L.map((l) => `<div><i></i><b>${l}</b></div>`).join('');
+  const rings = [...lv.querySelectorAll('i')];
+  const pos = (i) => [110 + ((860 - 60) / 3 + 20) * (i % 3) + (860 - 60) / 6, 720 + 95 + Math.floor(i / 3) * (190 + 18 + 70 + 46)];
+  const cn = document.getElementById('cn'); const cc = { v: 0 };
+  tl.fromTo('#lv', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, w(15.7));
+  tl.fromTo(cc, { v: 0 }, { v: 6, duration: 2.7, ease: 'none', onUpdate: () => { cn.textContent = Math.round(cc.v); } }, w(15.9));
+  rings.forEach((r, i) => {
+    const t = w(15.9) + i * .45; const [x, y] = pos(i);
+    tl.to(D, { x, y, scale: 1, duration: .3, ease: 'power3.inOut' }, t - .3);
+    tl.fromTo(r, { backgroundColor: 'rgba(180,156,255,0)', borderColor: 'rgba(255,255,255,.14)' }, { backgroundColor: 'rgba(180,156,255,.25)', borderColor: '#B49CFF', duration: .3 }, t);
+    fx('click', t, .4);
+  });
+  tl.fromTo('#cnt', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, w(15.8))
+    .fromTo('#nx', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, w(19.24))
+      .to(D, { x: 540, y: 1720, duration: .45, ease: 'power3.inOut' }, w(19.0))
+    .fromTo(D, { scale: 1 }, { scale: 1.4, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut', immediateRender: false }, w(19.5));
+  fx('success', w(18.4), .6); fx('swish', w(19.24), .5);
+  K.out('#s4', w(20.8));
+
+  // 5 — Voilà! nuqta belgiga kirib ketadi
+  tl.addLabel('scene:end', w(20.8)); K.show('#s5', w(20.8));
+  tl.to(D, { x: 540, y: 670, duration: .35, ease: 'power3.inOut' }, w(20.5))
+    .to(D, { scale: 6, opacity: 0, duration: .45, ease: 'power3.in' }, w(20.85));
+  tl.fromTo('#s5 .icon', { scale: .3, rotation: -15 }, { scale: 1, rotation: 0, duration: .55 }, w(20.9))
+    .fromTo('#s5 .name', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, w(20.96))
+    .fromTo('#s5 .line', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, w(21.3))
+    .fromTo('#s5 .cta', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, w(21.9))
+    .fromTo('#s5 .links', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, w(22.3))
+    .fromTo('#s5 .icon', { y: 0 }, { y: -26, duration: 2.4, ease: 'sine.inOut', immediateRender: false }, w(21.4))
+    .to({}, { duration: V.endHold }, w(23.92));
+  fx('shine', w(20.9), .8);
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>

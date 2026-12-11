@@ -17,6 +17,8 @@ export interface BillingInfo {
   plans: { id: PlanId; name: string; label?: string; uzs: number; oldUzs?: number; days: number; period: string }[];
   providers: ('payme' | 'click' | 'card' | 'visa')[];
   anchor?: { label: string; uzs: number };
+  /** Narx oshishigacha (ms, epoch) — taymer uchun; oshgandan keyin null. */
+  hike?: { at: number; factor: number } | null;
   card?: { number: string; owner: string; bank: string } | null;
   visa?: { number: string; owner: string; bank: string; usdRate?: number } | null;
   /** Telegram to'lov boti ulangan bo'lsa true. */

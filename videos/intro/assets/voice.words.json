@@ -1,0 +1,365 @@
+{
+ "source": "recording:voice.mp3",
+ "precision": "silence",
+ "offset": 0,
+ "duration": 33.2,
+ "sentences": [
+  {
+   "text": "Bonjur!",
+   "start": 0,
+   "end": 0.616
+  },
+  {
+   "text": "Fransuz tilini o'rganmoqchimisiz?",
+   "start": 1.049,
+   "end": 3.745
+  },
+  {
+   "text": "Vuala — fransuz tilini o'zbek tilida, o'yin kabi o'rgatadigan ilova.",
+   "start": 4.125,
+   "end": 7.969
+  },
+  {
+   "text": "A1 dan C2 gacha — har kuni bitta qadam.",
+   "start": 8.43,
+   "end": 11.969
+  },
+  {
+   "text": "Darslar bepul.",
+   "start": 12.282,
+   "end": 13.351
+  },
+  {
+   "text": "Har to'g'ri javob — XP, har bir kun — seriya.",
+   "start": 13.692,
+   "end": 17.043
+  },
+  {
+   "text": "Vivi esa — sizning AI ustozingiz.",
+   "start": 17.459,
+   "end": 20.126
+  },
+  {
+   "text": "U bilan fransuzcha jonli gaplashing, xatolaringizni esa o'zbek tilida tushuntiradi.",
+   "start": 20.451,
+   "end": 25.103
+  },
+  {
+   "text": "Vivi AI — Super obunada, oyiga oltmish to'qqiz ming so'mdan.",
+   "start": 25.51,
+   "end": 29.857
+  },
+  {
+   "text": "Vuala.",
+   "start": 30.264,
+   "end": 30.845
+  },
+  {
+   "text": "Fransuz tili — o'yin kabi.",
+   "start": 31.194,
+   "end": 32.965
+  }
+ ],
+ "words": [
+  {
+   "word": "Bonjur",
+   "start": 0,
+   "end": 0.616
+  },
+  {
+   "word": "Fransuz",
+   "start": 1.049,
+   "end": 1.452
+  },
+  {
+   "word": "tilini",
+   "start": 1.452,
+   "end": 2.057
+  },
+  {
+   "word": "o'rganmoqchimisiz",
+   "start": 2.057,
+   "end": 3.745
+  },
+  {
+   "word": "Vuala",
+   "start": 4.125,
+   "end": 4.436
+  },
+  {
+   "word": "fransuz",
+   "start": 4.436,
+   "end": 4.735
+  },
+  {
+   "word": "tilini",
+   "start": 4.735,
+   "end": 5.183
+  },
+  {
+   "word": "o'zbek",
+   "start": 5.183,
+   "end": 5.482
+  },
+  {
+   "word": "tilida",
+   "start": 5.482,
+   "end": 6.178
+  },
+  {
+   "word": "o'yin",
+   "start": 6.178,
+   "end": 6.477
+  },
+  {
+   "word": "kabi",
+   "start": 6.477,
+   "end": 6.775
+  },
+  {
+   "word": "o'rgatadigan",
+   "start": 6.775,
+   "end": 7.521
+  },
+  {
+   "word": "ilova",
+   "start": 7.521,
+   "end": 7.969
+  },
+  {
+   "word": "A1",
+   "start": 8.43,
+   "end": 8.991
+  },
+  {
+   "word": "dan",
+   "start": 8.991,
+   "end": 9.272
+  },
+  {
+   "word": "C2",
+   "start": 9.272,
+   "end": 9.833
+  },
+  {
+   "word": "gacha",
+   "start": 9.833,
+   "end": 10.394
+  },
+  {
+   "word": "har",
+   "start": 10.706,
+   "end": 10.886
+  },
+  {
+   "word": "kuni",
+   "start": 10.886,
+   "end": 11.247
+  },
+  {
+   "word": "bitta",
+   "start": 11.247,
+   "end": 11.608
+  },
+  {
+   "word": "qadam",
+   "start": 11.608,
+   "end": 11.969
+  },
+  {
+   "word": "Darslar",
+   "start": 12.282,
+   "end": 12.817
+  },
+  {
+   "word": "bepul",
+   "start": 12.817,
+   "end": 13.351
+  },
+  {
+   "word": "Har",
+   "start": 13.692,
+   "end": 13.944
+  },
+  {
+   "word": "to'g'ri",
+   "start": 13.944,
+   "end": 14.7
+  },
+  {
+   "word": "javob",
+   "start": 14.7,
+   "end": 15.204
+  },
+  {
+   "word": "XP",
+   "start": 15.204,
+   "end": 15.754
+  },
+  {
+   "word": "har",
+   "start": 15.754,
+   "end": 16.01
+  },
+  {
+   "word": "bir",
+   "start": 16.01,
+   "end": 16.266
+  },
+  {
+   "word": "kun",
+   "start": 16.266,
+   "end": 16.522
+  },
+  {
+   "word": "seriya",
+   "start": 16.522,
+   "end": 17.043
+  },
+  {
+   "word": "Vivi",
+   "start": 17.459,
+   "end": 17.94
+  },
+  {
+   "word": "esa",
+   "start": 17.94,
+   "end": 18.42
+  },
+  {
+   "word": "sizning",
+   "start": 18.444,
+   "end": 18.925
+  },
+  {
+   "word": "AI",
+   "start": 18.925,
+   "end": 19.165
+  },
+  {
+   "word": "ustozingiz",
+   "start": 19.165,
+   "end": 20.126
+  },
+  {
+   "word": "U",
+   "start": 20.451,
+   "end": 20.611
+  },
+  {
+   "word": "bilan",
+   "start": 20.611,
+   "end": 20.931
+  },
+  {
+   "word": "fransuzcha",
+   "start": 20.931,
+   "end": 21.41
+  },
+  {
+   "word": "jonli",
+   "start": 21.41,
+   "end": 21.73
+  },
+  {
+   "word": "gaplashing",
+   "start": 21.73,
+   "end": 22.209
+  },
+  {
+   "word": "xatolaringizni",
+   "start": 22.225,
+   "end": 23.185
+  },
+  {
+   "word": "esa",
+   "start": 23.185,
+   "end": 23.504
+  },
+  {
+   "word": "o'zbek",
+   "start": 23.504,
+   "end": 23.824
+  },
+  {
+   "word": "tilida",
+   "start": 23.824,
+   "end": 24.304
+  },
+  {
+   "word": "tushuntiradi",
+   "start": 24.304,
+   "end": 25.103
+  },
+  {
+   "word": "Vivi",
+   "start": 25.51,
+   "end": 26.166
+  },
+  {
+   "word": "AI",
+   "start": 26.166,
+   "end": 26.494
+  },
+  {
+   "word": "Super",
+   "start": 26.764,
+   "end": 27.111
+  },
+  {
+   "word": "obunada",
+   "start": 27.111,
+   "end": 27.805
+  },
+  {
+   "word": "oyiga",
+   "start": 28.052,
+   "end": 28.453
+  },
+  {
+   "word": "oltmish",
+   "start": 28.453,
+   "end": 28.854
+  },
+  {
+   "word": "to'qqiz",
+   "start": 28.854,
+   "end": 29.255
+  },
+  {
+   "word": "ming",
+   "start": 29.255,
+   "end": 29.456
+  },
+  {
+   "word": "so'mdan",
+   "start": 29.456,
+   "end": 29.857
+  },
+  {
+   "word": "Vuala",
+   "start": 30.264,
+   "end": 30.845
+  },
+  {
+   "word": "Fransuz",
+   "start": 31.194,
+   "end": 31.631
+  },
+  {
+   "word": "tili",
+   "start": 31.631,
+   "end": 32.069
+  },
+  {
+   "word": "o'yin",
+   "start": 32.09,
+   "end": 32.528
+  },
+  {
+   "word": "kabi",
+   "start": 32.528,
+   "end": 32.965
+  }
+ ]
+}

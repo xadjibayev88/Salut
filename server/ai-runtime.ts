@@ -74,10 +74,11 @@ export function createProviderCall(provider: AiProvider) {
     if (!provider.serviceNames.includes(providerName)) throw new Error('provider identity mismatch');
     switch (route) {
       case 'POST /api/tutor':
+        return provider.generateJson(payload as AiPrompt, signal);
       case 'POST /api/tutor/feedback':
       case 'POST /api/translate':
       case 'POST /api/tutor/memory':
-        return provider.generateJson(payload as AiPrompt, signal);
+        return (provider.generateJsonLite ?? provider.generateJson).call(provider, payload as AiPrompt, signal);
       case 'POST /api/stt':
         return provider.transcribe(payload as TranscriptionRequest, signal);
       case 'POST /api/tts':

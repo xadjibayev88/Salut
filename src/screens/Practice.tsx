@@ -7,6 +7,7 @@ import { Mascot } from '../components/Mascot';
 import type { SessionConfig } from './Session';
 import { SwipeRow, UndoStrip } from '../components/SwipeRow';
 import { useCallback, useState, type ReactNode } from 'react';
+import { Ludo } from './Ludo';
 
 /** So'zga bog'liq barqaror rang (har so'z o'z rangida). */
 const hue = (s: string) => {
@@ -30,6 +31,7 @@ const initial = (fr: string) => {
 
 export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
   const { state, update } = useStore();
+  const [ludo, setLudo] = useState(false);
   const learned = [
     ...ALL_LESSONS.filter((l) => state.lessonsDone[l.id]).flatMap((l) => l.words),
     ...state.customWords.map((w) => ({ fr: w.fr, uz: w.uz, emoji: '📝' as string | undefined })),
@@ -70,6 +72,12 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
   return (
     <div className="page">
       <h1 className="page-title">Mashq</h1>
+      <button type="button" className="ludo-entry" onClick={() => setLudo(true)}>
+        <span className="ludo-entry-ico" aria-hidden="true"><i /><i /><i /><i /></span>
+        <span><b>Ludo <em>4 KISHI</em></b><small>Do'stlar bilan jonli o'yin: xona kodi yoki tezkor o'yin</small></span>
+        <span className="ludo-entry-go" aria-hidden="true">▶</span>
+      </button>
+      {ludo && <Ludo onExit={() => setLudo(false)} api="./api/ludo" name={state.name ?? ''} sound={state.settings.sound} appName="Voilà" colors={['#7B5CF0', '#E0479E', '#E0A100', '#2BB8F0']} bg="#0B0D24" />}
       {disabled && (
         <div className="empty">
           <Mascot mood="think" size={120} />

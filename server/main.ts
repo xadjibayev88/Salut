@@ -1,16 +1,18 @@
 // Voilà! serves dist/ and keeps AI routes disabled until provider and shared-quota readiness are verified.
 // AI credentials are server-only; no legacy provider fallback routes are registered.
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { telegramBotId } from './accounts.ts';
-import { collectStats, recordVisit, statsTokenOk, type VisitSource } from './stats.ts';
+import { collectStats, dashSigOk, recordVisit, statsTokenOk, type VisitSource } from './stats.ts';
+import { sayAudio } from './say.ts';
 import { startTgLogin, takeTgLogin, tgLoginStatus } from './tglogin.ts';
 import { clearCookie, createSessionToken, currentAiSubject, currentUserId, deleteUser, getProgress, getUser, login, putProgress, register, sessionCookie, upsertGoogleUser, verifyGoogleIdToken, upsertSocialUser, verifyAppleIdToken, verifyFacebookToken, verifyTelegramLogin, verifyTelegramWebApp } from './accounts.ts';
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
-import { bot, botUsername, createLinkCode, startBot } from './bot.ts';
+import { adminChats, bot, botUsername, createLinkCode, startBot } from './bot.ts';
 import { decideReview, myReview, pendingReviews, publicReviews, recentPurchases, stats, submitReview } from './social.ts';
 import { aiConfigProblems, loadAiRuntimeConfig } from './ai-config.ts';
 import { AI_CONSENT_POLICY_VERSION, AI_PROVIDER_MODE, aiConsentRequirements, deleteAiMemory, getAiConsent, grantAiConsent, hasAiConsent, revokeAiConsent, sanitizeTutorBodyForMemoryConsent } from './ai-consent.ts';
@@ -21,11 +23,13 @@ import { createGoogleCloudProvider } from './google-cloud-provider.ts';
 import { createGoogleAdcTokenSource } from './google-auth.ts';
 import { createProviderCall, geminiApiProviderConfigFromEnv, googleProviderConfigFromEnv } from './ai-runtime.ts';
 import { createGeminiApiProvider } from './gemini-api-provider.ts';
+import { claudeTextConfigFromEnv, withClaudeText } from './claude-text-provider.ts';
 import { createAiKeyAlerter } from './ai-alerts.ts';
 import { createLiveTokenRoute, mintGeminiLiveToken } from './live-route.ts';
 import { liveInstruction, parseTutorRequest } from './tutor.ts';
 import { adsConfigScript, appAdsTxt, createKeyCache, verifySsv } from './admob-ssv.ts';
 import { registerClientLogRoute, type RouteTable } from './client-log.ts';
+import * as ludo from './ludo.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist');
 const env = process.env;
@@ -48,6 +52,8 @@ const MIME: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.apk': 'application/vnd.android.package-archive',
+  '.mp4': 'video/mp4',
+  '.jpg': 'image/jpeg',
 };
 
 // ---------- Xotiradagi limitlar (har bir yo'nalish uchun alohida) ----------
@@ -61,6 +67,7 @@ const BUCKETS: Record<string, Bucket> = {
   auth: { perMinute: 10, perDay: 200 },
   tgcheck: { perMinute: 60, perDay: 3000 },
   visit: { perMinute: 6, perDay: 600 },
+  ludo: { perMinute: 12, perDay: 300 },
   billing: { perMinute: 10, perDay: 100 },
   live: { perMinute: 4, perDay: num('LIVE_TOKENS_PER_DAY', 40) },
 };
@@ -132,6 +139,20 @@ const aiTrustedOrigin = (req: IncomingMessage) => deriveTrustedExternalOrigin(re
 });
 const aiRequestOriginAllowed = (req: IncomingMessage) =>
   strictRequestOriginAllowed(req, AI_ALLOWED_ORIGINS, aiTrustedOrigin(req));
+
+function ludoAct(a: unknown, pid: unknown, token: unknown, v: unknown): boolean | string {
+  switch (a) {
+    case 'roll': return ludo.doRoll(pid, token);
+    case 'move': return ludo.doMove(pid, token, v);
+    case 'bot': return ludo.addBot(pid, token);
+    case 'kick': return ludo.kickBot(pid, token, v);
+    case 'start': return ludo.start(pid, token);
+    case 'rematch': return ludo.rematch(pid, token);
+    case 'react': return ludo.react(pid, token, v);
+    case 'leave': return ludo.leave(pid, token);
+    default: return false;
+  }
+}
 
 const SECURITY: Record<string, string> = {
   'x-content-type-options': 'nosniff',
@@ -375,6 +396,30 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
   },
 
   // Statistika: ilova ochilganda va har 5 daqiqada — anonim qurilma ID (mehmonlar ham sanaladi).
+  // Ludo (4 kishilik jonli o'yin): xona → SSE oqim → zar/yurish. Holat server xotirasida (ludo.ts).
+  'POST /api/ludo/join': async (req, res) => {
+    if (!originOk(req)) return json(res, 403, { message: 'origin' });
+    const limited = take('ludo', clientIp(req));
+    if (limited) return json(res, 429, { message: limited });
+    const b = (await readBody(req, 1024).catch(() => ({}))) as { name?: unknown; av?: unknown; code?: unknown; mode?: unknown };
+    const uid = currentUserId(req);
+    const user = uid ? getUser(uid) : null;
+    const who = { name: user?.name || b.name, av: b.av };
+    const r = b.mode === 'quick' ? ludo.quick(who) : b.mode === 'bots' ? ludo.create({ ...who, bots: true }) : b.mode === 'create' ? ludo.create(who) : ludo.join({ ...who, code: b.code });
+    if ('error' in r) return json(res, 404, { message: r.error });
+    json(res, 200, r);
+  },
+  'GET /api/ludo/events': (req, res) => {
+    const u = new URL(req.url ?? '/', 'http://x');
+    if (!ludo.stream(u.searchParams.get('pid'), u.searchParams.get('token'), res, SECURITY)) json(res, 404, { message: "o'yin topilmadi" });
+  },
+  'POST /api/ludo/act': async (req, res) => {
+    if (!originOk(req)) return json(res, 403, { ok: false });
+    const b = (await readBody(req, 512).catch(() => ({}))) as { pid?: unknown; token?: unknown; a?: unknown; v?: unknown };
+    const r = ludoAct(b.a, b.pid, b.token, b.v);
+    json(res, 200, typeof r === 'string' ? { ok: false, message: r } : { ok: r });
+  },
+
   'POST /api/visit': async (req, res) => {
     if (!originOk(req)) return json(res, 403, { message: 'Ruxsat etilmagan manba' });
     if (take('visit', clientIp(req))) return json(res, 429, { ok: false });
@@ -385,7 +430,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
 
   // Ikkinchi ilovaning boti shu raqamlarni oladi (umumiy STATS_TOKEN bilan).
   'GET /api/stats/peer': (req, res) => {
-    if (!statsTokenOk(req.headers.authorization)) return json(res, 403, { message: "Ruxsat yo'q" });
+    if (!statsTokenOk(req.headers.authorization) && !dashSigOk(req.headers['x-apex-dash'], '/api/stats/peer')) return json(res, 403, { message: "Ruxsat yo'q" });
     json(res, 200, collectStats());
   },
 
@@ -436,6 +481,13 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     });
   },
 
+  // Lug'at so'zining ovozi (bosganda): keshlangan MP3. Telefonda ovoz dvigateli bo'lmasa ham ishlaydi.
+  'GET /api/say': async (req, res) => {
+    const buf = await sayAudio(new URL(req.url ?? '/', 'http://x').searchParams.get('t'));
+    if (!buf) return json(res, 503, { message: 'Ovoz hozir olinmadi' });
+    res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': buf.byteLength, 'cache-control': 'public, max-age=31536000, immutable' });
+    res.end(buf);
+  },
   'GET /api/me': (req, res) => {
     const uid = currentUserId(req);
     const user = uid ? getUser(uid) : null;
@@ -591,6 +643,21 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     json(res, 200, r);
   },
 
+  // Admin paneli (public/admin-dashboard.html): sayt sessiyasi yoki Telegram bot ichidagi Mini App (initData + admin chat ID).
+  'GET /api/admin/dashboard': (req, res) => {
+    const uid = currentUserId(req);
+    let ok = !!uid && isAdmin(uid);
+    if (!ok) {
+      const init = String(req.headers['x-tg-init'] ?? '');
+      try {
+        ok = !!init && !!env.TELEGRAM_BOT_TOKEN && adminChats().includes(verifyTelegramWebApp(init, env.TELEGRAM_BOT_TOKEN).id);
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) return json(res, 403, { message: "Ruxsat yo'q" });
+    json(res, 200, { at: Date.now(), 'voila': collectStats() });
+  },
   'GET /api/admin/orders': (req, res) => {
     const uid = currentUserId(req);
     if (!uid || !isAdmin(uid)) return json(res, 403, { message: "Ruxsat yo'q" });
@@ -678,7 +745,7 @@ const GOOGLE_TTS_VOICE = AI_PROVIDER_MODE === 'gemini-api'
   ? geminiApiProviderConfigFromEnv(process.env).voice
   : GOOGLE_PROVIDER_CONFIG.textToSpeech?.voice ?? 'Leda';
 // VIVI_AI_PROVIDER=google-gemini-api → no-cost Gemini Developer API (AI Studio key); otherwise billed Vertex.
-const googleProvider = AI_PROVIDER_MODE === 'gemini-api'
+const baseGoogleProvider = AI_PROVIDER_MODE === 'gemini-api'
   ? createGeminiApiProvider({
     ...geminiApiProviderConfigFromEnv(process.env),
     // Limit reached / key rejected → Telegram message to ADMIN_TELEGRAM_CHAT_ID (or admin accounts linked to the bot).
@@ -688,6 +755,8 @@ const googleProvider = AI_PROVIDER_MODE === 'gemini-api'
     auth: createGoogleAdcTokenSource(),
     fetchImpl: fetch,
   });
+// Matnli javoblar: Claude (MIRAI_API_KEY berilgan bo'lsa: Opus 5.5 → Fable) → ishlamasa Gemini. Ovoz Gemini'da qoladi.
+const googleProvider = withClaudeText(baseGoogleProvider, claudeTextConfigFromEnv(process.env), fetch, (m) => console.warn(m));
 function aiRoutesEffectivelyReady(): boolean {
   return effectiveAiRouteReady({
     providerReady: AI_RUNTIME_CONFIG.providerEnabled,
@@ -774,6 +843,32 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse) {
     if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
   } catch {
     file = join(ROOT, 'index.html'); // SPA fallback
+  }
+  // Video: Range so'rovlari (206) — telefonlar videoni bo'laklab yuklaydi, iPhone busiz o'ynatmaydi.
+  if (extname(file) === '.mp4') {
+    try {
+      const size = (await stat(file)).size;
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
+      const start = m && m[1] ? Number(m[1]) : m && m[2] ? Math.max(0, size - Number(m[2])) : 0;
+      const end = m && m[1] && m[2] ? Math.min(size - 1, Number(m[2])) : size - 1;
+      if (m && (start >= size || start > end)) {
+        res.writeHead(416, { 'content-range': `bytes */${size}` });
+        return res.end();
+      }
+      res.writeHead(m ? 206 : 200, {
+        ...SECURITY,
+        'content-type': 'video/mp4',
+        'accept-ranges': 'bytes',
+        'content-length': String(end - start + 1),
+        'cache-control': 'public, max-age=86400',
+        ...(m ? { 'content-range': `bytes ${start}-${end}/${size}` } : {}),
+      });
+      if (req.method === 'HEAD') return res.end();
+      createReadStream(file, { start, end }).pipe(res);
+    } catch {
+      json(res, 404, { message: 'topilmadi' });
+    }
+    return;
   }
   try {
     const data = await readFile(file);

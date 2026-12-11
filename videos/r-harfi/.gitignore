@@ -1,0 +1,5 @@
+out/
+.om/
+tools/stills/
+.om-*.log
+.sfx.json

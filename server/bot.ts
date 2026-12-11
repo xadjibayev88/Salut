@@ -9,7 +9,8 @@ import { collectStats, dashOf, dayOf, fetchPeerStats, saveDash, statsText } from
 import { confirmTgLogin, tgLoginStatus } from './tglogin.ts';
 import { getUser, upsertSocialUser } from './accounts.ts';
 import { cardBrand, groupCardNumber } from '../src/shared/card.ts';
-import { PLANS, activePlan, toUsd, usdRate, createCardOrder, createOrder, decideOrder, grantDays, oldPriceUzs, onGrant, revokeSuper, plansPayload, priceUzs, providers, visiblePlans, type PlanId } from './billing.ts';
+import { broadcastOpen, broadcastTargets, hikeBroadcasts, leftText, markBroadcast, markBroadcastBlocked } from './hike.ts';
+import { PLANS, hikeAt, hikeActive, activePlan, toUsd, usdRate, createCardOrder, createOrder, decideOrder, grantDays, oldPriceUzs, onGrant, revokeSuper, plansPayload, priceUzs, providers, visiblePlans, type PlanId } from './billing.ts';
 
 type Tg = (method: string, body: Record<string, unknown>) => Promise<any>;
 type From = { id: number; first_name?: string; last_name?: string; username?: string };
@@ -176,6 +177,7 @@ function plansText(): string {
     '',
     ...lines,
     '',
+    ...(!hikeActive() && hikeAt() > Date.now() ? [`⏳ <b>18-dekabrdan narxlar 2 barobar oshadi!</b> Hozirgi narxda ulgurib qoling — qoldi: <b>${leftText(hikeAt() - Date.now())}</b>`, ''] : []),
     'Tarifni tanlang:',
   ].join('\n');
 }
@@ -251,6 +253,9 @@ function meText(userId: string): string {
 
 /** Faqat admin chatida ko'rinadigan doimiy pastki tugma. */
 export const ADMIN_STATS_BUTTON = '📊 Statistika';
+export const ADMIN_DASH_BUTTON = '📈 Dashboard';
+/** Admin paneli bot ichida Mini App bo'lib ochiladi (faqat admin chatlariga yuboriladi; ma'lumot initData bilan tekshiriladi). */
+export const dashboardKb = () => ({ inline_keyboard: [[{ text: '📊 Dashboard ochish', web_app: { url: `${appUrl()}/admin-dashboard.html` } }]] });
 /** Pastki doimiy menyu tugmalari (matni bo'yicha ushlanadi). */
 export const MENU = {
   app: '🚀 Ilovani ochish',
@@ -270,10 +275,9 @@ function menuKb(admin: boolean) {
     [{ text: MENU.plans }, { text: MENU.me }],
     HAS_DICT ? [{ text: MENU.dict }, { text: MENU.help }] : [{ text: MENU.help }],
   ];
-  if (admin) rows.push([{ text: ADMIN_STATS_BUTTON }]);
+  if (admin) rows.push([{ text: ADMIN_STATS_BUTTON }, { text: ADMIN_DASH_BUTTON }]);
   return { keyboard: rows, resize_keyboard: true, is_persistent: true, input_field_placeholder: HAS_DICT ? "So'z yozing yoki menyudan tanlang" : 'Menyudan tanlang' };
 }
-const adminKb = () => menuKb(true);
 
 function helpText(): string {
   return [
@@ -394,7 +398,7 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
     if (/^\/(super|unsuper)(@\w+)?(\s|$)/.test(text)) {
       if (!isAdminChat) return; // faqat admin — boshqalarga hech narsa ko'rinmaydi
       const [cmd, who = '', daysRaw = '30'] = text.trim().split(/\s+/);
-      if (!who) return send(chat, SUPER_HELP, { reply_markup: adminKb() });
+      if (!who) return send(chat, SUPER_HELP, { reply_markup: menuKb(true) });
       const target = findTarget(who);
       if (!target) return send(chat, `⚠️ <code>${esc(who)}</code> topilmadi. Odam avval botda /start bosgan bo'lishi kerak (yoki ilovaga shu email bilan kirgan bo'lishi).`);
       if (cmd.startsWith('/unsuper')) return send(chat, await adminRevoke(target.userId));
@@ -428,8 +432,12 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
       if (!adminChats().includes(chat)) return; // faqat admin — boshqalarga hech narsa ko'rinmaydi
       void tg('sendChatAction', { chat_id: chat, action: 'typing' }).catch(() => {});
       const stats = statsText(collectStats(), await fetchPeerStats());
-      await send(chat, stats, { reply_markup: adminKb() });
+      await send(chat, stats, { reply_markup: menuKb(true) });
       return;
+    }
+    if (text === '/dashboard' || text === '/panel' || text === ADMIN_DASH_BUTTON) {
+      if (!adminChats().includes(chat)) return;
+      return send(chat, "📊 Boshqaruv paneli — onlayn, ro'yxatdan o'tganlar (Google/Telegram), obunalar, dars qilganlar.", { reply_markup: dashboardKb() });
     }
     if (text === '/me' || text === MENU.me) return send(chat, meText(userOf(from)), { reply_markup: mainKb() });
     if (text === MENU.plans) return send(chat, plansText(), { reply_markup: plansKb() });
@@ -663,8 +671,7 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
     await tg('setMyCommands', { commands: [{ command: 'start', description: '🚀 Boshlash va ilovaga kirish' }, { command: 'plans', description: '💎 Super tariflari' }, { command: 'me', description: '👤 Mening obunam' }, { command: 'menu', description: '⌨️ Menyu' }, { command: 'help', description: '❓ Yordam' }] }).catch(() => {});
     // Admin chatida qo'shimcha /stats buyrug'i va doimiy «📊 Statistika» tugmasi (boshqalar ko'rmaydi).
     for (const chat of adminChats()) {
-      await tg('setMyCommands', { commands: [...[{ command: 'start', description: '🚀 Boshlash va ilovaga kirish' }, { command: 'plans', description: '💎 Super tariflari' }, { command: 'me', description: '👤 Mening obunam' }, { command: 'menu', description: '⌨️ Menyu' }, { command: 'help', description: '❓ Yordam' }], { command: 'stats', description: '📊 Statistika (admin)' }], scope: { type: 'chat', chat_id: chat } }).catch(() => {});
-      if (!dashOf(chat)?.message_id) await tg('sendMessage', { chat_id: chat, text: '🔐 Admin paneli: «📊 Statistika» tugmasini bosing — hozirgi statistika keladi.', reply_markup: menuKb(true) }).catch(() => {});
+      await tg('setMyCommands', { commands: [...[{ command: 'start', description: '🚀 Boshlash va ilovaga kirish' }, { command: 'plans', description: '💎 Super tariflari' }, { command: 'me', description: '👤 Mening obunam' }, { command: 'menu', description: '⌨️ Menyu' }, { command: 'help', description: '❓ Yordam' }], { command: 'stats', description: '📊 Statistika (admin)' }, { command: 'dashboard', description: '📈 Dashboard (admin)' }], scope: { type: 'chat', chat_id: chat } }).catch(() => {});
     }
     let offset = 0;
     for (;;) {
@@ -680,9 +687,30 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
       }
     }
   })();
-  // Admin statistikasi: ishga tushgandan 20 s keyin, so'ng har 5 daqiqada.
-  setTimeout(() => void b.refreshDashboard().catch(() => {}), 20_000);
-  setInterval(() => void b.refreshDashboard().catch(() => {}), 5 * 60_000).unref?.();
+  // Admin statistikasi avtomatik yuborilmaydi (egasi buyrug'i, 2026-12-11). /stats so'ralganda ishlaydi. Qayta yoqish: DASH_AUTO=1.
+  if (process.env.DASH_AUTO === '1') setInterval(() => void b.refreshDashboard().catch(() => {}), 5 * 60_000).unref?.();
+  // Narx oshishi e'lonlari: har foydalanuvchiga bir marta. O'chirish: HIKE_BROADCAST=0.
+  let casting = false;
+  const announce = async () => {
+    if (casting || (process.env.HIKE_BROADCAST ?? '1') === '0') return;
+    casting = true;
+    try {
+      for (const bc of hikeBroadcasts()) {
+        if (!broadcastOpen(bc)) continue;
+        for (const t of broadcastTargets(bc.id, 500)) {
+          markBroadcast(bc.id, t.userId);
+          try {
+            await tg('sendMessage', { chat_id: t.chat, text: bc.text(Date.now()), parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '💎 Hozirgi narxda obuna bo\'lish', callback_data: 'plans' }], [{ text: '🚀 Ilovani ochish', web_app: { url: appUrl() } }]] } });
+          } catch (e) {
+            if ((e as { code?: number }).code === 403) markBroadcastBlocked(t.userId);
+          }
+          await new Promise((ok) => setTimeout(ok, 50));
+        }
+      }
+    } finally { casting = false; }
+  };
+  setTimeout(() => void announce().catch(() => {}), 120_000);
+  setInterval(() => void announce().catch(() => {}), 10 * 60_000).unref?.();
   console.log('Telegram bot ishga tushdi');
   return b;
 }
