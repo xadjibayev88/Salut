@@ -21,13 +21,20 @@ const PAYME_TIMEOUT_MS = 12 * 3600_000;
 
 const env = (name: string) => (process.env[name] ?? '').trim();
 
-export function priceUzs(plan: PlanId): number {
+// Narx oshishi (egasi buyrug'i, 2026-12-11): 18-dekabr 00:00 (Toshkent) dan barcha tariflar 2 barobar.
+// PRICE_HIKE_AT (ISO vaqt) va PRICE_HIKE_FACTOR bilan o'zgartiriladi; PRICE_HIKE_FACTOR=1 — o'chiradi.
+export const hikeAt = () => Date.parse(env('PRICE_HIKE_AT') || '2026-12-18T00:00:00+05:00');
+const hikeFactor = () => Number(env('PRICE_HIKE_FACTOR')) || 2;
+export const hikeActive = (now = Date.now()) => hikeFactor() !== 1 && now >= hikeAt();
+const mult = (now: number) => (hikeActive(now) ? hikeFactor() : 1);
+
+export function priceUzs(plan: PlanId, now = Date.now()): number {
   const explicit = Number(env(`PRICE_UZS_${plan.toUpperCase()}`));
-  return Number.isSafeInteger(explicit) && explicit > 0 ? explicit : PLANS[plan].defaultUzs;
+  return (Number.isSafeInteger(explicit) && explicit > 0 ? explicit : PLANS[plan].defaultUzs) * mult(now);
 }
-export function oldPriceUzs(plan: PlanId): number {
+export function oldPriceUzs(plan: PlanId, now = Date.now()): number {
   const explicit = Number(env(`PRICE_OLD_${plan.toUpperCase()}`));
-  return Number.isSafeInteger(explicit) && explicit > 0 ? explicit : PLANS[plan].defaultOld;
+  return (Number.isSafeInteger(explicit) && explicit > 0 ? explicit : PLANS[plan].defaultOld) * mult(now);
 }
 
 /** So'mni dollarga o'girish kursi (USD_RATE, standart 12 800). */
@@ -51,6 +58,8 @@ export function plansPayload() {
       return { id: p.id, name: p.name, label: p.label, uzs: priceUzs(p.id), oldUzs: oldPriceUzs(p.id), days: p.days, period: p.period };
     }),
     providers: providers(),
+    // Narx oshishigacha qolgan vaqt (ilovadagi taymer uchun); oshgandan keyin null.
+    hike: hikeFactor() !== 1 && Date.now() < hikeAt() ? { at: hikeAt(), factor: hikeFactor() } : null,
     // Taqqoslash satri: «Oddiy repetitor ~~400 000 so'm~~ — bizda atigi ...»
     anchor: { label: env('ANCHOR_LABEL') || 'Repetitor bilan bir oy', uzs: Number(env('ANCHOR_UZS')) || 400_000 },
     // Karta orqali to'lov (chek yuklanadi, admin tasdiqlaydi).

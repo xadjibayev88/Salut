@@ -291,6 +291,8 @@ export function SuperPage({ onClose }: { onClose?: () => void }) {
       <KineticTitle lines={['Fransuzchani', 'tezroq —', 'cheklovsiz.']} />
       <StatsLine data={social} />
 
+      {me.billing.hike && <HikeTimer at={me.billing.hike.at} factor={me.billing.hike.factor} />}
+
       {anchor && sel && (
         <div className="price-anchor">
           <span>
@@ -389,6 +391,34 @@ export function SuperPage({ onClose }: { onClose?: () => void }) {
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** 18-dekabrgacha qolgan vaqt: «ulgurib qoling» taymeri (har soniya yangilanadi). */
+function HikeTimer({ at, factor }: { at: number; factor: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.max(0, at - now);
+  if (!left) return null;
+  const d = Math.floor(left / 864e5);
+  const h = Math.floor((left % 864e5) / 36e5);
+  const m = Math.floor((left % 36e5) / 6e4);
+  const s = Math.floor((left % 6e4) / 1e3);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const date = new Date(at).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long', timeZone: 'Asia/Tashkent' });
+  return (
+    <div className="price-anchor hike-timer" role="timer">
+      <span>
+        <Ic name="sparkle" size={16} /> {date}dan narxlar {factor} barobar oshadi — ulgurib qoling!
+      </span>
+      <b style={{ fontVariantNumeric: 'tabular-nums' }}>
+        {d > 0 ? `${d} kun ` : ''}
+        {pad(h)}:{pad(m)}:{pad(s)}
+      </b>
     </div>
   );
 }
