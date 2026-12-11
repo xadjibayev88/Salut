@@ -374,8 +374,11 @@ export function SuperPage({ onClose }: { onClose?: () => void }) {
       ) : (
         <p className="vh-note">To'lov tizimi tez orada ulanadi.</p>
       )}
+      <p className="super-fine pay-terms" role="note">
+        <b>Bir martalik to'lov.</b> Super avtomatik uzaytirilmaydi va kartangizdan qayta pul yechilmaydi.
+        Bekor qilish shart emas: tanlangan muddat tugagach Super o'zi to'xtaydi. Davom ettirish uchun qayta to'laysiz.
+      </p>
       {error && <p className="auth-error">{error}</p>}
-      <p className="super-fine muted">Obuna avtomatik yangilanmaydi — muddati tugagach qayta to'laysiz.</p>
       <SupportRow data={social} />
       <Reviews data={social} />
       <PurchaseToast data={social} />
