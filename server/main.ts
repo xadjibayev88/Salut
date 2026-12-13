@@ -6,6 +6,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compressible, encodeFor, warmCompressed } from './compress.ts';
 import { telegramBotId } from './accounts.ts';
 import { collectStats, dashSigOk, recordVisit, statsTokenOk, type VisitSource } from './stats.ts';
 import { sayAudio } from './say.ts';
@@ -878,14 +879,19 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse) {
   try {
     const data = await readFile(file);
     const isHtml = extname(file) === '.html';
+    // Brotli/gzip — telefonga 3–4 barobar kam ma'lumot (Railway o'zi siqmaydi).
+    const { body, encoding } = await encodeFor(file, data, req.headers['accept-encoding']);
     res.writeHead(200, {
       ...SECURITY,
       ...(isHtml ? { 'content-security-policy': cspFor(data.toString('utf8')) } : {}),
       'content-type': MIME[extname(file)] ?? 'application/octet-stream',
+      ...(compressible(file, data.length) ? { vary: 'accept-encoding' } : {}),
+      ...(encoding ? { 'content-encoding': encoding } : {}),
+      'content-length': String(body.length),
       'cache-control': file.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
       ...(extname(file) === '.apk' ? { 'content-disposition': 'attachment; filename="Voila.apk"' } : {}),
     });
-    res.end(data);
+    res.end(req.method === 'HEAD' ? undefined : body);
   } catch {
     json(res, 404, { message: 'topilmadi' });
   }
@@ -933,6 +939,7 @@ const server = createServer((req, res) => {
 server.keepAliveTimeout = 65_000;
 
 startBot();
+warmCompressed(ROOT);
 server.listen(PORT, () =>
   console.log(`Voilà! server: http://localhost:${PORT} · AI: ${aiRoutesEffectivelyReady()
     ? `yoqilgan (${AI_PROVIDER_MODE === 'gemini-api' ? 'Gemini API, bepul' : 'Google Cloud Vertex'} · ${AI_RUNTIME_CONFIG.model})`
