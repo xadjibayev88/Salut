@@ -8,6 +8,7 @@ import { useStore } from '../state/store';
 import { Mascot } from '../components/Mascot';
 import { AdSlot } from '../components/AdSlot';
 import { Ic, type IconName } from '../components/Icons';
+import { FlipSheet } from '../components/FlipSheet';
 import { CoinIcon, FishIcon } from '../components/TopBarIcons';
 import type { SessionConfig } from './Session';
 
@@ -448,6 +449,8 @@ function BoxModal({ node, onClose }: { node: PathNode; onClose: () => void }) {
 }
 
 function GuideModal({ unit, onClose }: { unit: Unit; onClose: () => void }) {
+  const vocab = unit.lessons.flatMap((l) => l.words);
+  const [sheet, setSheet] = useState<number | null>(null);
   return (
     <div className="modal-back" onClick={onClose}>
       <div className="sheet guide" onClick={(e) => e.stopPropagation()} style={{ ['--unit' as string]: unit.color }}>
@@ -478,15 +481,23 @@ function GuideModal({ unit, onClose }: { unit: Unit; onClose: () => void }) {
           ))}
           <h4 className="vocab-h">Lug'at</h4>
           <div className="vocab-grid">
-            {unit.lessons
-              .flatMap((l) => l.words)
-              .map((w) => (
-                <button key={w.fr + w.uz} type="button" className="vocab" onClick={() => speak(w.fr)}>
+            {vocab.map((w, i) => (
+                <button key={w.fr + w.uz} type="button" className="vocab" onClick={() => setSheet(i)}>
                   <b>{w.fr}</b>
                   <small>{w.uz}</small>
                 </button>
               ))}
           </div>
+          {sheet != null && vocab[sheet] && (
+            <FlipSheet
+              list={vocab.map((w) => ({ word: w.fr, uz: w.uz, tag: "Lug'at" }))}
+              index={sheet}
+              onIndex={setSheet}
+              onClose={() => setSheet(null)}
+              say={(t) => speak(t)}
+              lang="fr"
+            />
+          )}
         </div>
       </div>
     </div>

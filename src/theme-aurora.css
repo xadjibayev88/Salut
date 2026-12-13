@@ -1292,3 +1292,59 @@ html:not([data-theme='dark']) .line-peek .ic { color: #7C4DEB !important; }
 }
 .topbar.lg-on::after, .bottombar.lg-on::after, .topbar.lg-on::before, .bottombar.lg-on::before { display: none !important; }
 .topbar .lg-refract, .bottombar .lg-refract { display: none !important; }
+
+/* ===================== So'z kartasi (FlipSheet) — Safar Lug'at uslubi (egasi 2026-12-13) ===================== */
+.ws-tag { font-size: 13px; color: var(--muted); font-weight: 600; }
+.ws-flip { height: 220px; }
+.ws-front { background: var(--surface) !important; border: 1px solid var(--line) !important; color: var(--text) !important; box-shadow: 0 10px 30px -18px rgba(40, 30, 120, .35); }
+.ws-back { background: var(--au-grad, linear-gradient(120deg,#7B2FE0,#4F7CF7 50%,#14C8B0)) !important; color: #fff !important; }
+.ws-face i { font-style: normal; opacity: .85; text-align: center; font-size: 14px; max-width: 92%; }
+.ws-extra { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 8px; flex-wrap: wrap; }
+.ws-extra .ws-ai { font-size: 12px; color: var(--muted); }
+.ws-ctrl { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.ws-gap { flex: 1; }
+.ws-idx { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ws-nav { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); display: grid; place-items: center; font-size: 26px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
+.ws-nav:active { transform: scale(.92); }
+.ws-say { color: #5A63F0; }
+.ws-big { width: 58px; height: 58px; font-size: 30px; }
+.ws-next { background: var(--au-grad, linear-gradient(120deg,#7B2FE0,#4F7CF7 50%,#14C8B0)); border-color: transparent; color: #fff; }
+html[data-theme='dark'] .ws-front { box-shadow: none; }
+
+/* ===================== Aurora tokenlari — eski yashil/to'q sariq (D uslubi) qoldiqlarini almashtiradi (egasi 2026-12-13) =====================
+   Barcha --primary/--orange/--lime/--grad ishlatadigan joylar (orqaga tugmasi, progress, «Aa», o'ynatish, nishonlar) aurora rangida bo'ladi. */
+:root:root, html[data-theme='light']:root {
+  --bg: #F6F7FB; --bg-2: #EEF0F8; --surface-2: #F1F2F9; --line: #E4E6F0; --glass-edge: #E4E6F0; --lg-edge: #E4E6F0;
+  --text: #141A2E; --muted: #5E6478;
+  --primary: #5A63F0; --primary-2: #4A4FD8; --primary-tint: #ECEBFF; --on-primary: #FFFFFF;
+  --accent: #7B2FE0; --teal: #14A89A; --sunset: #7B2FE0; --candy: #4F7CF7;
+  --grad: linear-gradient(120deg, #7B2FE0, #4F7CF7 50%, #14C8B0); --grad-soft: #ECEBFF;
+  --mint: #E3F8F4; --mint-ink: #0E8A7C; --sun: #ECEBFF; --sun-ink: #3B2C8F; --peach: #EEE7FF; --peach-ink: #5B2BD6; --lilac: #ECEBFF;
+  --lens-bg: #ECEBFF; --tab-on: #5A63F0;
+  --orange: #6E4BF0; --orange-ink: #FFFFFF; --lime: #CFF5EC; --lime-ink: #0B5D55;
+  --pop-bg: #141A2E;
+}
+html[data-theme='dark']:root {
+  --bg: #070A1E; --bg-2: #0C1029; --surface: #121733; --surface-2: #181E3E; --surface-solid: #121733; --line: #252B4D; --glass-edge: #252B4D; --lg-bg: #121733; --lg-edge: #252B4D;
+  --text: #EEF0FA; --muted: #9AA0BE;
+  --primary: #7B83FF; --primary-2: #6A70F0; --primary-tint: #1F2350; --on-primary: #FFFFFF;
+  --accent: #A57BFF; --grad: linear-gradient(120deg, #8A4DF0, #5B86FA 50%, #22D3BC); --grad-soft: #1F2350;
+  --mint: #12302E; --mint-ink: #5FE3CF; --sun: #1F2350; --sun-ink: #C9C4FF; --peach: #261E4A; --peach-ink: #C3A8FF; --lilac: #1F2350;
+  --lens-bg: #2A2F66; --tab-on: #A5ABFF;
+  --orange: #8C6BFF; --orange-ink: #FFFFFF; --lime: #5FE3CF; --lime-ink: #071A18;
+}
+html[data-theme='light'] :is(.call, .live-call) { --primary: #5A63F0; --text: #141A2E; --muted: #5E6478; --line: #E4E6F0; --glass-edge: #E4E6F0; }
+html[data-theme='light'] :is(.call, .live-call) :is(.mic-lang-pill, .sub-tutor, .accent-key, .speaker-slow) { border-color: #E4E6F0 !important; color: #141A2E; }
+/* Gradient ishlatilgan rangli doiralar va progress chiziqlar */
+progress::-webkit-progress-value { background: var(--grad); }
+/* Kitob o'quvchi va boshqa qattiq yozilgan ranglar — aurora */
+.back-pill-ic { background: var(--grad) !important; color: #fff !important; }
+.bk-bar span { background: var(--grad) !important; }
+.bk-play, .bk-tr { color: var(--primary) !important; }
+.bk-tr.on { background: color-mix(in srgb, var(--primary) 16%, var(--surface)) !important; }
+.bk-play-all { background: var(--grad) !important; color: #fff !important; box-shadow: 0 10px 24px -8px rgba(90, 99, 240, .55) !important; }
+.bk-continue em { background: var(--grad) !important; color: #fff !important; }
+.bk-end:not(.soft) { background: color-mix(in srgb, var(--primary) 10%, var(--surface)) !important; }
+.bk-done { background: #14A89A !important; }
+.tp-badge { background: var(--grad) !important; }
+.bk-icon { color: var(--primary) !important; }

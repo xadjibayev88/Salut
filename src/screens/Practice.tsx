@@ -1,4 +1,5 @@
 import { ALL_LESSONS } from '../data/course';
+import { FlipSheet } from '../components/FlipSheet';
 import { Ic } from '../components/Icons';
 import { wordRecall } from '../engine/game';
 import { speak, ttsSupported } from '../engine/audio';
@@ -47,6 +48,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
 
   // O'chirilgan so'z «Qaytarish» uchun asl joyi bilan eslab qolinadi (Inline Undo).
   type Custom = (typeof state.customWords)[number];
+  const [sheet, setSheet] = useState<number | null>(null);
   const [removed, setRemoved] = useState<{ word: Custom; index: number; pos: number } | null>(null);
   const clearRemoved = useCallback(() => setRemoved(null), []);
   const removeWord = (fr: string, pos: number) => {
@@ -139,7 +141,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
             {rows.map(({ w, r }, i) => {
               const removable = w.emoji === '📝';
               const content = (
-                <div role="button" tabIndex={0} className="word-row" onClick={() => speak(w.fr, state.settings.ttsRate)}>
+                <div role="button" tabIndex={0} className="word-row" onClick={() => setSheet(i)}>
                   <span className="wr-emoji wr-mono" style={{ ['--g1' as string]: TILE[hue(w.fr) % TILE.length][0], ['--g2' as string]: TILE[hue(w.fr) % TILE.length][1] }}>
                     <span>{initial(w.fr)}</span>
                   </span>
@@ -178,6 +180,16 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
             })}
             {removed && removed.pos >= rows.length && undo}
           </div>
+          {sheet != null && rows[sheet] && (
+            <FlipSheet
+              list={rows.map(({ w }) => ({ word: w.fr, uz: w.uz, tag: "So'zlarim" }))}
+              index={sheet}
+              onIndex={setSheet}
+              onClose={() => setSheet(null)}
+              say={(t) => speak(t, state.settings.ttsRate)}
+              lang="fr"
+            />
+          )}
         </>
       )}
     </div>
