@@ -1752,3 +1752,12 @@ html[data-theme='dark'] .lgt.is-light .lgt-track { background: rgba(255,255,255,
 .settings .pin-setting > span:first-child { flex: 1 1 200px; min-width: 0; }
 .settings .pin-setting .pin-actions { display: flex; gap: 8px; flex: none; }
 .home-add { margin-top: 12px; }
+
+/* Gradient matnlar: rang faqat harflarda — orqada rangli to'rtburchak qolmaydi (egasi 2026-12-13: «XP oldidagi to'rtburchak») */
+html body :is(.pf-week-head b, .authx-inner h1, .box-prize-text, .g-logo, .kinetic .kt-last, .tp-xp, .voila-burst b) {
+  background-color: transparent !important;
+  background-image: var(--grad) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-fill-color: transparent !important; color: transparent !important;
+  box-shadow: none !important; border-radius: 0 !important;
+}
