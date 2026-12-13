@@ -1715,3 +1715,6 @@ button.page-back:active { transform: scale(.96); }
 .dict-ctrl-gap { flex: 1; }
 .dict-pos { min-width: 0; text-align: left; }
 .dict-big { width: 58px; height: 58px; font-size: 30px; }
+
+/* Aurora qatlamlari joy egallamaydi — karta va maskot ekran o'rtasida turadi (egasi 2026-12-13) */
+.lock-screen > .lock-aurora { position: absolute !important; z-index: -1 !important; }
