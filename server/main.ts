@@ -10,7 +10,7 @@ import { telegramBotId } from './accounts.ts';
 import { collectStats, dashSigOk, recordVisit, statsTokenOk, type VisitSource } from './stats.ts';
 import { sayAudio } from './say.ts';
 import { startTgLogin, takeTgLogin, tgLoginStatus } from './tglogin.ts';
-import { clearCookie, createSessionToken, currentAiSubject, currentUserId, deleteUser, getProgress, getUser, login, putProgress, register, sessionCookie, upsertGoogleUser, verifyGoogleIdToken, upsertSocialUser, verifyAppleIdToken, verifyFacebookToken, verifyTelegramLogin, verifyTelegramWebApp } from './accounts.ts';
+import { clearCookie, createSessionToken, currentAiSubject, currentUserId, deleteUser, getProgress, leagueBoard, getUser, login, putProgress, register, sessionCookie, upsertGoogleUser, verifyGoogleIdToken, upsertSocialUser, verifyAppleIdToken, verifyFacebookToken, verifyTelegramLogin, verifyTelegramWebApp } from './accounts.ts';
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
 import { adminChats, bot, botUsername, createLinkCode, startBot } from './bot.ts';
 import { decideReview, myReview, pendingReviews, publicReviews, recentPurchases, stats, submitReview } from './social.ts';
@@ -592,6 +592,11 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     deleteUser(uid);
     res.setHeader('set-cookie', clearCookie(isSecure(req)));
     json(res, 200, { ok: true });
+  },
+
+  'GET /api/league': (req, res) => {
+    const week = new URL(req.url ?? '/', 'http://x').searchParams.get('week') ?? '';
+    json(res, 200, { rows: leagueBoard(week, currentUserId(req)) });
   },
 
   'GET /api/progress': (req, res) => {

@@ -21,6 +21,8 @@ export interface LeagueState {
   tier: number;
   weekId: string;
   weeklyXp: number;
+  /** Haqiqiy foydalanuvchilar orasidagi oxirgi ko'rilgan o'rin (server reytingi). */
+  realRank?: number;
   /** O'tgan hafta natijasi (modal ko'rsatish uchun). */
   lastResult?: { rank: number; fromTier: number; toTier: number; weekId: string; seen: boolean };
 }
@@ -233,7 +235,7 @@ export function rolloverLeague(s: GameState, now = new Date()): GameState {
   if (s.league.weekId === current) return s;
   const prev = s.league;
   const end = new Date(weekStart(prev.weekId).getTime() + 7 * 86_400_000 - 1000);
-  const rank = leagueStandings(prev, end, s.name).findIndex((r) => r.isMe) + 1;
+  const rank = prev.realRank ?? leagueStandings(prev, end, s.name).findIndex((r) => r.isMe) + 1;
   let toTier = prev.tier;
   if (prev.weeklyXp > 0 && rank <= PROMOTE) toTier = Math.min(LEAGUES.length - 1, prev.tier + 1);
   else if (rank > LEAGUE_SIZE - DEMOTE && prev.tier > 0) toTier = prev.tier - 1;

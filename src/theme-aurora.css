@@ -1532,3 +1532,186 @@ html body .lock-screen > * { position: relative; z-index: 1; }
 /* Lug'at plitkasi bosilganda bilinsin (egasi 2026-12-13) */
 .vocab { transition: transform .12s ease, background-color .12s ease, border-color .12s ease; }
 .vocab:active { transform: scale(.96); background: rgba(139, 92, 246, .1) !important; border-color: #8B5CF6 !important; }
+
+
+/* ===================== Lug'at, kun so'zi almashishi, 3D (egasi 2026-12-12) ===================== */
+.sf-hero { padding: 4px 0 2px; }
+.sf-hero p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+/* Kun so'zi: yangi so'z kartasi yon tomondan aylanib kiradi (tarjima hech qachon oldin ko'rinmaydi). */
+@keyframes wod-in { from { opacity: 0; transform: translateX(46px) rotateY(-38deg) scale(.94); } to { opacity: 1; transform: none; } }
+.wod-card.wod-in { animation: wod-in .5s cubic-bezier(.2,.8,.2,1) both; transform-origin: 50% 50%; }
+.wod-head small { text-transform: none; letter-spacing: 0; }
+
+/* So'zlar sahifasidagi Lug'at kirishi: uchta ustma-ust karta (CSS 3D). */
+.dict-entry {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+  margin: 12px 0; padding: 16px; border-radius: 20px; text-decoration: none; color: var(--c-on);
+  background: var(--c-main); overflow: hidden; position: relative;
+}
+.dict-entry b { display: block; font-size: 19px; }
+.dict-entry small { display: block; opacity: .85; font-size: 13px; line-height: 1.35; }
+.dict-entry > span:last-child { font-size: 26px; opacity: .8; }
+.dict-entry-cards { position: relative; width: 58px; height: 64px; perspective: 400px; }
+.dict-entry-cards i {
+  position: absolute; inset: 6px 8px; border-radius: 10px; background: #fff; display: grid; place-items: center;
+  font-style: normal; font-size: 22px; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+  transition: transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.dict-entry-cards i:nth-child(1) { transform: rotate(-14deg) translateX(-6px); opacity: .55; }
+.dict-entry-cards i:nth-child(2) { transform: rotate(-6deg) translateX(-2px); opacity: .8; }
+.dict-entry-cards i:nth-child(3) { transform: rotateY(-18deg) rotate(4deg); }
+.dict-entry:hover .dict-entry-cards i:nth-child(1), .dict-entry:active .dict-entry-cards i:nth-child(1) { transform: rotate(-22deg) translateX(-12px); }
+.dict-entry:hover .dict-entry-cards i:nth-child(3), .dict-entry:active .dict-entry-cards i:nth-child(3) { transform: rotateY(0) rotate(8deg) translateX(4px); }
+
+/* Lug'at ekrani */
+.dict-head p { margin: 2px 0 12px; color: var(--muted); font-size: 14px; }
+.dict-deck { position: relative; margin-bottom: 14px; }
+.dict-stack span {
+  position: absolute; left: 6%; right: 6%; top: 10px; height: 190px; border-radius: 24px; background: var(--surface);
+  border: 1px solid var(--line); transform: translateY(12px) scale(.94); opacity: .7;
+}
+.dict-stack span:last-child { transform: translateY(22px) scale(.88); opacity: .45; }
+.dict-card {
+  position: relative; display: block; width: 100%; height: 200px; padding: 0; border: none; background: none;
+  perspective: 1000px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y;
+}
+.dict-card.from-r { animation: dict-in-r .45s cubic-bezier(.2,.8,.2,1) both; }
+.dict-card.from-l { animation: dict-in-l .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes dict-in-r { from { opacity: 0; transform: translateX(60px) rotateY(-35deg) rotateZ(3deg); } to { opacity: 1; transform: none; } }
+@keyframes dict-in-l { from { opacity: 0; transform: translateX(-60px) rotateY(35deg) rotateZ(-3deg); } to { opacity: 1; transform: none; } }
+.dict-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 16px; border-radius: 24px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transition: transform .6s cubic-bezier(.3,.7,.3,1.15);
+}
+.dict-front { background: var(--surface); border: 1px solid var(--line); color: var(--text); }
+.dict-back { background: var(--c-main); color: var(--c-on); transform: rotateY(180deg); }
+.dict-card.is-flipped .dict-front { transform: rotateY(-180deg); }
+.dict-card.is-flipped .dict-back { transform: rotateY(0); }
+.dict-face b { font-size: 30px; font-weight: 800; text-align: center; line-height: 1.15; }
+.dict-face i { font-style: normal; color: var(--muted); font-size: 15px; }
+.dict-face small { font-size: 13px; opacity: .7; }
+.dict-emoji { font-size: 34px; line-height: 1; }
+.dict-meta { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.dict-meta em, .dict-row em {
+  font-style: normal; font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c-main) 14%, transparent); color: var(--c-ink, var(--text));
+}
+.dict-ctrl { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+.dict-nav {
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+  font-size: 26px; line-height: 1; color: var(--text); display: grid; place-items: center; cursor: pointer;
+}
+.dict-say { color: var(--c-main); }
+.dict-pos { min-width: 76px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+.dict-search {
+  display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--muted);
+}
+.dict-search input { flex: 1; border: none; outline: none; background: none; font: inherit; color: var(--text); min-width: 0; }
+.dict-chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+.dict-chips::-webkit-scrollbar { display: none; }
+.dict-chips button {
+  flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 14px; cursor: pointer;
+}
+.dict-chips button small { color: var(--muted); margin-left: 3px; }
+.dict-chips button.on { background: var(--c-main); border-color: var(--c-main); color: var(--c-on); }
+.dict-chips button.on small { color: inherit; opacity: .8; }
+.dict-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.dict-row {
+  width: 100%; display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; text-align: left;
+  padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font: inherit; color: var(--text); cursor: pointer;
+}
+.dict-row.on { border-color: var(--c-main); box-shadow: inset 3px 0 0 var(--c-main); }
+.dict-row-e { font-size: 22px; text-align: center; color: var(--muted); }
+.dict-row-t b { display: block; font-size: 16px; }
+.dict-row-t small { display: block; color: var(--muted); font-size: 13px; }
+.dict-empty { color: var(--muted); text-align: center; padding: 20px 0; }
+.dict-more { width: 100%; margin-top: 12px; }
+
+/* Natija ekrani: 3D bo'laklar qahramon ortida */
+.result-hero { position: relative; }
+.burst3d { position: absolute; left: 50%; top: -20px; width: min(100vw, 520px); transform: translateX(-50%); pointer-events: none; z-index: 0; }
+.burst3d canvas { display: block; width: 100% !important; height: 100% !important; }
+.result-hero > :not(.burst3d) { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dict-card.from-r, .dict-card.from-l, .wod-card.wod-in { animation: none; }
+}
+/* Iboralar mavzusi almashganda qatorlar navbat bilan aylanib kiradi */
+@keyframes ph-in { from { opacity: 0; transform: translateY(10px) rotateX(-25deg); } to { opacity: 1; transform: none; } }
+.ph-list li { animation: ph-in .4s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 45ms); transform-origin: 50% 0; }
+@media (prefers-reduced-motion: reduce) { .ph-list li { animation: none; } }
+
+/* ===================== Jonli fon va sahifa o'tishlari (egasi 2026-12-12) ===================== */
+.bg3d { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.bg3d canvas { display: block; width: 100% !important; height: 100% !important; }
+
+/* So'zlar sarlavhasi: karta emas, oddiy sarlavha (matn sig'maslik muammosi) */
+.sf-hero { background: none !important; border: none !important; border-radius: 0; padding: 4px 2px 2px !important; overflow: visible; }
+
+/* Orqaga tugmasi: aniq ko'rinadigan oq tabletka */
+button.page-back {
+  display: inline-flex !important; align-items: center; gap: 6px; margin: 2px 0 10px;
+  padding: 8px 16px 8px 12px !important; border-radius: 999px !important;
+  background: var(--surface) !important; border: 1px solid var(--line) !important;
+  color: var(--text) !important; font-weight: 700; font-size: 15px;
+}
+button.page-back > span[aria-hidden] { color: var(--c-main); font-size: 18px; line-height: 1; }
+button.page-back:active { transform: scale(.96); }
+
+/* Sahifa almashishi: iOS uslubidagi bir tekis surilish — yangi sahifa bosilgan tab tomonidan kirib keladi.
+   Faqat transform/opacity, bitta qatlam; «backwards» — tugagach qatlam qolmaydi. */
+.tab-pane:not([hidden]) { animation: pane-slide .32s cubic-bezier(.32,.72,0,1) backwards; }
+.tab-pane.page-back:not([hidden]) { animation-name: pane-slide-back; }
+.tab-pane:is([data-tab='dict'], [data-tab='phrases'], [data-tab='help'], [data-tab='about']):not([hidden]) { animation-name: pane-slide; }
+@keyframes pane-slide { from { opacity: .001; transform: translate3d(36%, 0, 0); } 60% { opacity: 1; } }
+@keyframes pane-slide-back { from { opacity: .001; transform: translate3d(-36%, 0, 0); } 60% { opacity: 1; } }
+.content { overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { .tab-pane:not([hidden]) { animation: none; } }
+
+/* Lug'at: so'z oynasi (pastdan chiqadi) */
+.ws-scrim { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 20, 30, .42); display: flex; align-items: flex-end; justify-content: center; animation: ws-fade .2s ease both; }
+.ws-panel {
+  width: 100%; max-width: 560px; background: var(--surface); color: var(--text); border-radius: 26px 26px 0 0;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); animation: ws-up .34s cubic-bezier(.32,.72,0,1) both;
+  max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+}
+@keyframes ws-fade { from { opacity: 0; } }
+@keyframes ws-up { from { transform: translate3d(0, 100%, 0); } }
+.ws-grip { display: block; width: 42px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
+.ws-top { display: flex; align-items: center; justify-content: space-between; }
+.dict-meta-inline { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.dict-meta-inline em { font-style: normal; font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--c-main) 14%, transparent); color: var(--text); }
+.ws-close { width: 38px; height: 38px; border-radius: 50%; border: none; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.ws-word {
+  width: 100%; margin: 12px 0; padding: 22px 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text); font: inherit; cursor: pointer;
+}
+.ws-word.from-r { animation: dict-in-r .4s cubic-bezier(.2,.8,.2,1) both; }
+.ws-word.from-l { animation: dict-in-l .4s cubic-bezier(.2,.8,.2,1) both; }
+.ws-word b { font-size: 32px; font-weight: 800; text-align: center; line-height: 1.15; }
+.ws-word i { font-style: normal; color: var(--muted); }
+.ws-emoji { font-size: 36px; line-height: 1; }
+.ws-tr { margin-top: 6px; font-size: 15px; color: var(--muted); }
+.ws-word.is-open { background: var(--c-main); border-color: var(--c-main); color: var(--c-on); }
+.ws-word.is-open i, .ws-word.is-open .ws-tr { color: inherit; opacity: 1; }
+.ws-word.is-open .ws-tr { font-size: 22px; font-weight: 700; animation: rise .3s ease both; }
+.ws-ex small { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+.ws-ex-text {
+  width: 100%; text-align: left; padding: 14px; border-radius: 16px; border: none; font: inherit; color: var(--text); cursor: pointer;
+  background: color-mix(in srgb, var(--c-main) 9%, var(--surface)); display: flex; flex-direction: column; gap: 4px;
+}
+.ws-ex-text b { font-size: 17px; }
+.ws-ex-text i { font-style: normal; color: var(--muted); font-size: 14px; }
+.ws-ex-text span { color: var(--muted); font-size: 14px; }
+.dict-ex-mini { margin-top: 8px; font-size: 13px; opacity: .85; text-align: center; max-width: 92%; }
+.dict-row { grid-template-columns: 36px 1fr auto auto; }
+.dict-row-ex { font-style: normal; color: var(--c-main); font-weight: 800; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .ws-panel, .ws-scrim, .ws-word { animation: none !important; } }
+.dict-ctrl { justify-content: flex-start; gap: 10px; }
+.dict-ctrl-gap { flex: 1; }
+.dict-pos { min-width: 0; text-align: left; }
+.dict-big { width: 58px; height: 58px; font-size: 30px; }

@@ -371,3 +371,26 @@ export function telegramBotId(token: string | undefined): number | null {
   const m = /^(\d{5,15}):[A-Za-z0-9_-]{20,}$/.exec((token ?? '').trim());
   return m ? Number(m[1]) : null;
 }
+
+/** Turnir: shu haftada XP to'plagan haqiqiy foydalanuvchilar (eng ko'pi 30 ta + so'ragan foydalanuvchi). */
+export function leagueBoard(week: string, uid: string | null): { id: string; name: string; avatar: string; xp: number; isMe: boolean }[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(week)) return [];
+  const rows = db().prepare(
+    `SELECT p.user_id AS id, u.name AS uname,
+            json_extract(p.state, '$.name') AS sname, json_extract(p.state, '$.avatar') AS av,
+            CAST(json_extract(p.state, '$.league.weeklyXp') AS INTEGER) AS xp
+       FROM progress p JOIN users u ON u.id = p.user_id
+      WHERE json_extract(p.state, '$.league.weekId') = ? AND CAST(json_extract(p.state, '$.league.weeklyXp') AS INTEGER) > 0
+      ORDER BY xp DESC LIMIT 200`,
+  ).all(week) as { id: string; uname: string | null; sname: string | null; av: string | null; xp: number }[];
+  const clean = (r: (typeof rows)[number]) => {
+    // Faqat ism (birinchi so'z) — familiya va email ko'rsatilmaydi.
+    const first = String(r.sname || r.uname || '').trim().split(/\s+/)[0]?.slice(0, 16) || "O'quvchi";
+    const av = typeof r.av === 'string' && r.av.length <= 400 && !r.av.startsWith('data:') ? r.av : '🐱';
+    return { id: r.id === uid ? 'me' : `u${rows.indexOf(r)}`, name: first, avatar: av, xp: Number(r.xp) || 0, isMe: r.id === uid };
+  };
+  const top = rows.slice(0, 30);
+  const mine = uid ? rows.find((r) => r.id === uid) : undefined;
+  if (mine && !top.includes(mine)) top.push(mine);
+  return top.map(clean);
+}

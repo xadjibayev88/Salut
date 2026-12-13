@@ -38,6 +38,7 @@ const Profile = lazy(loaders.Profile);
 const Shop = lazy(loaders.Shop);
 const About = lazy(loaders.About);
 const Admin = lazy(loaders.Admin);
+const Dict = lazy(() => import('./screens/Dict').then((m) => ({ default: m.Dict })));
 const Session = lazy(loaders.Session);
 if (typeof window !== 'undefined') {
   const idle = (window as Window & { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
@@ -61,7 +62,7 @@ const Loading = () => <div className="page-loading" aria-busy="true" />;
 
 /** Sahifa ichi: faqat id/onStart o'zgarsa chiziladi (ko'rsatish/yashirish uni qayta chizmaydi). */
 /** Pastki menyuda yo'q sahifalar (TOPIK, Lug'at, Ilova haqida, Admin) uchun tepada «Orqaga» — qaysi bo'limga qaytadi. */
-const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile' };
+const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile', dict: 'practice' };
 const BACK_LABEL: Partial<Record<Tab, string>> = { practice: 'Mashqlar', profile: 'Profil' };
 
 const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id: Tab; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
@@ -88,6 +89,7 @@ const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id
       {id === 'shop' && <Shop />}
       {id === 'about' && <About />}
       {id === 'admin' && <Admin />}
+      {id === 'dict' && <Dict />}
     </Suspense>
   );
 });
@@ -138,7 +140,7 @@ const Pane = memo(function Pane({ id, on, dir, onStart, onManageAiConsent }: { i
 import { initAds, loadAdsense, maybeInterstitial, setImmersive } from './engine/ads';
 import { stopSpeaking } from './engine/audio';
 
-type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin';
+type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'dict';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'learn', label: 'Darslar', icon: '🚇' },
@@ -153,7 +155,7 @@ const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t
 
 function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
-  return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' ? h : 'learn';
+  return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' || h === 'dict' ? h : 'learn';
 }
 
 export function App() {
@@ -340,7 +342,7 @@ export function App() {
 
       <TabBar
         tabs={TAB_ITEMS}
-        active={tab}
+        active={tab === 'dict' ? 'practice' : tab}
         onSelect={go}
       />
       <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || !!blocked || aiConsentOpen} />

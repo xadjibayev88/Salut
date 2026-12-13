@@ -7,7 +7,7 @@ import { Avatar } from '../components/Avatar';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GroupBubbles } from '../components/GroupBubbles';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
-import { DEMOTE, LEAGUE_PRIZE_XP, LEAGUE_SIZE, LEAGUES, leagueStandings, PROMOTE } from '../engine/game';
+import { DEMOTE, LEAGUE_PRIZE_XP, LEAGUE_SIZE, LEAGUES, PROMOTE, type LeagueRow } from '../engine/game';
 import { weekStart } from '../engine/time';
 import { useStore } from '../state/store';
 import { Folder } from '../components/Folder';
@@ -62,7 +62,22 @@ export function Leagues() {
     void maybeInterstitial();
   }, []);
   const lg = state.league;
-  const rows = leagueStandings(lg, new Date(), state.name, state.avatar);
+  // Haqiqiy foydalanuvchilar (server): shu haftada XP to'plaganlar. Internet bo'lmasa — faqat siz.
+  const [real, setReal] = useState<LeagueRow[] | null>(null);
+  useEffect(() => {
+    let off = false;
+    fetch(`./api/league?week=${encodeURIComponent(lg.weekId)}`, { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { rows?: LeagueRow[] } | null) => { if (!off && d?.rows) setReal(d.rows); })
+      .catch(() => {});
+    return () => { off = true; };
+  }, [lg.weekId]);
+  const me: LeagueRow = { id: 'me', name: state.name || 'Siz', avatar: state.avatar || '🐱', xp: lg.weeklyXp, isMe: true };
+  const rows: LeagueRow[] = [...(real ?? []).filter((r) => !r.isMe), me].sort((a, b) => b.xp - a.xp || (a.isMe ? -1 : b.isMe ? 1 : 0));
+  const myRank = rows.findIndex((r) => r.isMe) + 1;
+  useEffect(() => {
+    if (real && myRank && lg.realRank !== myRank) update((s) => (s.league.weekId === lg.weekId ? { ...s, league: { ...s.league, realRank: myRank } } : s));
+  }, [real, myRank]); // eslint-disable-line react-hooks/exhaustive-deps
   // «Ro'yxat ↔ Kartalar»: FLIP — eski joylar eslab qolinadi, yangi joyga transform bilan silliq ko'chadi.
   const [view, setView] = useState<'list' | 'cards'>(() => {
     try {
