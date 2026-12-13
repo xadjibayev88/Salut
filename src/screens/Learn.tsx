@@ -37,7 +37,25 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
     go();
     // Ilova marshrut almashganda tepaga qaytaradi — keyingi kadrda yana joylaymiz.
     const r = requestAnimationFrame(() => requestAnimationFrame(go));
-    return () => cancelAnimationFrame(r);
+    // Telegram Mini App oynani kengaytiradi, shriftlar kech yuklanadi — balandlik o'zgaradi.
+    // Foydalanuvchi o'zi aylantirmaguncha 3 soniya joriy darsda ushlab turamiz (Safar AI'dagi kabi).
+    let touched = false;
+    const stop = () => { touched = true; };
+    const again = () => { if (!touched) go(); };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(again) : null;
+    ro?.observe(document.body);
+    window.addEventListener('resize', again);
+    for (const e of ['touchstart', 'wheel', 'keydown', 'pointerdown'] as const) window.addEventListener(e, stop, { passive: true, once: true });
+    const t1 = window.setTimeout(again, 400);
+    const t2 = window.setTimeout(again, 1200);
+    const end = window.setTimeout(() => { ro?.disconnect(); window.removeEventListener('resize', again); }, 3000);
+    return () => {
+      cancelAnimationFrame(r);
+      ro?.disconnect();
+      window.removeEventListener('resize', again);
+      for (const e of ['touchstart', 'wheel', 'keydown', 'pointerdown'] as const) window.removeEventListener(e, stop);
+      clearTimeout(t1); clearTimeout(t2); clearTimeout(end);
+    };
   }, []);
 
   // Tepaga chiqib ketganda — o'ng pastda «pastga» tugmasi: bir bosishda hozirgi darsga tushadi.

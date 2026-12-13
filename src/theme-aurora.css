@@ -1528,3 +1528,7 @@ html body .lock-screen::before {
 }
 html[data-theme='light'] body .lock-screen::before { opacity: .55; }
 html body .lock-screen > * { position: relative; z-index: 1; }
+
+/* Lug'at plitkasi bosilganda bilinsin (egasi 2026-12-13) */
+.vocab { transition: transform .12s ease, background-color .12s ease, border-color .12s ease; }
+.vocab:active { transform: scale(.96); background: rgba(139, 92, 246, .1) !important; border-color: #8B5CF6 !important; }
