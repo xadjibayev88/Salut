@@ -1380,3 +1380,80 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .lvm-chips b { color: #fff; }
 .lvm-go { width: 100%; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .lvm-shape, .lvm-track span.cur::before { animation: none; } }
+
+/* ===== Avtomatik: eski o'yinqaroq gradient va ranglar → aurora (egasi 2026-12-13) ===== */
+.btn-success { background: var(--grad) !important; }
+.call::before { background: var(--grad) !important; }
+.g-logo { background: var(--grad) !important; }
+.voila-burst b { background: var(--grad) !important; }
+.rv-hp i.low { background: var(--grad) !important; }
+.rv-pop .burst { background: var(--grad) !important; }
+.rv-pop.k-rocket .burst { background: var(--grad) !important; }
+.rv-talk.on { background: var(--grad) !important; }
+.level-head .btn-jump { background: var(--grad) !important; }
+.round-btn.end { background: var(--grad) !important; }
+.tm-fill .tab-ico-wrap::before { background: var(--grad) !important; }
+.tm-fill .tab.active small { color: var(--primary) !important; }
+.tm-flip .flip-tile { background: var(--grad) !important; }
+.tp-0 { box-shadow: 0 8px 22px -10px rgba(90, 99, 240, .5) !important; }
+.tp-1 { box-shadow: 0 8px 22px -10px rgba(90, 99, 240, .5) !important; }
+.tab-dot { background: var(--grad) !important; }
+.goo-blob { background: var(--grad) !important; }
+.swipe-undo button { background: var(--grad) !important; }
+.rd-bar i { background: var(--grad) !important; }
+.gcard-blob.b2 { background: var(--grad) !important; }
+.gcard-blob.b3 { background: var(--grad) !important; }
+.gcard-chip { background: var(--grad) !important; }
+.paybtn { background: var(--grad) !important; }
+.dl-dot { box-shadow: 0 8px 22px -10px rgba(90, 99, 240, .5) !important; }
+.burst-ball { background: var(--grad) !important; }
+.super-flow .sf1 { background: var(--grad) !important; }
+.super-flow .sf2 { background: var(--grad) !important; }
+.kinetic .kt-last { background: var(--grad) !important; }
+.kt-bar { background: var(--grad) !important; }
+.drop-bubble { background: var(--grad) !important; }
+input[type='checkbox']:checked { background: var(--grad) !important; }
+html[data-theme='light'] input[type='checkbox']:checked { background: var(--grad) !important; }
+.btn-gem:not(:disabled)::before, .btn-beam:not(:disabled)::before { background: var(--grad) !important; }
+.lock-screen .pin-box.filled b { background: var(--grad) !important; }
+.consent-dirty { color: var(--primary) !important; }
+.gbub-b.me { background: var(--grad) !important; box-shadow: 0 8px 22px -10px rgba(90, 99, 240, .5) !important; }
+.vpay-msg.out { background: var(--grad) !important; }
+.vpay-wave i { background: var(--grad) !important; }
+.pr-main { background: var(--grad) !important; }
+.pf-hero::before { background: var(--grad) !important; }
+.pf-avatar { box-shadow: 0 8px 22px -10px rgba(90, 99, 240, .5) !important; }
+.pf-chip.super { background: var(--grad) !important; }
+.pf-week-head b { background: var(--grad) !important; }
+.lnode-btn { background: var(--grad) !important; }
+.lnode.done .lnode-btn { background: var(--grad) !important; }
+.lnode.t-chest .lnode-btn { background: var(--grad) !important; }
+.lnode-stars i.on { color: var(--primary) !important; }
+.lnode-go { background: var(--grad) !important; }
+.lunit-card { background: var(--grad) !important; }
+.lunit-progress span { background: var(--grad) !important; }
+.wheel-hub { background: var(--grad) !important; }
+.vh2-hero { background: var(--grad) !important; }
+.vh2-live-ic { background: var(--grad) !important; }
+.vh2-live.on .sw { background: var(--grad) !important; }
+.vh2-role.on { background: var(--grad) !important; }
+.vh2 .start-call { background: var(--grad) !important; }
+.box-sparks i { box-shadow: 0 8px 22px -10px rgba(90, 99, 240, .5) !important; }
+.box-prize { background: var(--grad) !important; }
+.box-prize-text { background: var(--grad) !important; }
+.vpeek-dots i { background: var(--primary) !important; }
+.vpeek-dots i:nth-child(2) { background: var(--primary) !important; }
+.vpeek-dots i:nth-child(3) { background: var(--primary) !important; }
+.authx-panel { background: var(--grad) !important; }
+.authx-inner h1 { background: var(--grad) !important; }
+.authx-input:focus-within { color: var(--primary) !important; }
+.authx-submit { background: var(--grad) !important; }
+.authx-legal a, .authx-legal button { color: var(--primary) !important; }
+html:not([data-theme='light']) .authx-legal a, html:not([data-theme='light']) .authx-legal button { color: var(--primary) !important; }
+.lmap-down { background: var(--grad) !important; }
+.hb-fill { background: var(--grad) !important; }
+.save-mark.on { color: var(--primary) !important; }
+.rv-bubble { background: var(--grad) !important; }
+.ob-bars i.on { background: var(--grad) !important; }
+.ob-level.selected .ob-bars i.on { background: var(--grad) !important; }
+html .btn.btn-text.danger { color: #D93B3B !important; }

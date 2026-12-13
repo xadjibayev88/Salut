@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 // Profil: hisob kartasi (kirish holati, Super, chiqish, hisobni o'chirish).
 import { useState } from 'react';
 import { Ic } from './Icons';
@@ -38,6 +39,7 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
         </div>
       )}
       {menu && u && (
+        createPortal(
         <div className="modal-back" onClick={() => setMenu(false)}>
           <div className="sheet acc-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="acc-avatar">{u.avatar ? <img src={u.avatar} alt="" referrerPolicy="no-referrer" /> : (u.name || u.email || '?').slice(0, 1).toUpperCase()}</div>
@@ -60,13 +62,16 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
               Yopish
             </button>
           </div>
-        </div>
+        </div>,
+        document.body,
+      )
       )}
 
       {auth && (
         <AuthScreen initial="register" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />
       )}
       {confirm && (
+        createPortal(
         <div className="modal-back" onClick={() => setConfirm(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="big-emoji"><Ic name="warning" size={48} /></div>
@@ -86,7 +91,9 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
               Bekor qilish
             </button>
           </div>
-        </div>
+        </div>,
+        document.body,
+      )
       )}
     </>
   );

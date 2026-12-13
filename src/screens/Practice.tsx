@@ -119,13 +119,13 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         </span>
       </button>
       <div className="pr-grid">
-        <button type="button" className="pr-tile" style={{ ['--c' as string]: '#FF6B9A', ['--c2' as string]: '#FFD23F' }} disabled={disabled || mistakes === 0} onClick={() => onStart({ kind: 'practice', mode: 'mistakes' })}>
+        <button type="button" className="pr-tile" style={{ ['--c' as string]: '#5A63F0', ['--c2' as string]: '#22D3BC' }} disabled={disabled || mistakes === 0} onClick={() => onStart({ kind: 'practice', mode: 'mistakes' })}>
           <span className="pr-tile-icon"><Ic name="target" size={30} /></span>
           {mistakes > 0 && <span className="pr-badge">{mistakes}</span>}
           <b>Xatolar ustida ishlash</b>
           <small>{mistakes ? `${mistakes} ta xato kutmoqda` : "Hozircha xato yo'q"}</small>
         </button>
-        <button type="button" className="pr-tile" style={{ ['--c' as string]: '#9B5CFF', ['--c2' as string]: '#7FE3FF' }} disabled={disabled || !ttsSupported()} onClick={() => onStart({ kind: 'practice', mode: 'listening' })}>
+        <button type="button" className="pr-tile" style={{ ['--c' as string]: '#7B2FE0', ['--c2' as string]: '#4F7CF7' }} disabled={disabled || !ttsSupported()} onClick={() => onStart({ kind: 'practice', mode: 'listening' })}>
           <span className="pr-tile-icon"><Ic name="headphones" size={30} /></span>
           <b>Tinglash mashqi</b>
           <small>{ttsSupported() ? "Quloqni fransuz nutqiga o'rgating" : "Brauzeringiz ovozni qo'llamaydi"}</small>
