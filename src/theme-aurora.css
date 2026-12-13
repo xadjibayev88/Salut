@@ -159,7 +159,7 @@ html[data-theme] .btn-gem, html[data-theme] .btn-ghost {
 .btn:disabled, html[data-theme] .btn:disabled { background: var(--surface-2) !important; color: var(--muted) !important; }
 .btn:hover:not(:disabled) { transform: none; }
 .btn:active:not(:disabled) { transform: scale(0.98); }
-.btn-beam, .btn .btn-beam { display: none !important; }
+/* «Yuborish» kabi asosiy tugmalar ko'rinadi (2026-12-13) */
 .icon-btn { border-radius: 14px; width: 44px; height: 44px; }
 .icon-btn:hover:not(:disabled) { background: var(--surface-2) !important; }
 
