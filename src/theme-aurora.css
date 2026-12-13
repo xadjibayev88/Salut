@@ -1457,3 +1457,21 @@ html:not([data-theme='light']) .authx-legal a, html:not([data-theme='light']) .a
 .ob-bars i.on { background: var(--grad) !important; }
 .ob-level.selected .ob-bars i.on { background: var(--grad) !important; }
 html .btn.btn-text.danger { color: #D93B3B !important; }
+
+/* ===================== PIN oynasi va strelka katagi — aurora (egasi 2026-12-13) ===================== */
+.pr-main .pr-main-go, html[data-theme] .pr-main .pr-main-go { background: none !important; box-shadow: none !important; }
+.pr-main-go svg { background: #fff !important; color: #5A63F0 !important; }
+.lock-screen { background: radial-gradient(90% 60% at 50% 22%, #2A1F5C 0%, #0E1238 55%, #070A1E 100%) !important; }
+.lock-screen.sheet-mode { background: rgba(7, 10, 30, .86) !important; }
+.pin-card { background: linear-gradient(180deg, #161B45, #0F1333) !important; border: 1px solid rgba(139, 92, 246, .22) !important; box-shadow: 0 30px 60px rgba(4, 6, 20, .6) !important; }
+.pin-box { background: #0B0F2A !important; border-color: rgba(185, 194, 255, .16) !important; }
+.pin-box.active { border-color: #8B5CF6 !important; box-shadow: 0 0 0 3px rgba(139, 92, 246, .2), 0 0 18px rgba(79, 124, 247, .4) !important; }
+.pin-st-grid .pin-box, .pin-st-link .pin-box { border-color: rgba(79, 124, 247, .75) !important; box-shadow: 0 0 14px rgba(79, 124, 247, .35) !important; }
+.pin-links path { stroke: rgba(185, 194, 255, .6) !important; }
+.pin-core { background: radial-gradient(circle, rgba(43, 217, 160, .9), rgba(79, 124, 247, .5)) !important; box-shadow: 0 0 30px rgba(20, 184, 198, .7) !important; }
+.pin-card .pin-sparks i { background: #8B5CF6 !important; }
+.pin-card .pin-sparks i.round { background: #2BD9A0 !important; }
+.pin-check, .pin-secure, .pin-card.pin-st-burst .pin-title { color: #2BD9A0 !important; }
+.pin-bio { border-color: rgba(139, 92, 246, .3) !important; background: rgba(139, 92, 246, .12) !important; }
+.pin-bio svg { color: #2BD9A0 !important; }
+.pin-caret { background: #B9C2FF !important; }
