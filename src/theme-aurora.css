@@ -1348,3 +1348,35 @@ progress::-webkit-progress-value { background: var(--grad); }
 .bk-done { background: #14A89A !important; }
 .tp-badge { background: var(--grad) !important; }
 .bk-icon { color: var(--primary) !important; }
+
+/* Gradient tugmalar chetida to'rtburchak chiziq qolmasin: gradient chegara ostini ham qoplaydi (egasi 2026-12-13) */
+*, *::before, *::after { background-origin: border-box; }
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+
+/* «Sizning darajangiz» kartasi (egasi 2026-12-13, Fluently g'oyasi asosida) */
+.lvm { margin: 16px 0; padding: 18px 16px 16px; border-radius: 24px; color: #fff; position: relative; overflow: hidden;
+  background: radial-gradient(90% 70% at 100% 0%, rgba(34, 211, 188, .35), transparent 60%), radial-gradient(80% 80% at 0% 100%, rgba(123, 47, 224, .55), transparent 65%), linear-gradient(150deg, #1D1650, #232E86 60%, #15587A);
+  box-shadow: 0 18px 40px -22px rgba(40, 30, 140, .6); }
+.lvm-head small { font-size: 12px; font-weight: 700; color: #7FF0E0; }
+.lvm-head h3 { margin: 2px 0 12px; font-size: 20px; font-weight: 800; color: #fff; }
+.lvm-head h3 b { color: #A5ABFF; }
+.lvm-track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
+.lvm-track span { position: relative; height: 26px; border-radius: 999px; display: grid; place-items: center; overflow: hidden; }
+.lvm-track span em { position: relative; z-index: 1; font-style: normal; font-size: 12px; font-weight: 800; color: rgba(255, 255, 255, .55); }
+.lvm-track span.done { background: linear-gradient(90deg, #7B2FE0, #4F7CF7); }
+.lvm-track span.done em, .lvm-track span.cur em { color: #fff; }
+.lvm-track span.cur { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1.5px #A5ABFF; }
+.lvm-track span.cur::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w, 0%); background: linear-gradient(90deg, #4F7CF7, #14C8B0); animation: lvm-fill 1.1s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes lvm-fill { from { width: 0; } }
+.lvm-radar { display: block; width: 100%; max-width: 300px; margin: 6px auto 0; overflow: visible; }
+.lvm-ring { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 1; }
+.lvm-axis { stroke: rgba(255, 255, 255, .12); stroke-width: 1; }
+.lvm-shape { fill: url(#lvmG); fill-opacity: .45; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; transform-origin: 110px 110px; animation: lvm-grow .9s cubic-bezier(.2, .9, .25, 1.1) both; }
+@keyframes lvm-grow { from { transform: scale(.2); opacity: 0; } }
+.lvm-v { font-size: 12px; font-weight: 800; fill: #7FF0E0; }
+.lvm-k { font-size: 10px; font-weight: 600; fill: rgba(255, 255, 255, .8); }
+.lvm-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 4px; }
+.lvm-chips span { font-size: 12.5px; padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .14); color: rgba(255, 255, 255, .85); }
+.lvm-chips b { color: #fff; }
+.lvm-go { width: 100%; margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .lvm-shape, .lvm-track span.cur::before { animation: none; } }

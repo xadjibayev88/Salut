@@ -1,4 +1,5 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
+import { LevelMap } from '../components/LevelMap';
 import { VideoShelf } from '../components/VideoShelf';
 import { Ic } from '../components/Icons';
 import { HoldButton, RangeValue } from '../components/Micro';
@@ -104,6 +105,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       </div>
 
       <h2 className="section-title">Shu hafta</h2>
+      <LevelMap onPractice={() => { location.hash = '#/practice'; }} />
       <section className="pf-week">
         <div className="pf-week-head">
           <span>
