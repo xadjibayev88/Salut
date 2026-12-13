@@ -2,6 +2,7 @@ import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { LevelMap } from '../components/LevelMap';
 import { VideoShelf } from '../components/VideoShelf';
 import { Ic } from '../components/Icons';
+import { HomeScreenButton } from '../components/HomeScreenButton';
 import { HoldButton, RangeValue } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
 import { liquidGlassSupported, readLiquidGlass, saveLiquidGlass } from '../components/LiquidGlass';
@@ -228,12 +229,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       </div>
 
       <VideoShelf title="Ilova haqida videolar" />
-      {/* Android telefonda (ilovaning o'zida va Telegram ichida emas) — APK'ni yuklab olish. */}
-      {/Android/i.test(navigator.userAgent) && !window.AndroidAuth && !window.Telegram?.WebApp?.initData && (
-        <a className="btn btn-ghost btn-lg about-link" href="./download/Voila.apk" download>
-          <Ic name="gift" size={18} /> Android ilovasini yuklab olish (APK)
-        </a>
-      )}
+      <HomeScreenButton className="btn btn-ghost btn-lg about-link" />
       <a className="btn btn-ghost btn-lg about-link" href="#/about">
         <Ic name="info" size={18} /> Biz haqimizda · ijtimoiy tarmoqlar · ulashish
       </a>
