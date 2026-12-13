@@ -1485,3 +1485,21 @@ input, textarea, select, button, a, [role="button"], [tabindex] { outline: none 
   :where(button, a, [role="button"], select):focus-visible { outline: 2.5px solid #5A63F0 !important; outline-offset: 2px; }
 }
 html body *:not(#_z), html body *:not(#_z)::before, html body *:not(#_z)::after { background-origin: border-box !important; } /* shorthand «background:» buni qaytarib qo'ymasin */
+
+/* ===================== PIN: to'ldirilgan katak nuqtasi va kunduzgi yorug' ko'rinish (egasi 2026-12-13) ===================== */
+html body .lock-screen .pin-box.filled b {
+  display: block; width: 14px; height: 14px; border-radius: 50%; font-size: 0 !important; color: transparent !important;
+  background: linear-gradient(135deg, #8B5CF6, #4F7CF7 50%, #2BD9A0) !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
+}
+html[data-theme='light'] body .lock-screen { background: radial-gradient(90% 60% at 50% 18%, #EDE7FF 0%, #E6EEFF 50%, #DFF7F1 100%) !important; }
+html[data-theme='light'] body .lock-screen.sheet-mode { background: rgba(237, 231, 255, .9) !important; }
+html[data-theme='light'] body .pin-card { background: rgba(255, 255, 255, .9) !important; border: 1px solid rgba(139, 92, 246, .18) !important; color: #1B1F3B !important; box-shadow: 0 30px 70px -24px rgba(79, 70, 180, .35) !important; }
+html[data-theme='light'] body .pin-title { color: #1B1F3B !important; }
+html[data-theme='light'] body .pin-sub { color: #5B6080 !important; }
+html[data-theme='light'] body .pin-box { background: #F3F1FF !important; border-color: rgba(90, 99, 240, .2) !important; color: #1B1F3B !important; }
+html[data-theme='light'] body .lock-screen .pin-box.filled { background: rgba(139, 92, 246, .1) !important; border-color: rgba(139, 92, 246, .5) !important; }
+html[data-theme='light'] body .pin-key { background: #F3F1FF !important; border-color: rgba(90, 99, 240, .14) !important; color: #1B1F3B !important; box-shadow: none !important; }
+html[data-theme='light'] body .pin-key.del { background: none !important; color: #5A63F0 !important; }
+html[data-theme='light'] body .pin-caret { background: #5A63F0 !important; }
+html[data-theme='light'] body :is(.pin-forgot, .pin-link) { color: #5A63F0 !important; }
+html[data-theme='light'] body .pin-grabber { background: rgba(90, 99, 240, .2) !important; }
