@@ -3,18 +3,15 @@ import { LevelMap } from '../components/LevelMap';
 import { VideoShelf } from '../components/VideoShelf';
 import { Ic } from '../components/Icons';
 import { HomeScreenButton } from '../components/HomeScreenButton';
-import { HoldButton, RangeValue } from '../components/Micro';
+import { HoldButton } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
-import { liquidGlassSupported, readLiquidGlass, saveLiquidGlass } from '../components/LiquidGlass';
 import { DrawLine } from '../components/StripeFx';
 import { ReviewForm } from '../components/SocialProof';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
-import { ThemeToggle } from '../components/ThemeToggle';
 import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
-import { TAB_MOTIONS, saveTabMotion, useTabMotion } from '../components/TabBar';
-import { themePref, setThemePref, type ThemePref } from '../engine/theme';
+import { setThemePref } from '../engine/theme';
 import { useEffect, useState } from 'react';
 import { ACHIEVEMENTS, LEAGUES } from '../engine/game';
 import { addDays, dayKey } from '../engine/time';
@@ -170,66 +167,15 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       <div className="settings">
         <LanguageSetting />
         <ThemeSetting />
-        <TabMotionSetting />
-        {liquidGlassSupported() && (
-          <label className="setting">
-            <span><Ic name="sparkle" size={18} /> Suyuq shisha (Liquid Glass)</span>
-            <input type="checkbox" defaultChecked={readLiquidGlass()} onChange={(e) => saveLiquidGlass(e.target.checked)} />
-          </label>
-        )}
         <PinSetting />
-        <label className="setting">
-          <span><Ic name="bolt" size={18} /> Yengil rejim (sekin telefonlar uchun)</span>
-          <input
-            type="checkbox"
-            defaultChecked={document.documentElement.classList.contains('lite')}
-            onChange={(e) => {
-              document.documentElement.classList.toggle('lite', e.target.checked);
-              try {
-                localStorage.setItem('salut.lite', e.target.checked ? '1' : '0');
-              } catch {
-                /* e'tiborsiz */
-              }
-            }}
-          />
-        </label>
-        <label className="setting">
-          <span><Ic name="speaker" size={18} /> Ovoz effektlari</span>
-          <input type="checkbox" checked={state.settings.sound} onChange={(e) => update((s) => ({ ...s, settings: { ...s.settings, sound: e.target.checked } }))} />
-        </label>
-        <label className="setting">
-          <span><Ic name="headphones" size={18} /> Tinglash mashqlari</span>
-          <input type="checkbox" checked={state.settings.listening} onChange={(e) => update((s) => ({ ...s, settings: { ...s.settings, listening: e.target.checked } }))} />
-        </label>
-        <label className="setting">
-          <span><Ic name="mic" size={18} /> Talaffuz tezligi</span>
-          <RangeValue
-            min={0.5}
-            max={1.2}
-            step={0.05}
-            value={state.settings.ttsRate}
-            ariaLabel="Talaffuz tezligi"
-            onChange={(v) => update((s) => ({ ...s, settings: { ...s.settings, ttsRate: v } }))}
-          />
-        </label>
-        <div className="setting">
-          <span><Ic name="target" size={18} /> Kunlik maqsad</span>
-          <div className="seg">
-            {[10, 20, 30, 50].map((g) => (
-              <button key={g} type="button" className={state.dailyGoal === g ? 'on' : ''} onClick={() => update((s) => ({ ...s, dailyGoal: g }))}>
-                {g}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
+      <HomeScreenButton className="btn btn-primary btn-lg about-link home-add" />
       <h2 className="section-title">Fikringiz</h2>
       <div className="panel rv-profile">
         <ReviewForm />
       </div>
 
       <VideoShelf title="Ilova haqida videolar" />
-      <HomeScreenButton className="btn btn-ghost btn-lg about-link" />
       <a className="btn btn-ghost btn-lg about-link" href="#/about">
         <Ic name="info" size={18} /> Biz haqimizda · ijtimoiy tarmoqlar · ulashish
       </a>
@@ -269,56 +215,32 @@ function LanguageSetting() {
 }
 
 function ThemeSetting() {
-  const [pref, setPref] = useState<ThemePref>(themePref());
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
-  const apply = (p: ThemePref) => {
+  const [moved, setMoved] = useState(0);
+  const toggle = () => {
     // Mavzu almashganda ranglar keskin emas, yumshoq o'tadi.
     const html = document.documentElement;
     html.classList.add('theme-anim');
-    setPref(p);
-    setThemePref(p);
+    setThemePref(dark ? 'light' : 'dark');
     setDark(html.dataset.theme !== 'light');
+    setMoved((n) => n + 1);
     window.setTimeout(() => html.classList.remove('theme-anim'), 700);
   };
   return (
     <div className="setting theme-setting">
-      <span>
-        <Ic name="palette" size={18} /> Ko'rinish
-        <br />
-        <small className="muted">{pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}</small>
-      </span>
-      <div className="theme-controls">
-        <ThemeToggle dark={dark} onToggle={(next) => apply(next ? 'dark' : 'light')} />
-        <button type="button" className={`theme-auto ${pref === 'auto' ? 'on' : ''}`} aria-pressed={pref === 'auto'} onClick={() => apply(pref === 'auto' ? (dark ? 'dark' : 'light') : 'auto')}>
-          <Ic name="moon" size={14} /> Avto
-        </button>
-      </div>
+      <span><Ic name="palette" size={18} /> Ko'rinish</span>
+      <button type="button" className={`lgt ${dark ? 'is-dark' : 'is-light'}`} role="switch" aria-checked={dark} aria-label={dark ? 'Tungi rejim — kunduzgiga o‘tish' : 'Kunduzgi rejim — tungiga o‘tish'} onClick={toggle}>
+        <span className="lgt-track" aria-hidden="true">
+          <span key={moved} className="lgt-knob">
+            <svg className="lgt-sun" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="4.4" fill="currentColor" /><g stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" /></g></svg>
+            <svg className="lgt-moon" viewBox="0 0 24 24" width="14" height="14"><path d="M19.6 14.8A8 8 0 0 1 9.2 4.4a8 8 0 1 0 10.4 10.4z" fill="currentColor" /></svg>
+          </span>
+        </span>
+      </button>
     </div>
   );
 }
 
-/** Pastki menyu o'tish animatsiyasi (videodagi 6 uslub). Tanlansa — menyu darhol namoyish qiladi. */
-function TabMotionSetting() {
-  const current = useTabMotion();
-  const name = TAB_MOTIONS.find((m) => m.id === current)?.name ?? '';
-  return (
-    <Folder className="setting-folder tm-folder" icon={<Ic name="sparkle" size={22} />} title="Menyu animatsiyasi" summary={`Tanlangan: ${name}`}>
-      {TAB_MOTIONS.map((m) => (
-        <button
-          key={m.id}
-          type="button"
-          role="radio"
-          aria-checked={current === m.id}
-          className={`tm-chip tm-chip-${m.id} ${current === m.id ? 'on' : ''}`}
-          onClick={() => saveTabMotion(m.id)}
-        >
-          <b>{m.name}</b>
-          <small>{m.note}</small>
-        </button>
-      ))}
-    </Folder>
-  );
-}
 
 const APP_NAME = 'Voilà';
 

@@ -18,6 +18,9 @@ export function WordOfDay() {
   const next = () => {
     setFlipped(false);
     setShift((s) => s + 1);
+    // «Keyingisi» bosilganda yangi so'z darhol o'qib beriladi.
+    const n = pool[(DAY() * 7 + shift + 1) % pool.length];
+    if (n && ttsSupported()) speak(n.fr, state.settings.ttsRate);
   };
   return (
     <section className="wod" aria-label="Kun so'zi">
