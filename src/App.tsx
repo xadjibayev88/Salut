@@ -309,7 +309,7 @@ export function App() {
     <div className={`shell ${tab === 'tutor' ? 'tutor-mode' : ''}`}>
       <nav className="sidebar">
         <div className="logo">
-          <Mascot size={38} mood="happy" className="logo-cat" /> Voilà!
+          <img src="./brand/logo-badge-256.png" alt="" width={38} height={38} className="logo-cat" style={{ borderRadius: "50%" }} /> Voilà!
         </div>
         {TABS.map((t) => (
           <button key={t.id} type="button" className={`nav-item ${tab === t.id ? 'active' : ''}`} onClick={() => go(t.id)}>
