@@ -228,7 +228,8 @@ function TextChat() {
     };
     cloudRef.current = { stt, stream };
     stopAiSpeak();
-    stt.start(micLang);
+    // Til majburlanmaydi: o'zbekcha, maqsad til yoki aralash gap avtomatik aniqlanadi.
+    stt.start('auto');
     setMicError(null);
     setListening(true);
   }
