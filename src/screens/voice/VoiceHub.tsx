@@ -9,6 +9,7 @@ import { learnerContext, updateMemory } from '../../engine/tutor';
 import type { CallOptions, VoiceCall, VoiceConfig } from '../../engine/voice/call';
 import { loadHistory, loadPrefs, restUntil, savePrefs, setRestUntil, type SessionRecord, type VoicePrefs } from '../../engine/voice/prefs';
 import { cloudSttSupported } from '../../engine/voice/stt';
+import { setPremiumVoice } from '../../engine/voice/tier';
 import { TtsQueue, browserVoiceAvailable } from '../../engine/voice/tts';
 import { useStore } from '../../state/store';
 import { KruaLive } from '../../components/KruaLive';
@@ -27,7 +28,10 @@ function useVoiceConfig(refresh = 0): VoiceConfig | null {
     fetch('./api/voice/config')
       .then((r) => (r.ok ? r.json() : FALLBACK_CONFIG))
       .catch(() => FALLBACK_CONFIG)
-      .then((c: VoiceConfig) => alive && setCfg(c));
+      .then((c: VoiceConfig) => {
+        setPremiumVoice(c.ttsTier === 'gemini');
+        if (alive) setCfg(c);
+      });
     return () => {
       alive = false;
     };
@@ -447,6 +451,14 @@ export function VoiceHub() {
           >
             <Ic name={prefs.live && config.live ? 'bolt' : 'mic'} size={20} /> Gaplashishni boshlash
             <small className="start-sub">{`${prefs.live && config.live ? config.liveMinutes ?? config.sessionMinutes : config.sessionMinutes} daqiqagacha`}</small>
+          </button>
+        )}
+        {isFree && canTalk && (
+          <button type="button" className="vh-super-note" onClick={() => setOffer('enter')}>
+            <span className="sb-badge">SUPER</span>
+            <span>
+              <b>Hozir telefon ovozi ishlayapti.</b> Super obuna olsangiz, Vivi bilan tabiiy ovozda bemalol, uzilishlarsiz va xatolarsiz gaplasha olasiz.
+            </span>
           </button>
         )}
       </div>

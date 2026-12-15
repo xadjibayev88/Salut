@@ -1,7 +1,9 @@
 // Ovozlashtirish navbati (gap-gap bo'yicha, kechikishsiz):
 //  - ElevenLabs (server /api/tts): har bir gap darhol yuklana boshlaydi (prefetch),
 //    oldingisi tugashi bilan keyingisi uziluvsiz ijro etiladi.
-//  - Brauzer ovozi faqat alohida engine sifatida tanlansa ishlaydi; TTS xatosi unga yashirincha o'tmaydi.
+//  - Brauzer (telefon) ovozi: bepul foydalanuvchilar uchun. Telefonda shu tilning ovozi bo'lmasa (Telegram Android),
+//    chet tilidagi qismlar serverdagi bepul ovozdan (/api/say) olinadi.
+//  - Super (Gemini) ovozi xato bersa yoki limiti tugasa — o'sha gap telefon ovozida o'qiladi, suhbat uzilmaydi.
 // Barge-in: stop() hamma narsani darhol to'xtatadi.
 import { displayText, langSegments, speechText } from './markers';
 
@@ -63,6 +65,8 @@ export class TtsQueue {
    * bir necha so'rovga ruxsat beradi — gap-gap so'rash limitni darhol tugatadi).
    */
   merge = false;
+  /** Matn butunlay chet tilida ([fr] belgisiz) — telefon ovoziga o'tganda shu tilda o'qiladi. */
+  plainTarget = false;
   private pending = '';
   private pushed = 0;
 
@@ -204,6 +208,10 @@ export class TtsQueue {
           // "Gapirmoqda" holati faqat audio ijro etilayotganda o'zgaradi.
           this.onSentence?.(item.raw);
           await this.playBlob(blob);
+        } else if (!this.stopped) {
+          // Gemini ovozi kelmadi (limit yoki tarmoq) — jim qolmaymiz, telefon ovozida o'qiymiz.
+          this.onSentence?.(item.raw);
+          await this.speakBrowser(item.raw);
         }
       } else if (this.engine === 'browser') {
         this.onSentence?.(item.raw);
@@ -296,52 +304,105 @@ export class TtsQueue {
     });
   }
 
-  private speakBrowser(raw: string): Promise<void> {
-    if (typeof speechSynthesis === 'undefined') return Promise.resolve();
-    const segs = langSegments(displayText(raw).replace(/\*\*/g, ''));
+  private async speakBrowser(raw: string): Promise<void> {
+    const clean = displayText(raw).replace(/\*\*/g, '');
+    const segs = this.plainTarget ? [{ fr: true, text: clean }] : langSegments(clean);
     const mainVoice = voiceFor(this.explainLang);
     const frVoice = voiceFor('fr');
-    const queue = segs.filter((s) => s.fr || mainVoice);
-    if (!queue.length) return new Promise((r) => setTimeout(r, Math.min(2500, 60 * raw.length)));
-    return new Promise((resolve) => {
-      let i = 0;
-      const speakNext = () => {
-        if (this.stopped || i >= queue.length) {
-          this.onLevel?.(0);
-          return resolve();
+    if (!segs.some((s) => /[\p{L}\p{N}]/u.test(s.text))) return;
+    let spoke = false;
+    for (const s of segs) {
+      if (this.stopped) break;
+      if (!/[\p{L}\p{N}]/u.test(s.text)) continue;
+      if (s.fr) {
+        if (frVoice) {
+          await this.speakUtterance(s.text, frVoice, 'fr-FR', Math.min(1, this.rate * 0.92));
+          spoke = true;
+        } else {
+          // Telefonda shu tilning ovozi yo'q — serverdagi bepul ovoz (keshlanadi).
+          for (const chunk of sayChunks(s.text)) {
+            if (this.stopped) break;
+            const blob = await fetchSay(chunk, 'fr');
+            if (!blob || this.stopped) continue;
+            await this.playBlob(blob);
+            spoke = true;
+          }
         }
-        const s = queue[i++];
-        const u = new SpeechSynthesisUtterance(s.text);
-        const v = s.fr ? frVoice : mainVoice;
-        u.lang = s.fr ? 'fr-FR' : v?.lang ?? this.explainLang;
-        if (v) u.voice = v;
-        u.rate = s.fr ? Math.min(1, this.rate * 0.92) : this.rate;
-        // Brauzer ovozida audio signal yo'q — og'iz bo'g'in ritmida harakatlanadi, so'z chegarasida urg'u.
-        let boost = 0;
-        const t0 = performance.now();
-        const anim = () => {
-          this.raf = requestAnimationFrame(anim);
-          boost *= 0.86;
-          this.onLevel?.(Math.min(1, syllableWave(performance.now() - t0) * 0.85 + boost));
-        };
-        const next = () => {
-          cancelAnimationFrame(this.raf);
-          this.onLevel?.(0);
-          speakNext();
-        };
-        u.onstart = () => {
-          cancelAnimationFrame(this.raf);
-          anim();
-        };
-        u.onboundary = () => {
-          boost = 0.35;
-        };
-        u.onend = next;
-        u.onerror = next;
-        speechSynthesis.speak(u);
+      } else if (mainVoice) {
+        await this.speakUtterance(s.text, mainVoice, mainVoice.lang, this.rate);
+        spoke = true;
+      }
+    }
+    // Hech narsa o'qilmadi (telefonda o'zbekcha ovoz yo'q) — matn ko'rinib turadi, qisqa pauza.
+    if (!spoke && !this.stopped) await new Promise((r) => setTimeout(r, Math.min(2500, 60 * raw.length)));
+  }
+
+  private speakUtterance(text: string, voice: SpeechSynthesisVoice, lang: string, rate: number): Promise<void> {
+    if (typeof speechSynthesis === 'undefined') return Promise.resolve();
+    return new Promise((resolve) => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = voice;
+      u.lang = lang;
+      u.rate = rate;
+      // Brauzer ovozida audio signal yo'q — og'iz bo'g'in ritmida harakatlanadi, so'z chegarasida urg'u.
+      let boost = 0;
+      const t0 = performance.now();
+      const anim = () => {
+        this.raf = requestAnimationFrame(anim);
+        boost *= 0.86;
+        this.onLevel?.(Math.min(1, syllableWave(performance.now() - t0) * 0.85 + boost));
       };
-      speakNext();
+      const done = () => {
+        cancelAnimationFrame(this.raf);
+        this.onLevel?.(0);
+        resolve();
+      };
+      u.onstart = () => {
+        cancelAnimationFrame(this.raf);
+        anim();
+      };
+      u.onboundary = () => {
+        boost = 0.35;
+      };
+      u.onend = done;
+      u.onerror = done;
+      speechSynthesis.speak(u);
     });
+  }
+}
+
+/** /api/say 160 belgigacha qabul qiladi — matn gap/vergul chegarasida bo'laklanadi. */
+export function sayChunks(text: string, max = 150): string[] {
+  const out: string[] = [];
+  let cur = '';
+  for (const piece of text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?;:,。！？、])\s*/u)) {
+    if (!piece) continue;
+    if ((cur ? cur.length + 1 : 0) + piece.length <= max) {
+      cur = cur ? `${cur} ${piece}` : piece;
+      continue;
+    }
+    if (cur) out.push(cur);
+    cur = '';
+    let rest = piece;
+    while (rest.length > max) {
+      const cut = rest.lastIndexOf(' ', max) > max / 2 ? rest.lastIndexOf(' ', max) : max;
+      out.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    cur = rest;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+async function fetchSay(text: string, lang: string): Promise<Blob | null> {
+  try {
+    const res = await fetch(`./api/say?t=${encodeURIComponent(text)}&l=${encodeURIComponent(lang)}`);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return blob.size > 300 ? blob : null;
+  } catch {
+    return null;
   }
 }
 

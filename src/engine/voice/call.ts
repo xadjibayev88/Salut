@@ -167,7 +167,7 @@ export class VoiceCall {
         this.toReady();
       }
     };
-    this.tts.onFail = (code) => code === 'tts_quota' && this.notice('ttsQuota');
+    // Gemini ovozi limiti tugasa TtsQueue telefon ovoziga o'tadi — suhbat uzilmaydi, xato ko'rsatilmaydi.
   }
 
   private set(p: Partial<Snapshot>) {

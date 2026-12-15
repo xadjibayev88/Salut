@@ -663,7 +663,7 @@ describe('AI route consent/quota middleware', () => {
     expect(main).toContain('const ai = aiRoutesEffectivelyReady();');
     expect(main).toContain('ai: aiReady');
     expect(main).toContain("requestOriginAllowed: aiRequestOriginAllowed");
-    expect(main).toContain("tts: ttsReady ? 'elevenlabs' : 'text'");
+    expect(main).toContain("tts: ttsReady ? 'elevenlabs' : aiReady ? 'browser' : 'text'");
     expect(main).toContain('live: liveReady()');
     expect(initialState(0).settings.tutorVoice).toBe(true);
     expect(tutor).toContain('if (state.settings.tutorVoice) aiSpeak(frenchParts(reply.text), voiceQuota);');

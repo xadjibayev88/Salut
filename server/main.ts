@@ -457,15 +457,18 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     // Voice is advertised only when the matching Google service was explicitly verified by the operator.
     // Gemini API mode transcribes and speaks with the same key; Vertex needs each service verified.
     const sttReady = aiReady && (AI_PROVIDER_MODE === 'gemini-api' || process.env.VIVI_STT_VERIFIED === 'true');
-    const ttsReady = aiReady && (AI_PROVIDER_MODE === 'gemini-api' || process.env.VIVI_TTS_VERIFIED === 'true');
+    const ttsServerReady = aiReady && (AI_PROVIDER_MODE === 'gemini-api' || process.env.VIVI_TTS_VERIFIED === 'true');
+    // Gemini ovozi (va Gemini Live) — faqat Super obunachilar va adminlar uchun; bepul — telefon ovozi.
+    const superVoice = !superOnly() || superAllowed(req);
+    const ttsReady = ttsServerReady && superVoice;
     json(res, 200, {
       ai: aiReady,
       aiProvider: aiReady ? AI_RUNTIME_CONFIG.provider : null,
       stt: sttReady,
       sttProvider: sttReady ? (AI_PROVIDER_MODE === 'gemini-api' ? 'google-gemini-api' : 'google-cloud-speech-to-text') : null,
       // 'elevenlabs' is the client's name for the server-audio engine; the server speaks via Gemini TTS.
-      tts: ttsReady ? 'elevenlabs' : 'text',
-      ttsTier: ttsReady ? 'gemini' : 'text',
+      tts: ttsReady ? 'elevenlabs' : aiReady ? 'browser' : 'text',
+      ttsTier: ttsReady ? 'gemini' : aiReady ? 'browser' : 'text',
       ttsProvider: ttsReady ? (AI_PROVIDER_MODE === 'gemini-api' ? 'google-gemini-api' : 'google-agent-platform') : null,
       audioTags: false,
       voices: ttsReady ? [{ name: 'Vivi', id: GOOGLE_TTS_VOICE }] : [],
@@ -474,11 +477,12 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
       rewardsLeft: premium ? 0 : bonusClaimsLeft(req),
       cooldownMinutes: premium ? 0 : Math.max(COOLDOWN_MIN, minutesToTashkentMidnight()),
       messagesLeft: freeLeft(req),
-      live: liveReady(),
-      liveMinutes: liveReady() ? (premium ? Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)) : liveMinutesLeft(req)) : 0,
+      live: liveReady() && superVoice,
+      liveMinutes: liveReady() && superVoice ? (premium ? Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)) : liveMinutesLeft(req)) : 0,
       messagesPerDay: premium ? null : FREE_MSGS,
       premium,
-      superRequired: superOnly() && !superAllowed(req),
+      superRequired: false,
+      superVoice,
     });
   },
 
@@ -897,11 +901,10 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse) {
   }
 }
 
-// Vivi AI (suhbat, ovoz, tarjima chiplari, xotira) va Gemini Live — faqat Super obunachilar va adminlar uchun.
-// AI_SUPER_ONLY=0 bilan o'chirish mumkin. Darslar AI ishlatmaydi — ular bepul qoladi.
-const SUPER_ONLY_ROUTES = new Set([
-  'POST /api/tutor', 'POST /api/tutor/feedback', 'POST /api/tutor/memory', 'POST /api/stt', 'POST /api/tts', 'POST /api/translate', 'POST /api/live/token',
-]);
+// Vivi (suhbat, nutqni tanish, tarjima, xotira) hamma uchun ochiq — bepul foydalanuvchilar telefon ovozida eshitadi.
+// Gemini'ning tabiiy ovozi (/api/tts) va Gemini Live — faqat Super obunachilar va adminlar uchun.
+// AI_SUPER_ONLY=0 bilan o'chirish mumkin.
+const SUPER_ONLY_ROUTES = new Set(['POST /api/tts', 'POST /api/live/token']);
 const superOnly = () => (process.env.AI_SUPER_ONLY ?? '1').trim() !== '0';
 function superAllowed(req: IncomingMessage): boolean {
   const uid = currentUserId(req);
@@ -912,7 +915,7 @@ const server = createServer((req, res) => {
   const path = (req.url ?? '/').split('?')[0];
   const routeKey = `${req.method} ${path}`;
   if (SUPER_ONLY_ROUTES.has(routeKey) && superOnly() && !superAllowed(req)) {
-    return json(res, 402, { code: 'super_required', message: 'Vivi AI faqat Super obunachilar uchun. Super oling 💎' });
+    return json(res, 402, { code: 'super_required', message: 'Tabiiy AI ovoz va jonli rejim — Super obunachilar uchun.' });
   }
   // Gemini Live: o'z darvozasi bor (rejim/rozilik/limit); shartlar bajarilmasa — token berilmaydi.
   if (routeKey === 'POST /api/live/token') {
