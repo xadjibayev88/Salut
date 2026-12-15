@@ -145,7 +145,7 @@ describe('yopuvchi ovoz teglari', () => {
 
 
 describe('Task 7 text-only TTS cascade', () => {
-  it('does not fall back to local speech when the configured TTS request fails', async () => {
+  it('stays silent (text only) when TTS fails and the phone has no voice', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })));
     vi.stubGlobal('speechSynthesis', { getVoices: () => [], speak: vi.fn(), cancel: vi.fn() });
     vi.stubGlobal('SpeechSynthesisUtterance', class { onend: (() => void) | null = null; onerror: (() => void) | null = null; });
@@ -184,7 +184,7 @@ describe('Task 7 text-only TTS cascade', () => {
 });
 
 
-describe('Task 7 TTS fallback must remain text-only', () => {
+describe('Task 7 TTS fallback uses the phone voice', () => {
   const installBrowserVoice = () => {
     const speak = vi.fn((utterance: { onend?: (() => void) | null }) => {
       queueMicrotask(() => utterance.onend?.());
@@ -206,7 +206,7 @@ describe('Task 7 TTS fallback must remain text-only', () => {
     return speak;
   };
 
-  it('does not speak locally after a failed configured TTS request', async () => {
+  it('falls back to the phone voice after a failed configured TTS request (no silent gap)', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })));
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
     const speak = installBrowserVoice();
@@ -215,7 +215,7 @@ describe('Task 7 TTS fallback must remain text-only', () => {
       queue.push('Bonjour !');
       queue.end();
       await vi.waitFor(() => expect(queue.busy).toBe(false));
-      expect(speak).not.toHaveBeenCalled();
+      expect(speak).toHaveBeenCalledTimes(1);
     } finally {
       queue.dispose();
       vi.unstubAllGlobals();
@@ -281,5 +281,17 @@ describe('Task 8 legacy marker safety', () => {
       expect(extractCues(source).clean.trim()).toBe(expected);
       expect(speechText(source, true)).toBe(expected);
     }
+  });
+});
+
+describe('sayChunks', () => {
+  it('splits long target-language text into /api/say-sized pieces on sentence boundaries', async () => {
+    const { sayChunks } = await import('./tts');
+    const long = 'Guten Morgen, wie geht es dir heute? '.repeat(8).trim();
+    const parts = sayChunks(long);
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.every((p) => p.length <= 150)).toBe(true);
+    expect(parts.join(' ').replace(/\s+/g, ' ')).toBe(long);
+    expect(sayChunks('Hallo!')).toEqual(['Hallo!']);
   });
 });

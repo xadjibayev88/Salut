@@ -5,7 +5,7 @@ import { FishIcon } from './TopBarIcons';
 import { Mascot } from './Mascot';
 
 const PERKS: [React.ReactNode, string, string][] = [
-  [<Ic key="a" name="mic" size={20} />, 'Vivi bilan cheksiz ovozli suhbat', "30 daqiqalik sessiyalar, kunlik limit yo'q"],
+  [<Ic key="a" name="mic" size={20} />, 'Tabiiy AI ovoz', "Vivi bilan bemalol, uzilishlarsiz va xatolarsiz gaplashasiz — 30 daqiqalik sessiyalar"],
   [<Ic key="b" name="chat" size={20} />, 'Cheksiz xabarlar', "Kuniga 30 ta emas — xohlagancha"],
   [<Ic key="c" name="shield" size={20} />, 'Reklamasiz', "Darslar va suhbat orasida reklama yo'q"],
   [<FishIcon key="d" />, 'Cheksiz baliqcha', "Xato qilsangiz ham darsdan chiqmaysiz"],
@@ -17,7 +17,7 @@ export function SuperBanner({ onOpen }: { onOpen: () => void }) {
       <span className="sb-badge">SUPER</span>
       <span className="sb-text">
         <b>Vivi bilan cheksiz gaplashing</b>
-        <small>Bepul: kuniga 5 daqiqa ovoz va 30 ta xabar</small>
+        <small>Bepul: telefon ovozi, kuniga 5 daqiqa suhbat</small>
       </span>
       <span className="sb-go">›</span>
     </button>
