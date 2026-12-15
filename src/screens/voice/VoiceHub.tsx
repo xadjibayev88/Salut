@@ -570,7 +570,7 @@ export function VoiceHub() {
                 <label className="vh-field">
                   <span>Men gapiradigan til</span>
                   <select value={prefs.micLang} onChange={(e) => setPrefs({ micLang: e.target.value as VoicePrefs['micLang'] })}>
-                    <option value="auto">Avtomatik (Vivi javobiga qarab)</option>
+                    <option value="auto">Avtomatik (O'zbekcha + Français)</option>
                     <option value="uz-UZ">O'zbekcha</option>
                     <option value="fr-FR">Français</option>
                     <option value="ru-RU">Русский</option>

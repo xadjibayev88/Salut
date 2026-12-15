@@ -291,7 +291,8 @@ export class VoiceCall {
     this.turnStart = Date.now();
     this.turnPeak = 0;
     this.set({ phase: 'user', partial: '', live: '', level: 0, notice: null });
-    this.stt?.start(this.snap.micLang);
+    // «Avtomatik»: til majburlanmaydi — Gemini o'zbekcha, maqsad til yoki aralash gapni o'zi aniqlaydi.
+    this.stt?.start(this.o.autoMic ? 'auto' : this.snap.micLang);
     clearTimeout(this.turnTimer);
     this.turnTimer = window.setTimeout(() => {
       this.notice('tooLong');
