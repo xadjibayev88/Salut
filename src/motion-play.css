@@ -1,0 +1,31 @@
+/* ===================== O'yinsimon javob harakati (egasi 2026-12-18) =====================
+   O'zimizniki: bosiladigan 3D tugmalar, to'g'ri javobda prujinali sakrash, xatoda qisqa chayqalish.
+   Maskot va rasmlar ilovaning o'ziniki. «Kamroq harakat» yoqilsa — faqat rang o'zgaradi. */
+.choice, .option, .pick-card, .match-card, .token {
+  transform: translateY(0);
+  box-shadow: 0 4px 0 0 color-mix(in srgb, currentColor 14%, transparent) !important;
+  transition: transform .12s cubic-bezier(.3,.7,.4,1), box-shadow .12s cubic-bezier(.3,.7,.4,1), background-color .15s, border-color .15s;
+}
+.choice:active:not(:disabled), .option:active:not(:disabled), .pick-card:active, .match-card:active, .token:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 0 transparent !important;
+}
+.choice.selected, .option.selected { animation: mp-pick .26s cubic-bezier(.34,1.56,.64,1); }
+.session-foot .btn-primary, .session-foot .btn {
+  box-shadow: 0 5px 0 0 color-mix(in srgb, #000 28%, var(--c-main, #4F7CF7)) !important;
+  transition: transform .1s, box-shadow .1s;
+}
+.session-foot .btn-primary:active, .session-foot .btn:active { transform: translateY(5px); box-shadow: 0 0 0 0 transparent !important; }
+.session-foot.ok .feedback, .session-foot.bad .feedback { animation: mp-rise .32s cubic-bezier(.34,1.56,.64,1) both; }
+.session-foot.ok .fb-icon { animation: mp-pop .45s cubic-bezier(.34,1.8,.5,1) both; }
+.session-foot.ok .fb-title { animation: mp-pop .4s .06s cubic-bezier(.34,1.6,.5,1) both; }
+.session-foot.bad .fb-icon { animation: mp-shake .32s ease-in-out both; }
+.session-foot.bad .feedback { animation: mp-rise .28s ease-out both, mp-shake .3s .28s ease-in-out; }
+@keyframes mp-pick { 0% { transform: scale(1); } 45% { transform: scale(.96); } 100% { transform: scale(1); } }
+@keyframes mp-rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mp-pop { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes mp-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .choice, .option, .pick-card, .match-card, .token, .session-foot .btn-primary, .session-foot .btn { transition: background-color .15s; }
+  .session-foot .feedback, .session-foot .fb-icon, .session-foot .fb-title, .choice.selected, .option.selected { animation: none !important; }
+}
