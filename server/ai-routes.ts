@@ -249,7 +249,10 @@ export function createAiRoutes(deps: AiRouteDependencies): Readonly<Record<AiRou
               providerAttempts = 1;
               try {
                 return await deps.providerCall(route, requirement.provider, providerPayload, abortController.signal);
-              } catch {
+              } catch (e) {
+                // Faqat xato turi va HTTP holati (matn, kalit yoki foydalanuvchi ma'lumoti yozilmaydi) — sababni loglardan topish uchun.
+                const err = e as { code?: unknown; status?: unknown };
+                console.warn(`[ai] ${route} provider xatosi: ${typeof err?.code === 'string' ? err.code : 'unknown'}${typeof err?.status === 'number' ? ` ${err.status}` : ''}`);
                 throw new Error('AI upstream operation failed');
               }
             },

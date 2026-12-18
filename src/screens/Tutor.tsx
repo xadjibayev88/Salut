@@ -15,6 +15,7 @@ import { KruaLive } from '../components/KruaLive';
 import { CloudStt, cloudSttSupported } from '../engine/voice/stt';
 import { MemoryReviewDialog, type MemoryReviewTurn } from '../components/MemoryReviewDialog';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from '../shared/vivi-cue';
+import { HANDOFF_EVENT, takeTutorHandoff, type TutorHandoff } from '../engine/tutor-handoff';
 
 const CHAT_KEY = 'salut.chat.v1';
 type Chats = Partial<Record<Scenario, ChatMessage[]>>;
@@ -69,9 +70,11 @@ export function RichText({ text, streaming = false }: { text: string; streaming?
   );
 }
 
-function TextChat() {
+function TextChat({ handoff }: { handoff?: TutorHandoff | null }) {
   const { state, update } = useStore();
-  const [scenario, setScenario] = useState<Scenario>('free');
+  const [scenario, setScenario] = useState<Scenario>(handoff?.scenario ?? 'free');
+  // Maskot yordamchidan kelgan birinchi xabar: mavzu o'rnatilgach bir marta yuboriladi.
+  const pendingText = useRef<string | null>(handoff?.text ?? null);
   const [chats, setChats] = useState<Chats>(loadChats);
   const [input, setInput] = useState('');
   const [streamText, setStreamText] = useState<string | null>(null);
@@ -104,6 +107,20 @@ function TextChat() {
   const all = [greeting, ...messages];
 
   useEffect(() => saveChats(chats), [chats]);
+  useEffect(() => {
+    if (!handoff) return;
+    if (handoff.scenario) setScenario(handoff.scenario);
+    pendingText.current = handoff.text ?? null;
+    if (!handoff.text) window.setTimeout(() => inputRef.current?.focus(), 80);
+  }, [handoff]);
+  useEffect(() => {
+    const t = pendingText.current;
+    if (!t || busy) return;
+    if (handoff?.scenario && handoff.scenario !== scenario) return;
+    pendingText.current = null;
+    void send(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scenario, handoff, busy]);
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }, [all.length, streamText]);
@@ -454,6 +471,20 @@ export function Tutor() {
     }
   };
   // Vivi hamma uchun ochiq: bepul — telefon ovozi, Super — Gemini'ning tabiiy ovozi.
+  // Maskot yordamchidan kelgan so'rov: kerakli rejim va mavzu bilan ochiladi.
+  const [handoff, setHandoff] = useState<TutorHandoff | null>(null);
+  useEffect(() => {
+    const take = () => {
+      const h = takeTutorHandoff();
+      if (!h) return;
+      pick(h.mode);
+      if (h.mode === 'text') setHandoff({ ...h });
+    };
+    take();
+    window.addEventListener(HANDOFF_EVENT, take);
+    return () => window.removeEventListener(HANDOFF_EVENT, take);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="tutor-wrap">
       <div className="seg tutor-mode-toggle" role="tablist">
@@ -464,7 +495,7 @@ export function Tutor() {
           <Ic name="chat" size={16} /> Matn
         </button>
       </div>
-      {mode === 'voice' ? <VoiceHub /> : <TextChat />}
+      {mode === 'voice' ? <VoiceHub /> : <TextChat handoff={handoff} />}
     </div>
   );
 }

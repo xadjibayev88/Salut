@@ -341,3 +341,19 @@ describe('Task 8 legacy server sound-marker safety', () => {
     },
   );
 });
+
+describe('Voilà maskoti — universal yordamchi (assistant)', () => {
+  it('assistant sahnasini qabul qiladi va o‘qitish kontraktisiz yordamchi ko‘rsatmasini beradi', () => {
+    const r = parseTutorRequest({ ...base, scenario: 'assistant', message: 'Viza uchun qanday hujjat kerak?' }) as TutorRequest;
+    expect(r.scenario).toBe('assistant');
+    const s = systemInstruction(r);
+    expect(s).toContain('maskoti «Voilà»');
+    expect(s).toContain('{{go:learn}}');
+    expect(s).not.toContain("UMUMIY O'QITISH KONTRAKTI");
+  });
+  it('oddiy ustoz sahnalari avvalgidek qoladi', () => {
+    const s = systemInstruction(parseTutorRequest(base) as TutorRequest);
+    expect(s).toContain("UMUMIY O'QITISH KONTRAKTI");
+    expect(s).not.toContain('maskoti «Voilà»');
+  });
+});
