@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest';
 process.env.SALUT_DB = ':memory:';
 process.env.SESSION_SECRET = 'x'.repeat(40);
 import { resetDbForTests } from './db.ts';
@@ -91,6 +91,10 @@ describe('telegram bot', () => {
   });
 
   it('shows tariffs with old prices and the card after choosing a plan', async () => {
+    // Narx oshishidan oldingi kun: ustiga chizilgan eski narx faqat aksiya paytida ko'rinadi.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T12:00:00+05:00'));
+    onTestFinished(() => { vi.useRealTimers(); });
     const { calls, bot } = setup();
     await bot.handle(msg(5, { text: '/plans' }));
     const t = calls.at(-1)!.body.text as string;
