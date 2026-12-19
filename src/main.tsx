@@ -19,6 +19,7 @@ import './styles.css';
 import './theme-aurora.css';
 import './redesign-aurora.css';
 import './motion-play.css';
+import './mascot-motion.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 

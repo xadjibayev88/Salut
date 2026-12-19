@@ -1,0 +1,53 @@
+/* Maskot harakati — Duolingo usuli, maskot o'zimizniki (egasi 2026-12-18/19).
+   Tinch: nafas olish. To'g'ri javob: siqilib-cho'zilib ikki marta sakraydi.
+   Xato: «hayrat» — tepaga otilib, titraydi. Natija: aylanib sakraydi, keyin quvonib turadi. */
+.prompt-mascot > *, .result-hero > .bounce-in { transform-origin: 50% 100%; will-change: transform; }
+
+.prompt-mascot > * { animation: mm-breathe 3.2s ease-in-out infinite; }
+@keyframes mm-breathe { 50% { transform: scale(1.015, 1.035); } }
+
+.session:has(.session-foot.ok) .prompt-mascot > * { animation: mm-happy .95s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes mm-happy {
+  0% { transform: none; }
+  10% { transform: scale(1.14, .84); }
+  26% { transform: translateY(-22%) scale(.9, 1.12); }
+  42% { transform: translateY(0) scale(1.12, .88); }
+  54% { transform: translateY(-11%) scale(.95, 1.06); }
+  70% { transform: translateY(0) scale(1.06, .94); }
+  84% { transform: scale(.98, 1.02); }
+  100% { transform: none; }
+}
+
+.session:has(.session-foot.bad) .prompt-mascot > * { animation: mm-shock .7s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes mm-shock {
+  0% { transform: none; }
+  14% { transform: translateY(-10%) scale(.9, 1.14); }
+  26% { transform: translateY(-4%) scale(1.06, .96) translateX(-3px); }
+  34% { transform: translateY(-4%) translateX(3px); }
+  42% { transform: translateY(-4%) translateX(-3px); }
+  50% { transform: translateY(-4%) translateX(3px); }
+  58% { transform: translateY(-4%) translateX(-2px); }
+  66% { transform: translateY(-3%) translateX(2px); }
+  100% { transform: none; }
+}
+
+.result-hero > .bounce-in { animation: mm-in .5s cubic-bezier(.2, .8, .3, 1.3) both, mm-celebrate 1.1s cubic-bezier(.2, .8, .3, 1) .55s both, mm-joy 2.6s ease-in-out 1.8s infinite; }
+@keyframes mm-in { from { opacity: 0; transform: scale(.3) translateY(20%); } }
+@keyframes mm-celebrate {
+  0% { transform: none; }
+  14% { transform: scale(1.12, .86); }
+  45% { transform: translateY(-20%) rotate(360deg) scale(.94, 1.08); }
+  68% { transform: translateY(0) rotate(360deg) scale(1.1, .9); }
+  84% { transform: rotate(360deg) scale(.97, 1.03); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes mm-joy {
+  0%, 60%, 100% { transform: rotate(360deg); }
+  70% { transform: rotate(360deg) scale(1.08, .92); }
+  80% { transform: rotate(360deg) translateY(-8%) scale(.96, 1.05); }
+  90% { transform: rotate(360deg) scale(1.03, .97); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-mascot > *, .result-hero > .bounce-in { animation: none !important; }
+}
