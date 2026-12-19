@@ -348,7 +348,7 @@ export function App() {
         onSelect={go}
       />
       <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || !!blocked || aiConsentOpen} />
-      <WelcomeBack app="voila" variant="voila" hidden={!!blocked} lost={state.lostStreak} />
+      <WelcomeBack app="voila" variant="voila" hidden={!!blocked} lost={state.lostStreak} muted={!state.settings.sound} />
       <VoilaAssistant hidden={tab === 'tutor' || !!blocked || aiConsentOpen} />
 
       {blocked && (
