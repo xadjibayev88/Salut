@@ -75,6 +75,6 @@ describe('admin statistics', () => {
     await bot.handle({ message: { chat: { id: 900, type: 'private' }, from: { id: 900, first_name: 'Boss' }, text: '📊 Statistika' } });
     const last = calls.filter((c) => c.method === 'sendMessage').at(-1)!;
     expect(String(last.body.text)).toContain('Jonli statistika');
-    expect(JSON.stringify(last.body.reply_markup)).toContain('📊 Statistika');
+    expect(JSON.stringify(last.body.reply_markup)).toContain('📈 Dashboard');
   });
 });

@@ -181,16 +181,21 @@ describe('telegram bot', () => {
     expect(takeTgLogin(old)).toBeNull();
   });
 
-  it('/start gives every user the bottom menu; only the admin gets «📊 Statistika»', async () => {
+  it('/start gives every user the bottom menu; only the admin gets «📈 Dashboard»; no help/stats buttons', async () => {
     process.env.ADMIN_TELEGRAM_CHAT_ID = '777';
     const { calls, bot } = setup();
     await bot.handle(msg(31, { text: '/start' }));
     const userMenu = JSON.stringify(calls.at(-1)!.body.reply_markup);
     expect(userMenu).toContain('Super tariflar');
     expect(userMenu).toContain('web_app');
+    expect(userMenu).toContain("Lug'at");
     expect(userMenu).not.toContain('Statistika');
+    expect(userMenu).not.toContain('Dashboard');
+    expect(userMenu).not.toContain('Yordam');
     await bot.handle(msg(777, { text: '/start' }));
-    expect(JSON.stringify(calls.at(-1)!.body.reply_markup)).toContain('Statistika');
+    const adminMenu = JSON.stringify(calls.at(-1)!.body.reply_markup);
+    expect(adminMenu).toContain('Dashboard');
+    expect(adminMenu).not.toContain('Statistika');
     delete process.env.ADMIN_TELEGRAM_CHAT_ID;
   });
 
