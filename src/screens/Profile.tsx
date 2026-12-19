@@ -2,7 +2,6 @@ import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { LevelMap } from '../components/LevelMap';
 import { VideoShelf } from '../components/VideoShelf';
 import { Ic } from '../components/Icons';
-import { HomeScreenButton } from '../components/HomeScreenButton';
 import { HoldButton } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
 import { DrawLine } from '../components/StripeFx';
@@ -171,7 +170,6 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <MotionSetting />
         <PinSetting />
       </div>
-      <HomeScreenButton className="btn btn-primary btn-lg about-link home-add" />
       <h2 className="section-title">Fikringiz</h2>
       <div className="panel rv-profile">
         <ReviewForm />
