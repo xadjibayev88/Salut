@@ -1,3 +1,5 @@
+import { SafeMount } from './components/pal/SafeMount';
+import { PalWatcher } from './components/pal/PalWatcher';
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
 import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
@@ -160,6 +162,16 @@ function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
   return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' || h === 'dict' ? h : 'learn';
 }
+
+// Maskot har sahifada qanday kayfiyatda va nima deydi (kunda bir marta).
+const PAL_PAGES = {
+  learn: { mood: 'happy', say: 'Bugun qaysi darsni o‘tamiz? Men kuzatib turaman!' },
+  practice: { mood: 'think', say: 'Takrorlash — eng yaxshi xotira mashqi.' },
+  leagues: { mood: 'cheer', say: 'Bu hafta reytingda ko‘tarilamiz!' },
+  shop: { mood: 'wink' },
+  profile: { mood: 'proud', say: 'Natijalaringiz bilan faxrlanaman!' },
+  tutor: { mood: 'listen' },
+} as const;
 
 export function App() {
   const { state } = useStore();
@@ -349,8 +361,21 @@ export function App() {
         onSelect={go}
       />
       <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || !!blocked || aiConsentOpen} />
-      <WelcomeBack app="voila" variant="voila" hidden={!!blocked} lost={state.lostStreak} muted={!state.settings.sound} />
-      <VoilaAssistant hidden={tab === 'tutor' || !!blocked || aiConsentOpen} />
+      <SafeMount><PalWatcher
+        kind="beret"
+        app="voila"
+        hidden={!!blocked}
+        pages={PAL_PAGES}
+        watch={() => {
+          const h = new Date().getHours();
+          if (h >= 19 && state.streak > 0 && !streakActiveToday(state)) return { text: `Bugun hali dars qilmadingiz. ${state.streak} kunlik seriya uzilmasin!`, mood: 'nervous' };
+          if (h >= 9 && h < 19 && !streakActiveToday(state)) return { text: 'Bugungi 5 daqiqalik darsni boshlaymizmi?', mood: 'curious' };
+          if (state.hearts === 0) return { text: 'Yuraklar tugadi. Takrorlash mashqi bilan qayta to‘ldiramiz!', mood: 'think' };
+          return null;
+        }}
+      /></SafeMount>
+      <SafeMount><WelcomeBack app="voila" variant="voila" hidden={!!blocked} lost={state.lostStreak} muted={!state.settings.sound} /></SafeMount>
+      <SafeMount><VoilaAssistant hidden={tab === 'tutor' || !!blocked || aiConsentOpen} /></SafeMount>
 
       {blocked && (
         <div className="modal-back" onClick={() => setBlocked(false)}>

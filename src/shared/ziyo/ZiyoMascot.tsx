@@ -6,6 +6,7 @@
 // Bu fayl hech qaysi ilovaga bog'liq emas: boshqa React ilovaga shu papkani ko'chirib qo'yish kifoya.
 import { type CSSProperties, useEffect, useId, useRef } from 'react';
 import './ziyo.css';
+import { Pal } from '../../components/pal/Pal';
 
 export type ZiyoMood = 'idle' | 'happy' | 'listen' | 'think' | 'oops';
 /** Maskot oilasi bitta (yuz, kayfiyat, harakat bir xil), ko'rinish ilova belgisiga moslanadi (egasi 2026-12-18):
@@ -56,6 +57,14 @@ export function ZiyoMascot({ size = 64, mood = 'idle', variant = 'ziyo', hop = 0
   useEffect(() => replay(ref.current, 'zy-no', shake), [shake]);
 
   const g = (n: string) => `zy${uid}${n}`;
+  if ((variant as string) === 'voila') {
+    const pm = ({ idle: 'auto', happy: 'happy', listen: 'listen', think: 'think', oops: 'shock' } as const)[mood];
+    return (
+      <span ref={ref} className={`zy zy-pal zy-${mood} zy-v-${variant} ${className}`} style={{ display: 'inline-block', lineHeight: 0, ...style }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+        <Pal kind={'beret'} size={size} mood={pm} />
+      </span>
+    );
+  }
   return (
     <span
       ref={ref}
