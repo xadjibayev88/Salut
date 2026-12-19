@@ -60,6 +60,7 @@ export function Result({ reward, config, onDone }: { reward: Reward; config: Ses
   });
   const [si, setSi] = useState(0);
   const scene = scenes[si];
+  useEffect(() => { if (!scene) onDone(); }, [scene]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = () => (i + 1 < steps.length ? setI(i + 1) : onDone());
 
   useEffect(() => {
@@ -70,9 +71,10 @@ export function Result({ reward, config, onDone }: { reward: Reward; config: Ses
 
   const title = config.kind === 'lesson' ? 'Dars tugadi!' : config.kind === 'review' ? "Bo'lim takrorlandi!" : 'Mashq tugadi!';
 
+  if (scene) return <div className="result"><Celebrate key={si} {...scene} variant="voila" onClose={() => setSi((n) => n + 1)} /></div>;
+  if (!scene) return null;
   return (
     <div className="result">
-      {scene && <Celebrate key={si} {...scene} variant="voila" onClose={() => setSi((n) => n + 1)} />}
       {step === 'summary' && (
         <>
           {reward.perfect && <Confetti />}
