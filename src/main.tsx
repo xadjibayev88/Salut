@@ -20,8 +20,12 @@ import './theme-aurora.css';
 import './redesign-aurora.css';
 import './motion-play.css';
 import './mascot-motion.css';
+import './reduce-motion.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
+import { initMotionPref } from './engine/reduce-motion';
+
+initMotionPref();
 
 initTheme();
 installSheetDrag();

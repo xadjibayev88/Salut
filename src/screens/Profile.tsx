@@ -20,6 +20,7 @@ import { WeekStrip } from './Result';
 import { AccountCard } from '../components/AccountCard';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { useAccount } from '../state/account';
+import { MotionSetting } from '../components/MotionSetting';
 
 export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }) {
   const { state, update, reset } = useStore();
@@ -167,6 +168,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       <div className="settings">
         <LanguageSetting />
         <ThemeSetting />
+        <MotionSetting />
         <PinSetting />
       </div>
       <HomeScreenButton className="btn btn-primary btn-lg about-link home-add" />
