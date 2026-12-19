@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { Ic } from '../components/Icons';
+import { Celebrate } from '../components/Celebrate';
 import { AdSlot } from '../components/AdSlot';
 import { RewardedButton } from '../components/RewardedButton';
 import { maybeInterstitial } from '../engine/ads';
@@ -126,6 +127,20 @@ export function Leagues() {
 
   return (
     <div className="page">
+      {res && res.toTier > res.fromTier && (
+        <Celebrate
+          kind="league"
+          variant="voila"
+          badge="YANGI LIGA"
+          title={`${LEAGUES[res.toTier].name} ligasiga o‘tdingiz!`}
+          sub={`O‘tgan haftani ${res.rank}-o‘rinda yakunladingiz. Yangi ligada raqiblar kuchliroq.`}
+          stats={[
+            { label: "O'RIN", value: `${res.rank}`, color: '#FFC83D' },
+            { label: 'LIGA', value: LEAGUES[res.toTier].name, color: LEAGUES[res.toTier].color2 },
+          ]}
+          onClose={() => update((s) => ({ ...s, league: { ...s.league, lastResult: s.league.lastResult && { ...s.league.lastResult, seen: true } } }))}
+        />
+      )}
       {/* Liga qahramon-kartasi: qalqon nishon, nom, shior va hafta tugashigacha vaqt */}
       <section className="lg-hero" style={{ ['--c' as string]: LEAGUES[lg.tier].color, ['--c2' as string]: LEAGUES[lg.tier].color2 }}>
         <LeagueShield tier={lg.tier} size={104} />
