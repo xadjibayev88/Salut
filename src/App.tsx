@@ -1,4 +1,5 @@
 import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
+import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
 import { motionAllowed } from './engine/motion';
 import { BoltIcon, CoinIcon, FishIcon, FlagIcon } from './components/TopBarIcons';
@@ -290,7 +291,7 @@ export function App() {
     if (lvl === 'A2' || lvl === 'B1' || lvl === 'B2') setSession({ kind: 'jump', level: lvl });
   }, [state.onboarded]);
 
-  if (!state.onboarded) return <Onboarding />;
+  if (!state.onboarded) return <><Onboarding /><Intro app="voila" variant="voila" color="#3D7BFF" name="Voilà" desc="Fransuz tilini o‘zbek tilida o‘rgatadigan yordamchingiz. Har kuni yangi so‘z, talaffuz va qisqa darslar." lines={["Bonjour!", "Fransuzcha o‘qishni o‘rgataman", "Har kuni bitta yangi so‘z", "Kuniga 5 daqiqa yetadi"]} note="Yordamchi doim pastki burchakda turadi" /></>;
   if (session)
     return (
       <Suspense fallback={<Loading />}>
