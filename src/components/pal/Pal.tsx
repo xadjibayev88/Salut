@@ -17,7 +17,12 @@ const BODY: Record<PalKind, string> = {
   beret: ROUND,
 };
 const EYES: Record<PalKind, [number, number, number]> = { cat: [70, 130, 116], blob: [80, 116, 100], pilot: [78, 122, 112], beret: [78, 122, 112] };
-const ARMS = (k: PalKind) => k === 'pilot' || k === 'beret';
+const ROUNDY = (k: PalKind) => k === 'pilot' || k === 'beret';
+const ARMS = (_k: PalKind) => true;
+// Qo'llar joyi va uchidagi rang: [chap cx, cy, o'ng cx, uch rangi]
+const ARM_AT: Record<PalKind, [number, number, number, string]> = {
+  pilot: [17, 134, 183, '#CFE0FF'], beret: [17, 134, 183, '#FFC9D4'], cat: [19, 136, 181, '#F7B5C4'], blob: [24, 146, 176, '#B9C8FF'],
+};
 
 const INK = '#151821';
 const LIP = '#3A1F2B';
@@ -168,16 +173,16 @@ function Hat({ kind, g }: { kind: PalKind; g: (n: string) => string }) {
 
 function Arms({ kind, g }: { kind: PalKind; g: (n: string) => string }) {
   if (!ARMS(kind)) return null;
-  const tip = kind === 'beret' ? '#FFC9D4' : '#CFE0FF';
+  const [lx, cy, rx, tip] = ARM_AT[kind];
   return (
     <>
       <g className="pal-arm pal-arm-l">
-        <ellipse cx="17" cy="134" rx="15" ry="12" fill={`url(#${g('b')})`} stroke="#C9D3E6" strokeWidth="1.6" />
-        <ellipse cx="9" cy="136" rx="5.5" ry="5" fill={tip} />
+        <ellipse cx={lx} cy={cy} rx="15" ry="12" fill={`url(#${g('b')})`} stroke="#C9D3E6" strokeWidth="1.6" />
+        <ellipse cx={lx - 8} cy={cy + 2} rx="5.5" ry="5" fill={tip} />
       </g>
       <g className="pal-arm pal-arm-r">
-        <ellipse cx="183" cy="134" rx="15" ry="12" fill={`url(#${g('b')})`} stroke="#C9D3E6" strokeWidth="1.6" />
-        <ellipse cx="191" cy="136" rx="5.5" ry="5" fill={tip} />
+        <ellipse cx={rx} cy={cy} rx="15" ry="12" fill={`url(#${g('b')})`} stroke="#C9D3E6" strokeWidth="1.6" />
+        <ellipse cx={rx + 8} cy={cy + 2} rx="5.5" ry="5" fill={tip} />
       </g>
     </>
   );
@@ -189,7 +194,7 @@ export function Pal({ kind, size = 96, mood = 'auto', level = 0, className = '',
   const live = usePal();
   const m: PalMood = mood === 'auto' ? live.mood : mood;
   const [l, r, y] = EYES[kind];
-  const blush = ['happy', 'cheer', 'love', 'wink', 'shock', 'shy', 'laugh', 'proud', 'star', 'silly'].includes(m) || ARMS(kind);
+  const blush = ['happy', 'cheer', 'love', 'wink', 'shock', 'shy', 'laugh', 'proud', 'star', 'silly'].includes(m) || ROUNDY(kind);
   const shyBlush = m === 'shy' || m === 'love';
   return (
     <span className={`pal pal-${kind} pal-m-${m} ${className}`} style={{ width: size, height: size, ...style }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
