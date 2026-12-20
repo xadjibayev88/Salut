@@ -21,6 +21,7 @@ import './redesign-aurora.css';
 import './motion-play.css';
 import './mascot-motion.css';
 import './fx-port.css';
+import './fx-60.css';
 import './reduce-motion.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
