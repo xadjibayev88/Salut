@@ -380,7 +380,7 @@ export function VoiceHub() {
       </section>
 
       {config && config.tts === 'browser' && !browserVoiceAvailable(prefs.lang) && (
-        <p className="vh-note"><Ic name="info" size={16} /> Qurilmangizda {EXPLAIN_LANGS.find((l) => l.id === prefs.lang)!.label.toLowerCase()} ovoz topilmadi — Vivi fransuzcha qismlarni o'qiydi, qolgani subtitrda chiqadi.</p>
+        <p className="vh-note"><Ic name="info" size={16} /> {`Qurilmangizda ${EXPLAIN_LANGS.find((l) => l.id === prefs.lang)!.label.toLowerCase()} ovoz topilmadi — Vivi fransuzcha qismlarni o'qiydi, qolgani subtitrda chiqadi.`}</p>
       )}
 
       {config && config.messagesLeft != null && (
