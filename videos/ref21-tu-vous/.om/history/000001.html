@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Voilà! — Tu yoki Vous? (ref-21 uslubi)</title>
+<!-- Namuna: media/motion-examples/ref-21.jpg (Shazam × lyric): tomchi → savol, dock + kursor, «Listening» halqalari,
+     natija kartasi, xira fon ustida 3D egilgan so'zma-so'z matn, harf aralashuvi bilan urg'u so'z. MOTION.md: Unbounded + Onest,
+     binafsha → pushti, expo ease-out, sakrashsiz, crossfade yo'q, 1 s+ qotish faqat yakuniy kartada. -->
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<link rel="stylesheet" href="assets/film.css">
+</head>
+<body>
+<div id="film" data-om-signature="off" data-composition-id="film" data-width="1080" data-height="1920">
+  <div id="bg"><i id="g1"></i><i id="g2"></i><i id="g3"></i></div>
+  <div id="bar"></div>
+
+  <!-- 1. ilmoq: tomchi → savol -->
+  <section id="s1" class="sc light">
+    <div class="drop"></div>
+    <h1 class="q"><span class="w">Fransuzga</span> <span class="w hl">«tu»</span> <span class="w">dedingizmi?</span></h1>
+  </section>
+
+  <!-- 2. dock + kursor -->
+  <section id="s2" class="sc sky">
+    <div class="hills"></div>
+    <div class="dock glass">
+      <b class="ic i1"></b><b class="ic i2"></b><b class="ic vo"><img src="assets/voila-512.png" alt=""></b><b class="ic i3"></b><b class="ic i4"></b>
+    </div>
+    <div class="cap">Vivi'dan so'raymiz</div>
+  </section>
+
+  <!-- 3. tinglash halqalari + natija kartasi -->
+  <section id="s3" class="sc dark">
+    <div class="rings"><i></i><i></i><i></i><i></i></div>
+    <div class="orb"><img src="assets/vivi.svg" alt=""></div>
+    <div class="lis">Vivi tinglayapti <span class="eq"><b></b><b></b><b></b></span></div>
+    <div class="card glass">
+      <div class="tag">TU</div>
+      <div class="fr">Tu vas bien ?</div>
+      <div class="tr">«tyu va byen» — yaxshimisan?</div>
+    </div>
+  </section>
+
+  <!-- 4. asosiy 1: tu — lyric -->
+  <section id="s4" class="sc dark lyr">
+    <div class="blurbg"><span>TU</span></div>
+    <div class="stage"><div class="lines">
+      <p><b>1/3</b></p>
+      <p class="big"><span class="fr">Tu</span> — «sen»</p>
+      <p>do'st, oila</p>
+      <p>bolalar</p>
+      <p>tengdosh hamkasb</p>
+      <p class="big"><span class="fr">Tu vas bien ?</span></p>
+    </div></div>
+  </section>
+
+  <!-- 5. qiziqtirish -->
+  <section id="s5" class="sc dark tz"><div class="scr" data-text="LEKIN…"></div><div class="sub">eng qizig'i oldinda</div></section>
+
+  <!-- 6. asosiy 2: vous — lyric -->
+  <section id="s6" class="sc dark lyr">
+    <div class="blurbg"><span>VOUS</span></div>
+    <div class="stage"><div class="lines">
+      <p><b>2/3</b></p>
+      <p class="big"><span class="fr">Vous</span> — «Siz»</p>
+      <p>notanish, kattalar</p>
+      <p>boshliq, idora</p>
+      <p class="big"><span class="fr">Vous allez bien ?</span></p>
+      <p>+ bir nechta odamga</p>
+    </div></div>
+  </section>
+
+  <!-- 7. qiziqtirish -->
+  <section id="s7" class="sc dark tz"><div class="scr" data-text="OXIRGISI"></div><div class="sub">eng nozik joyi</div></section>
+
+  <!-- 8. asosiy 3: chat -->
+  <section id="s8" class="sc light chat">
+    <div class="num">3/3</div>
+    <div class="ttl">«Sen»ga qachon o'tiladi?</div>
+    <div class="bub l glass"><small>Hamkasb</small><span class="fr">On se tutoie ?</span></div>
+    <div class="tpill">«sen»ga o'taylikmi?</div>
+    <div class="bub r"><span class="fr">Oui, avec plaisir !</span></div>
+    <div class="note">Odatda <b>kattasi</b> taklif qiladi. Shungacha — <span class="fr">vous</span>.</div>
+  </section>
+
+  <!-- 9. yakun -->
+  <section id="s9" class="sc dark end">
+    <div class="rings r2"><i></i><i></i><i></i></div>
+    <img class="logo" src="assets/voila-512.png" alt="">
+    <div class="name">Voilà!</div>
+    <div class="btn sub glass">Obuna bo'ling</div>
+    <div class="btn like glass"><svg viewBox="0 0 24 24" width="38" height="38"><path fill="#FF8FD0" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3.1 4.5 6.9 4.5c2.1 0 3.6 1.2 4.4 2.4.8-1.2 2.3-2.4 4.4-2.4 3.8 0 6 3.8 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg> Layk bosing</div>
+    <div class="tg">Telegramda ham bor: <b>@VoilaAi_bot</b></div>
+    <div class="btn save">Saqlab qo'ying</div>
+    <svg class="cur" viewBox="0 0 40 40" width="64" height="64"><path d="M6 3l26 15-11 3 6 13-5 2-6-13-8 8z" fill="#fff" stroke="#1A1640" stroke-width="2"/></svg>
+  </section>
+
+  <div id="pill"></div>
+</div>
+<script src="assets/film.js"></script>
+</body>
+</html>
