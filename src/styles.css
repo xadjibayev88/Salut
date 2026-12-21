@@ -3417,3 +3417,20 @@ html.lite .vivi-cue-motion * { animation: none !important; transition: none !imp
 .vmodal { position: fixed; inset: 0; z-index: 200; background: rgba(8, 6, 20, .92); display: grid; place-items: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .vmodal video { width: min(100vw, calc(100dvh * 9 / 16)); max-height: 100dvh; background: #000; }
 .vclose { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .2); color: #fff; font-size: 20px; }
+
+/* Kirish/ro'yxat oynasi (2026-12-21): mazmun sig'masa (katta shrift, Telegram ichida, Google+Telegram tugmalari, xato xabari)
+   markazlash yuqori qismini panel ostiga yashirardi va «Profil yaratish» tugmasi ekrandan chiqib ketardi.
+   Endi: xavfsiz markazlash (sig'masa tepadan boshlanadi, aylantirsa bo'ladi), asosiy tugma pastga yopishadi — doim ko'rinadi. */
+.authx-inner { justify-content: flex-start; }
+.authx-inner > :first-child { margin-top: auto; }
+.authx-inner > :last-child { margin-bottom: auto; }
+.authx-inner > form.authx-fields { display: contents; } /* tugma butun oyna bo'ylab yopishishi uchun */
+.authx-inner > *, .authx-inner > form.authx-fields > * { flex-shrink: 0; }
+/* nofaol tugma shaffof emas — ostidan matn ko'rinmasin; xira ko'rinish filtr bilan */
+html body .authx .authx-submit:disabled { opacity: 1 !important; filter: none !important;
+  box-shadow: inset 0 0 0 999px rgba(244, 246, 250, .5), 0 -12px 18px 6px var(--authx-bg, var(--bg)), 0 10px 0 10px var(--authx-bg, var(--bg)) !important; }
+.authx-submit { position: sticky; bottom: 0; z-index: 2; flex: none; }
+/* tugma ostidan o'tayotgan maydonlar tugma atrofida ko'rinmasin — fon rangidagi yumshoq parda */
+html body .authx .authx-submit { box-shadow: 0 -12px 18px 6px var(--authx-bg, var(--bg)), 0 10px 0 10px var(--authx-bg, var(--bg)) !important; }
+.authx { --ph: clamp(150px, 24dvh, 240px); --authx-bg: #F4F6FA; }
+@media (max-height: 720px) { .authx { --ph: 128px; } }
