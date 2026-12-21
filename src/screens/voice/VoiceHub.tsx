@@ -453,15 +453,15 @@ export function VoiceHub() {
             <small className="start-sub">{`${prefs.live && config.live ? config.liveMinutes ?? config.sessionMinutes : config.sessionMinutes} daqiqagacha`}</small>
           </button>
         )}
-        {isFree && canTalk && (
-          <button type="button" className="vh-super-note" onClick={() => setOffer('enter')}>
-            <span className="sb-badge">SUPER</span>
-            <span>
-              <b>Hozir telefon ovozi ishlayapti.</b> Super obuna olsangiz, Vivi bilan tabiiy ovozda bemalol, uzilishlarsiz va xatolarsiz gaplasha olasiz.
-            </span>
-          </button>
-        )}
       </div>
+      {isFree && canTalk && (
+        <button type="button" className="vh-super-note" onClick={() => setOffer('enter')}>
+          <span className="sb-badge">SUPER</span>
+          <span>
+            <b>Hozir telefon ovozi ishlayapti.</b> Super obuna olsangiz, Vivi bilan tabiiy ovozda bemalol, uzilishlarsiz va xatolarsiz gaplasha olasiz.
+          </span>
+        </button>
+      )}
 
       <div className="vh2-mini">
         <details className="vh2-mem">
