@@ -82,6 +82,9 @@ html.pal-fly-on .zy-launch { opacity: 0 !important; pointer-events: none !import
 }
 .pal-say-l { right: 0; border-bottom-right-radius: 6px; transform-origin: 90% 100%; }
 .pal-say-r { left: 0; border-bottom-left-radius: 6px; transform-origin: 10% 100%; }
+.pal-say-below { bottom: auto; top: 76px; border-radius: 18px; transform-origin: 50% 0; }
+.pal-say-below.pal-say-l { border-top-right-radius: 6px; }
+.pal-say-below.pal-say-r { border-top-left-radius: 6px; }
 @keyframes pal-say { from { opacity: 0; transform: translateY(10px) scale(.6); } }
 html[data-theme='dark'] .pal-say { color: #F3F6FF; background: #1C2234; background: rgba(28, 34, 52, .95); }
 /* ZiyoMascot ichidagi yangi maskot: sakrash va «yo'q» harakatlari */

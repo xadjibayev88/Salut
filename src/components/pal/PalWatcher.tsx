@@ -83,6 +83,54 @@ export function PalWatcher({ app, pages, watch, hidden, kind }: Props) {
 }
 
 const reduced = () => reducedMotion();
+
+const TAPPABLE = 'button, a[href], [role="button"], input, textarea, select, label, .btn';
+const BUBBLE_W = 240, BUBBLE_H = 74;
+
+/** Maskot (va uning pufagi) egallaydigan joy — pozitsiya {x, y} uchun. */
+function palRects(x: number, y: number, below: boolean) {
+  const w = window.innerWidth;
+  const bw = Math.min(BUBBLE_W, w - 32);
+  const bx = x > w / 2 ? x + SIZE - bw : x;
+  const bt = below ? y + 76 : y + SIZE - 76 - BUBBLE_H;
+  return [
+    { l: x, t: y, r: x + SIZE, b: y + SIZE },
+    { l: bx, t: bt, r: bx + bw, b: bt + BUBBLE_H },
+  ];
+}
+
+/** Ekrandagi bosiladigan narsalar bilan eng kam to'qnashadigan joy (hozirgi joy teng bo'lsa — o'zi). */
+export function quietSpot(cur: { x: number; y: number }, home: { x: number; y: number }): { x: number; y: number; below: boolean } {
+  const w = window.innerWidth, h = window.innerHeight;
+  const targets: { l: number; t: number; r: number; b: number }[] = [];
+  document.querySelectorAll<HTMLElement>(TAPPABLE).forEach((el) => {
+    if (el.closest('.pal-fly')) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > h || r.right < 0 || r.left > w) return;
+    targets.push({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 });
+  });
+  const cost = (x: number, y: number, below: boolean) => {
+    let c = 0;
+    for (const a of palRects(x, y, below)) {
+      if (a.t < 8 || a.l < 4 || a.r > w - 4 || a.b > h) c += 1e6;
+      for (const t of targets) {
+        const ix = Math.min(a.r, t.r) - Math.max(a.l, t.l), iy = Math.min(a.b, t.b) - Math.max(a.t, t.t);
+        if (ix > 0 && iy > 0) c += ix * iy;
+      }
+    }
+    return c;
+  };
+  const cands = [cur, home];
+  for (let gy = 0; gy <= 24; gy++) for (let gx = 0; gx < 5; gx++) {
+    cands.push({ x: 10 + (gx * (w - SIZE - 20)) / 4, y: 16 + (gy * Math.max(60, h - SIZE - 100)) / 24 });
+  }
+  let best = { ...cur, below: false }, bc = cost(cur.x, cur.y, false);
+  for (const c of cands) for (const below of [false, true]) {
+    const k = cost(c.x, c.y, below);
+    if (k < bc - 1) { best = { x: c.x, y: c.y, below }; bc = k; }
+  }
+  return best;
+}
 const ARRIVE: PalMood[] = ['wink', 'love', 'curious', 'cheer', 'think', 'happy', 'listen', 'laugh', 'proud', 'star', 'cool', 'silly'];
 const SIZE = 68;
 
@@ -100,6 +148,7 @@ function PalFlyer({ kind, say, sayId }: { kind: PalKind; say: string | null; say
   const flyingRef = useRef(false);
   flyingRef.current = flying;
   const [left, setLeft] = useState(false);
+  const [below, setBelow] = useState(false);
   const sayRef = useRef(say);
   sayRef.current = say;
 
@@ -131,6 +180,28 @@ function PalFlyer({ kind, say, sayId }: { kind: PalKind; say: string | null; say
     return () => { clearTimeout(t); window.removeEventListener('resize', onResize); };
   }, [still]);
 
+  // Gapirishdan oldin: pufak tugma yoki havola ustiga tushmasin — bo'sh joyni tanlab, o'sha yerga uchib boradi.
+  useEffect(() => {
+    if (!say) return;
+    setPos((p) => {
+      const q = quietSpot(p, home());
+      setBelow(q.below);
+      const n = { x: q.x, y: q.y };
+      if (n.x === p.x && n.y === p.y) return p;
+      if (!still) {
+        setLeft(n.x < p.x);
+        setFlying(true);
+        window.setTimeout(() => setFlying(false), 2300);
+      }
+      return n;
+    });
+    // Sahifa siljisa, ostidagi tugmalar ham siljiydi — pufak yo'qoladi.
+    const off = () => palHush();
+    window.addEventListener('scroll', off, { capture: true, passive: true, once: true });
+    return () => window.removeEventListener('scroll', off, { capture: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sayId, !!say]);
+
   const [covered, setCovered] = useState(false);
   // Tasodifiy qiliqlar: tebranish, sakrash, aylanish, siqilish, raqs (Duolingo uslubi).
   const [fx, setFx] = useState('');
@@ -161,7 +232,7 @@ function PalFlyer({ kind, say, sayId }: { kind: PalKind; say: string | null; say
   return createPortal(
     <div className={`pal-fly ${covered ? 'pal-covered' : ''} ${flying ? 'pal-flying' : fx ? `pal-fx-${fx}` : ''} ${left ? 'pal-left' : ''}`} style={{ transform: `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)` }}>
       {say && (
-        <button key={sayId} type="button" className={`pal-say ${bubbleLeft ? 'pal-say-l' : 'pal-say-r'}`} onClick={open}>{say}</button>
+        <button key={sayId} type="button" className={`pal-say ${bubbleLeft ? 'pal-say-l' : 'pal-say-r'}${below ? ' pal-say-below' : ''}`} onClick={open}>{say}</button>
       )}
       <button type="button" className="pal-fly-btn" onClick={open} aria-label="Yordamchini ochish">
         <span className="pal-fly-tilt"><Pal kind={kind} size={SIZE} /></span>
