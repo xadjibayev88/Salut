@@ -32,6 +32,7 @@ export function KruaLive({
       style={style}
       data-vivi-state={safeCue.state}
     >
+      <div className="krua-orb" aria-hidden="true"><i /><i /><i /></div>
       <div className="krua-glow" aria-hidden="true" />
       <Mascot cue={safeCue} level={safeLevel} size={size} className="krua-mascot" />
       {safeCue.state === 'thinking' && safeCue.ornament !== 'thought_dots' && (

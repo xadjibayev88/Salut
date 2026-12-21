@@ -23,6 +23,7 @@ import { RewardedButton } from './components/RewardedButton';
 import { QuestsCard } from './components/Quests';
 import { AiConsentDialog } from './components/AiConsentDialog';
 import { CountUp } from './components/CountUp';
+import { TearDay } from './components/TearDay';
 import { TabBar, type TabItem } from './components/TabBar';
 import { PullToRefresh } from './components/PullToRefresh';
 import { VoilaAssistant } from './components/VoilaAssistant';
@@ -436,7 +437,7 @@ function TopBar({ onShop, onProfile }: { onShop: () => void; onProfile: () => vo
         </span>
       )}
       <button type="button" className={`stat streak ${active ? 'on' : ''}`} title="Kunlik seriya" onClick={onProfile}>
-        <span className={`ico-anim ico-flame ${active ? 'on' : ''}`}><StreakFlame on={active} /></span> <b><CountUp value={state.streak} /></b>
+        <span className={`ico-anim ico-flame ${active ? 'on' : ''}`}><StreakFlame on={active} /></span> <b><TearDay value={state.streak}><CountUp value={state.streak} /></TearDay></b>
       </button>
       <button type="button" className="stat gems" title="Tangalar" onClick={onShop}>
         <span className="ico-anim ico-coin"><CoinIcon /></span> <b><CountUp value={state.gems} /></b>

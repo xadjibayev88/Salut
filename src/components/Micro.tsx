@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 
 /** Xavfli amal: bosib turilsa ichi qizil bilan to'ladi; oxirigacha ushlansa — bajariladi, qo'yib yuborilsa — qaytadi. */
+const BURST = Array.from({ length: 12 }, (_, i) => ({ a: `${i * 30 + (i % 2 ? 9 : 0)}deg`, d: `${58 + (i % 3) * 16}px`, c: ['#FF6B9A', '#8B5CF6', '#2BD9A0', '#4F7CF7'][i % 4] }));
+
 export function HoldButton({
   children,
   holdingLabel = 'Bosib turing…',
@@ -52,6 +54,14 @@ export function HoldButton({
       onContextMenu={(e) => e.preventDefault()}
     >
       <span className="hb-fill" aria-hidden="true" />
+      {st === 'done' && (
+        <>
+          <span className="hb-ring" aria-hidden="true" />
+          <span className="hb-burst" aria-hidden="true">
+            {BURST.map((b, i) => <i key={i} style={{ '--a': b.a, '--d': b.d, '--c': b.c } as CSSProperties} />)}
+          </span>
+        </>
+      )}
       <span className="hb-label">
         <svg className="hb-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {st === 'done' ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-12.5" />}
