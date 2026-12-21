@@ -1,0 +1,20 @@
+/* taste-skill tekshiruvi (2026-12-17): o'qish va bosish qulayligi.
+   Ranglar, shriftlar va tugmalar joylashuvi o'zgarmaydi: faqat kontrast va bosiladigan maydon.
+   Oxirgi yuklanadi (main.tsx), olib tashlash uchun importni o'chirish kifoya. */
+
+/* «Yangi so'z» belgisi va savoldagi so'z («a», «salom») oq fonda 2,2–2,8:1 edi; endi 4,5:1 dan yuqori */
+html:not([data-theme='dark']) .ex-badge,
+html:not([data-theme='dark']) .ex-title .accent {color: color-mix(in srgb, var(--accent) 55%, #120F2E); }
+
+/* Telefonda bosiladigan joy kamida 44px: ko'rinadigan o'lcham o'sha-o'sha, atrofidagi bosish maydoni kengayadi */
+.lnode-go { position: relative; }
+.lnode-go::after { content: ""; position: absolute; inset: -8px -4px; }
+.stat { position: relative; }
+.stat::after { content: ""; position: absolute; inset: -4px -2px; }
+.onboard-lang select { padding-block: 14px; margin-block: -14px; }
+
+/* Impeccable (polish, 2026-12-21): brauzer standartlari o'rniga ilova ranglari */
+::selection { background: color-mix(in srgb, var(--primary, #4F7CF7) 28%, transparent); }
+input, textarea { caret-color: var(--primary, #4F7CF7); }
+html { scrollbar-color: color-mix(in srgb, var(--primary, #4F7CF7) 40%, transparent) transparent; }
+.stat b, .lunit-text small, .lg-level, .tline b { font-variant-numeric: tabular-nums; }
