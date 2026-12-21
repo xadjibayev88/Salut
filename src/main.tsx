@@ -18,6 +18,7 @@ import './styles.css';
 // Safar AI dizayn tizimi (Aurora) — egasi 2026-12-13: ranglar va harakat Safar'dan, tugmalar joylashuvi o'zgarmaydi.
 import './theme-aurora.css';
 import './redesign-aurora.css';
+import './taste-pass.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 
