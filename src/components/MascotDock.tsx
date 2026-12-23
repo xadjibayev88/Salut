@@ -14,7 +14,8 @@ type Props = {
 
 const FIRST_CHECK_MS = 6000;
 const CHECK_MS = 60_000;
-const PAGE_LINE_MS = 900;
+const PAGE_LINE_MS = 1600;
+const ROUTE_LOOKS_MS = [900, 2400] as const;
 const TUCK_AFTER_PX = 24;
 const SIZE = 72;
 const HERO_TRIES = 8;
@@ -53,22 +54,24 @@ function useHeroVisible(page: string): boolean {
 }
 
 type Rest = '' | 'away' | 'tucked';
-/** Pastga o'qiyotganda chetga chekinadi, tepaga qaytilganda ko'rinadi. Ostida tugma yoki havola qolsa — menyu ortiga cho'kadi. */
+/** Pastga o'qiyotganda chetga chekinadi, tepaga qaytilganda ko'rinadi. Ostida tugma, havola yoki matn qolsa — menyu ortiga cho'kadi. */
 function useRest(page: string): Rest {
   const [away, setAway] = useState(false);
   const [tuck, setTuck] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
     let t = 0;
+    let late = 0;
     setAway(false);
     const look = () => {
       const x = document.documentElement.clientWidth - SIZE * 0.62;
       const top = document.querySelector('.ui-dock')?.getBoundingClientRect().top || innerHeight;
-      const busy = (e: Element) => { const b = e.closest('button, a, input, select, [role=tab]'); return !!b && !b.closest('.dock') && !!b.closest('.content'); };
+      const words = (e: Element) => !!e.closest('.content') && [...e.childNodes].some((n) => n.nodeType === 3 && !!n.nodeValue?.trim());
+      const busy = (e: Element) => { if (words(e)) return true; const b = e.closest('button, a, input, select, [role=tab]'); return !!b && !b.closest('.dock') && !!b.closest('.content'); };
       setTuck([0.25, 0.6, 0.9].some((k) => [-0.3, 0, 0.3].some((dx) => document.elementsFromPoint(x + dx * SIZE, top - SIZE * k).some(busy))));
     };
     const later = (ms: number) => { clearTimeout(t); t = window.setTimeout(look, ms); };
-    const route = () => later(900);
+    const route = () => { later(ROUTE_LOOKS_MS[0]); clearTimeout(late); late = window.setTimeout(look, ROUTE_LOOKS_MS[1]); };
     const scroll = () => {
       later(180);
       const y = window.scrollY;
@@ -80,7 +83,7 @@ function useRest(page: string): Rest {
     window.addEventListener('scroll', scroll, { passive: true });
     window.addEventListener('resize', route);
     document.addEventListener('click', route, { passive: true });
-    return () => { clearTimeout(t); window.removeEventListener('scroll', scroll); window.removeEventListener('resize', route); document.removeEventListener('click', route); };
+    return () => { clearTimeout(t); clearTimeout(late); window.removeEventListener('scroll', scroll); window.removeEventListener('resize', route); document.removeEventListener('click', route); };
   }, [page]);
   return away ? 'away' : tuck ? 'tucked' : '';
 }
@@ -89,6 +92,8 @@ export function MascotDock({ page, pages, watch, onOpen, hidden }: Props) {
   const heroSeen = useHeroVisible(page);
   const rest = useRest(page);
   const { say } = useMascot();
+  const restRef = useRef<Rest>(rest);
+  restRef.current = rest;
   const watchRef = useRef(watch);
   watchRef.current = watch;
 
@@ -96,7 +101,7 @@ export function MascotDock({ page, pages, watch, onOpen, hidden }: Props) {
     const line = pages[page];
     if (!line) return;
     const t = window.setTimeout(() => {
-      if (!mascot.get().say && oncePerDay(`page.${page}`)) mascot.speak(line);
+      if (!mascot.get().say && !restRef.current && oncePerDay(`page.${page}`)) mascot.speak(line);
     }, PAGE_LINE_MS);
     return () => clearTimeout(t);
   }, [page, pages]);
@@ -114,10 +119,12 @@ export function MascotDock({ page, pages, watch, onOpen, hidden }: Props) {
     return () => { clearTimeout(first); clearInterval(every); };
   }, []);
 
+  // Ostida tugma yoki yozuv bo'lsa gap pufakchasi chiqmaydi: qidiruv maydoni va tugmalarni to'smaydi.
+  const talking = !!say && rest !== 'tucked';
   if (hidden || heroSeen) return null;
   return (
-    <div className={`dock ${say ? 'talks' : rest}`}>
-      <Mascot3D emotion="auto" size={SIZE} frame="full" talks="left" onTap={() => { mascot.speak(null); onOpen(); }} label={`${WHO.name}, yordamchini ochish`} />
+    <div className={`dock ${talking ? 'talks' : rest}`}>
+      <Mascot3D emotion="auto" size={SIZE} frame="full" talks={talking ? 'left' : false} onTap={() => { mascot.speak(null); onOpen(); }} label={`${WHO.name}, yordamchini ochish`} />
     </div>
   );
 }

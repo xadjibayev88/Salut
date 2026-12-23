@@ -126,7 +126,7 @@ export function Leagues() {
       <section className="lg-hero" style={{ ['--c' as string]: LEAGUES[lg.tier].color, ['--c2' as string]: LEAGUES[lg.tier].color2 }}>
         <LeagueBadge tier={lg.tier} size={124} live />
         <div className="lg-hero-text">
-          <small className="lg-level">{lg.tier + 1}-daraja / {LEAGUES.length}</small>
+          <small className="lg-level">{`${lg.tier + 1}-daraja / ${LEAGUES.length}`}</small>
           <h1>{`${LEAGUES[lg.tier].name} liga`}</h1>
           <p>{LEAGUES[lg.tier].motto}</p>
           <span className="lg-timer"><Ic name="clock" size={15} /> {`${timeLeft(lg.weekId)} qoldi`}</span>

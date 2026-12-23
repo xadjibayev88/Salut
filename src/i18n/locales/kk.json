@@ -1448,7 +1448,7 @@
  "Birorta ham xato yo‘q!": "Бір қателік жоқ!",
  "Bonjour!": "Бонжур!",
  "Bosh ekranga qo'shish Telegram 8.0 va undan yangi versiyada ishlaydi (sizda: {0}). Telegram'ni yangilab, qayta urinib ko'ring.": "Негізгі экранға қосу Telegram 8.0 және одан кейінгі нұсқаларда жұмыс істейді (сізде: {0}). Telegram жаңартыңыз және әрекетті қайталаңыз.",
- "Bosing — tarjimasi": "Баспасөз - аударма",
+ "Bosing — tarjimasi": "Басыңыз: аудармасы",
  "bot yuryapti": "бот жұмыс істейді",
  "Botlar bilan mashq": "Боттармен жаттығу",
  "Botni olib tashlash": "Ботты алып тастаңыз",
@@ -1560,7 +1560,7 @@
  "Xona kodi": "Бөлме коды",
  "Xona ochib, kodini 3 do'stingizga yuboring": "Бөлмені ашып, кодты 3 досыңызға жіберіңіз",
  "Yana bir so'z": "Тағы бір сөз",
- "Yana ko'rsatish (": "қайта көрсету (",
+ "Yana ko'rsatish (": "Қайта көрсету (",
  "Yana o'ynash": "Қайта ойнаңыз",
  "Yoqilgan — ilova ochilganda bir tegishda ochiladi.": "Қосылған — қолданба ашылғанда бір рет түрту арқылы ашылады.",
  "Yoqish": "Қосу",
@@ -1857,5 +1857,8 @@
  "Sahifa ochilmadi": "Бет ашылмады",
  "kun ketma-ket fransuz tili": "күн қатарынан француз тілі",
  "Vivi siz bilan birga o'sdi. Keyingi bosqich ochildi.": "Vivi сізбен бірге өсті. Келесі кезең ашылды.",
- "Miya mashqi": "Ми жаттығуы"
+ "Miya mashqi": "Ми жаттығуы",
+ "Gaplashish": "Сөйлесу",
+ "kun": "күн",
+ "{0}-daraja / {1}": "{0}-деңгей / {1}"
 }

@@ -792,7 +792,7 @@
  "O‘chirilmoqda…": "हटाया जा रहा है…",
  "O'chirish": "हटाएं",
  "o'quvchi Voilà bilan fransuz tilini o'rganmoqda": "छात्र Voilà के साथ फ्रेंच सीख रहा है",
- "O'rganilgan so'z": "सीखा गया शब्द",
+ "O'rganilgan so'z": "सीखे शब्द",
  "O'rningiz": "आपकी रैंक",
  "O'rta": "मध्यम",
  "O'rtacha": "औसत",
@@ -1448,7 +1448,7 @@
  "Birorta ham xato yo‘q!": "एक भी गलती नहीं!",
  "Bonjour!": "सुप्रभात!",
  "Bosh ekranga qo'shish Telegram 8.0 va undan yangi versiyada ishlaydi (sizda: {0}). Telegram'ni yangilab, qayta urinib ko'ring.": "होम स्क्रीन में जोड़ें Telegram 8.0 और बाद में काम करता है (आपके पास: {0} है)। कृपया अद्यतन करें Telegram और पुनः प्रयास करें।",
- "Bosing — tarjimasi": "प्रेस - अनुवाद",
+ "Bosing — tarjimasi": "अनुवाद के लिए दबाएँ",
  "bot yuryapti": "बॉट चल रहा है",
  "Botlar bilan mashq": "बॉट्स के साथ व्यायाम करें",
  "Botni olib tashlash": "बॉट हटाएँ",
@@ -1467,7 +1467,7 @@
  "G'alaba!": "विजय!",
  "Gapirib mashq qilay": "बात करने का अभ्यास करें",
  "Gapirib mashq qilish": "बोलने का अभ्यास करें",
- "Gapirish": "बोल रहा हूँ",
+ "Gapirish": "बोलना",
  "Grammatikani tushuntir": "व्याकरण समझाइये",
  "Hammasi": "हर चीज़",
  "Har bir dars sizni maqsadingizga bir qadam yaqinlashtiradi.": "प्रत्येक पाठ आपको अपने लक्ष्य के एक कदम करीब लाता है।",
@@ -1862,5 +1862,8 @@
  "Sahifa ochilmadi": "पेज नहीं खुला",
  "kun ketma-ket fransuz tili": "दिन लगातार फ़्रेंच",
  "Vivi siz bilan birga o'sdi. Keyingi bosqich ochildi.": "Vivi आपके साथ बड़ी हुई। अगला चरण खुल गया।",
- "Miya mashqi": "दिमाग़ी कसरत"
+ "Miya mashqi": "दिमाग़ी कसरत",
+ "Gaplashish": "बातचीत",
+ "kun": "दिन",
+ "{0}-daraja / {1}": "स्तर {0} / {1}"
 }

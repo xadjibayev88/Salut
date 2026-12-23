@@ -1,5 +1,4 @@
 [
- "-daraja /",
  "-er fe'llari",
  "-o'rin",
  "-o'rindasiz ·",
@@ -84,6 +83,7 @@
  "{0} yulduz",
  "{0} yuryapti…",
  "{0}-chest",
+ "{0}-daraja / {1}",
  "{0}-daraja!",
  "{0}-dars",
  "{0}-review",

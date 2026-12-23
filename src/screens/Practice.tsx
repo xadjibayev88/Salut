@@ -104,7 +104,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
             <small>So'zlar kuchi</small>
             <b>{avg >= 0.7 ? 'Zo\'r holat!' : avg >= 0.4 ? 'Takrorlash vaqti' : 'So\'zlar unutilyapti'}</b>
             <div className="pr-chips">
-              <span><Ic name="book" size={15} /> {`${rows.length} so'z`}</span>
+              <span><Ic name="book" size={15} /> {`${rows.length} ta so'z`}</span>
               <span className={weak ? 'warn' : ''}><Ic name="warning" size={15} /> {`${weak} ta zaif`}</span>
               <span className={mistakes ? 'bad' : ''}><Ic name="target" size={15} /> {`${mistakes} ta xato`}</span>
             </div>

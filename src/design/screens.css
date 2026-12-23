@@ -33,7 +33,7 @@
 .pr-main-text b { display: block; font: 700 19px/1.2 var(--font); color: inherit; }
 .pr-main-text small { display: block; margin-top: 4px; font: 500 14px/1.35 var(--font); color: inherit; opacity: 1; }
 .pr-main:not(:disabled) .pr-main-text small { color: #e9e6ff; }
-.pr-main-go { display: grid; justify-items: center; gap: 6px; }
+.pr-main-go { display: grid; justify-items: center; gap: 6px; background: none; }
 .pr-main-go em { display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px; border-radius: 99px; background: rgb(255 255 255 / 0.18); color: inherit; font: 700 13px/1 var(--font); }
 .pr-main-go em :is(svg, img) { width: 18px; height: 18px; position: static; box-sizing: border-box; padding: 0; background: none; }
 .pr-main-go > svg { box-sizing: content-box; padding: 9px; border-radius: 50%; background: #fff; color: #5a3ff0; }

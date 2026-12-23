@@ -9,6 +9,8 @@ export interface TabItem<T extends string> {
   icon: (on: boolean) => ReactNode;
 }
 
+const LABEL_PAD_PX = 12;
+
 /** Bo'lim nomi. Tarjimada uzun bo'lsa («Tournament», «Упражнение») kesilmaydi — sig'adigan darajada kichrayadi. */
 function Label({ text }: { text: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -16,7 +18,7 @@ function Label({ text }: { text: string }) {
     const el = ref.current;
     const box = el?.closest('button');
     if (!el || !box) return;
-    const fit = () => { el.style.transform = el.offsetWidth ? `scale(${Math.min(1, (box.clientWidth - 6) / el.offsetWidth)})` : ''; };
+    const fit = () => { el.style.transform = el.offsetWidth ? `scale(${Math.min(1, (box.clientWidth - LABEL_PAD_PX) / el.offsetWidth)})` : ''; };
     const ro = new ResizeObserver(fit); // tarjima matnni almashtirganda ham o'lchaydi
     ro.observe(el);
     ro.observe(box);

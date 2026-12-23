@@ -792,7 +792,7 @@
  "O‘chirilmoqda…": "삭제 중…",
  "O'chirish": "삭제",
  "o'quvchi Voilà bilan fransuz tilini o'rganmoqda": "학습자가 Voilà!와 함께 프랑스어를 배우고 있습니다",
- "O'rganilgan so'z": "학습한 단어",
+ "O'rganilgan so'z": "배운 단어",
  "O'rningiz": "내 순위",
  "O'rta": "중급",
  "O'rtacha": "보통",
@@ -1448,7 +1448,7 @@
  "Birorta ham xato yo‘q!": "단 한 번의 실수도 없습니다!",
  "Bonjour!": "봉쥬르!",
  "Bosh ekranga qo'shish Telegram 8.0 va undan yangi versiyada ishlaydi (sizda: {0}). Telegram'ni yangilab, qayta urinib ko'ring.": "홈 화면에 추가 Telegram은 8.0 이상에서 작동합니다(사용 중인 버전: {0}). Telegram를 업데이트하고 다시 시도하십시오.",
- "Bosing — tarjimasi": "언론 - 번역",
+ "Bosing — tarjimasi": "눌러서 번역 보기",
  "bot yuryapti": "봇이 실행 중입니다",
  "Botlar bilan mashq": "봇과 함께 운동하기",
  "Botni olib tashlash": "봇 제거",
@@ -1488,7 +1488,7 @@
  "Ketma-ket {0} kun o‘qidingiz. Odat shakllandi — uzmang!": "연속으로 {0}일을 읽었습니다. 습관은 형성됩니다. 깨지지 마세요!",
  "Ketma-ket uchta 6 — navbat kuyadi.": "3개의 6이 연속으로 나오면 차례가 진행됩니다.",
  "Keyingi so'z": "다음 단어",
- "Keyingisi": "다음 것",
+ "Keyingisi": "다음",
  "Ko'nikmalar diagrammasi": "기술 차트",
  "kun faol (30 kunda)": "활성 일수(30일 기준)",
  "Kun so'zi": "오늘의 말씀",
@@ -1862,5 +1862,8 @@
  "Sahifa ochilmadi": "페이지가 열리지 않았어요",
  "kun ketma-ket fransuz tili": "일 연속 프랑스어",
  "Vivi siz bilan birga o'sdi. Keyingi bosqich ochildi.": "Vivi가 함께 성장했어요. 다음 단계가 열렸어요.",
- "Miya mashqi": "두뇌 운동"
+ "Miya mashqi": "두뇌 운동",
+ "Gaplashish": "대화",
+ "kun": "일",
+ "{0}-daraja / {1}": "{0}레벨 / {1}"
 }
