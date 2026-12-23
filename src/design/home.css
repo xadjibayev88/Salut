@@ -27,10 +27,10 @@
 .today-goal > b { font-size: 17px; }
 .today-goal > span { color: var(--muted); font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
 .today-goal .bar { grid-column: 1 / -1; }
-.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0; }
+.week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; }
 .week-strip .wd { display: grid; justify-items: center; gap: 6px; color: var(--muted); font: 600 13px/1 var(--font); }
 .week-strip .wd.today { color: var(--primary); background: none; border: 0; padding: 0; }
-.week-strip .wd-dot { display: grid; place-items: center; width: 38px; height: 38px; box-sizing: border-box; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); box-shadow: none; }
+.week-strip .wd-dot { display: grid; place-items: center; width: min(38px, 100%); aspect-ratio: 1; height: auto; box-sizing: border-box; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); box-shadow: none; }
 .week-strip .wd-dot em { font: 600 14px/1 var(--font); font-variant-numeric: tabular-nums; }
 .week-strip .wd.next .wd-dot { border-style: dashed; border-color: var(--line-strong); background: none; }
 .week-strip .wd.today .wd-dot { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-tint); }

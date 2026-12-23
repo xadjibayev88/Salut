@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ic } from '../../components/Icons';
 import { Mascot } from '../../components/Mascot';
-import { currentLang } from '../../i18n';
+import { dateLang } from '../../i18n';
 import { findChats, type Chat } from '../../engine/chats';
 import { SCENARIOS } from '../../engine/tutor';
 
@@ -12,7 +12,7 @@ type Props = { chats: Chat[]; current: string; onOpen: (id: string) => void; onN
 const when = (t: number): string => {
   const d = new Date(t);
   const today = d.toDateString() === new Date().toDateString();
-  return new Intl.DateTimeFormat(currentLang(), today ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' }).format(d);
+  return new Intl.DateTimeFormat(dateLang(), today ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' }).format(d);
 };
 
 export function ChatList({ chats, current, onOpen, onNew, onRename, onDelete, onClose }: Props) {

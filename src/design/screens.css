@@ -231,7 +231,12 @@ html:not([lang='uz']) .super .kinetic { font-size: clamp(15px, 4.1vw, 19px); }
 .lvm-chips span { border: 0; background: var(--surface-2); color: var(--muted); font: 500 14px/1.2 var(--font); }
 .lvm-chips b { color: var(--text); }
 .pf-week { padding: 18px; }
-.pf-goal { background: var(--surface-2); color: var(--text); border: 0; font: 600 14px/1 var(--font); }
+.pf-week-head { flex-wrap: wrap; align-items: center; gap: 10px; padding: 0; }
+.pf-week-head > span:first-child { display: grid; gap: 4px; font: 600 15px/1.2 var(--font); color: var(--text); }
+.pf-week-head strong { font: 600 15px/1 var(--font); white-space: nowrap; }
+.pf-week-head b { font: 800 28px/1 var(--font); letter-spacing: -.02em; background: none; -webkit-text-fill-color: currentColor; color: var(--text); }
+.pf-week-head small { margin: 0; font: 500 13px/1.2 var(--font); color: var(--muted); }
+.pf-goal { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border: 0; border-radius: 99px; background: var(--surface-2); color: var(--text); font: 600 13px/1.1 var(--font); }
 .xp-chart { padding: 10px 0 0; border: 0; background: none; box-shadow: none; }
 .xp-bar { border-radius: 8px 8px 3px 3px; background: color-mix(in srgb, var(--primary) 45%, var(--surface)); box-shadow: none; }
 .xp-bar.goal { background: var(--primary); }

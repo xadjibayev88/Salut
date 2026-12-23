@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useState } from 'react';
 import { Ic } from './Icons';
 import { AccountSecurity } from './AccountSecurity';
-import { currentLang } from '../i18n';
+import { dateLang } from '../i18n';
 import { HoldButton } from './Micro';
 import { useAccount } from '../state/account';
 import { AuthScreen } from '../screens/Auth';
@@ -16,7 +16,7 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
 
   const [menu, setMenu] = useState(false);
   const [security, setSecurity] = useState(false);
-  const until = premium && me.expiresAt ? new Intl.DateTimeFormat(currentLang(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(me.expiresAt)) : null;
+  const until = premium && me.expiresAt ? new Intl.DateTimeFormat(dateLang(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(me.expiresAt)) : null;
   return (
     <>
       {u ? (

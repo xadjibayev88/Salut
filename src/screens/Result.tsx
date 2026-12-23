@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Ic } from '../components/Icons';
 import { mascot } from '../mascot3d';
-import { currentLang } from '../i18n';
+import { currentLang, dateLang } from '../i18n';
 import { ACHIEVEMENTS, pendingLevel, type Reward } from '../engine/game';
 import { dayKey, addDays, WEEKDAYS_SHORT, parseDay } from '../engine/time';
 import { useStore } from '../state/store';
@@ -72,7 +72,7 @@ export function Result({ reward, config, onDone }: { reward: Reward; config: Ses
 export function weekdayLabels(): string[] {
   const lang = currentLang();
   if (lang === 'uz') return WEEKDAYS_SHORT;
-  const f = new Intl.DateTimeFormat(lang, { weekday: 'short' });
+  const f = new Intl.DateTimeFormat(dateLang(), { weekday: 'short' });
   // 2024-01-01 — dushanba
   return Array.from({ length: 7 }, (_, i) => f.format(new Date(2024, 0, 1 + i)).replace(/\.$/, '').slice(0, 3));
 }

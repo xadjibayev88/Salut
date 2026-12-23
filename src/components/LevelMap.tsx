@@ -60,7 +60,7 @@ export function LevelMap({ onPractice }: { onPractice?: () => void }) {
           </span>
         ))}
       </div>
-      <svg className="lvm-radar" viewBox="0 0 220 220" role="img" aria-label="Ko'nikmalar diagrammasi">
+      <svg className="lvm-radar" viewBox="-14 -8 248 226" role="img" aria-label="Ko'nikmalar diagrammasi">
         <defs>
           <linearGradient id="lvmG" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#6A45F5" />
@@ -76,11 +76,15 @@ export function LevelMap({ onPractice }: { onPractice?: () => void }) {
         })}
         <polygon points={shape} className="lvm-shape" />
         {axes.map((a, i) => {
-          const [x, y] = pt(i, R + 24);
+          // Yon yozuvlar uchining tepasida, chetdan boshlanadi: uzun so'z («Регулярдуулук») ham kesilmaydi.
+          const side = i === 1 ? 'end' : i === 4 ? 'start' : 'middle';
+          const [px, py] = pt(i, side === 'middle' ? R + 24 : R);
+          const x = side === 'middle' ? px : side === 'end' ? 234 : -14;
+          const y = side === 'middle' ? py : py - 30;
           return (
             <g key={a.k} className="lvm-lab">
-              <text x={x} y={y - 4} textAnchor="middle" className="lvm-v">{a.v}%</text>
-              <text x={x} y={y + 9} textAnchor="middle" className="lvm-k">{a.k}</text>
+              <text x={x} y={y - 4} textAnchor={side} className="lvm-v">{a.v}%</text>
+              <text x={x} y={y + 9} textAnchor={side} className="lvm-k">{a.k}</text>
             </g>
           );
         })}

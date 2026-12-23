@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { claimStreakGoal, setStreakGoal, STREAK_GOALS, streakActiveToday, streakGoalClaimed, type WeekRecap } from '../engine/game';
 import { addDays, dayKey, daysBetween, parseDay } from '../engine/time';
 import { haptic } from '../engine/haptic';
-import { currentLang } from '../i18n';
+import { currentLang, dateLang } from '../i18n';
 import { weekdayLabels } from '../screens/Result';
 import { useStore } from '../state/store';
 import { cbSound } from './Celebrate';
@@ -16,7 +16,7 @@ import { CoinIcon } from './TopBarIcons';
 import { YearCard } from './YearStory';
 
 const MONTHS_UZ = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
-const monthName = (d: Date) => (currentLang() === 'uz' ? MONTHS_UZ[d.getMonth()] : new Intl.DateTimeFormat(currentLang(), { month: 'long' }).format(d));
+const monthName = (d: Date) => (currentLang() === 'uz' ? MONTHS_UZ[d.getMonth()] : new Intl.DateTimeFormat(dateLang(), { month: 'long' }).format(d));
 export const monthLabel = (m: number) => monthName(new Date(2026, m, 1));
 
 type Mark = 'on' | 'frozen' | '';
