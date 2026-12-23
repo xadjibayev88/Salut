@@ -1,15 +1,13 @@
-// Kunlik vazifalar kartasi va uzilgan seriyani tiklash taklifi.
+// Kunlik vazifalar kartasi.
 import { Item3D } from './Item3D';
 import { useState } from 'react';
 import { Ic } from './Icons';
 import { QuestIcon } from './Badges';
 import { flyCoins } from '../engine/fly';
 import { haptic } from '../engine/haptic';
-import { CoinIcon } from './TopBarIcons';
-import { canRepairStreak, claimQuest, dailyQuests, QUESTS_BONUS, repairStreak, STREAK_REPAIR_COST, todayDaily } from '../engine/game';
+import { claimQuest, dailyQuests, QUESTS_BONUS, todayDaily } from '../engine/game';
 import { playSfx } from '../engine/audio';
 import { useStore } from '../state/store';
-import { useAccount } from '../state/account';
 
 export function QuestsCard({ compact = false }: { compact?: boolean }) {
   const { state, update } = useStore();
@@ -67,36 +65,6 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
         </button>
       )}
       {toast && <div className="toast">{toast}</div>}
-    </div>
-  );
-}
-
-export function StreakRepair({ compact = false }: { compact?: boolean }) {
-  const { state, update } = useStore();
-  const { premium } = useAccount();
-  if (!canRepairStreak(state) || !state.lostStreak) return null;
-  const can = premium || state.gems >= STREAK_REPAIR_COST;
-  return (
-    <div className={`streak-repair ${compact ? 'compact' : ''}`}>
-      <span className="sr-icon"><Item3D name="flame-off" size={44} /></span>
-      <div>
-        <b>{state.lostStreak.value} kunlik seriya uzildi</b>
-        <small className="muted">{compact ? `2 kun ichida tiklang${premium ? ' · bepul' : ''}` : `Ikki kun ichida tiklash mumkin${premium ? ' — Super uchun bepul' : ''}.`}</small>
-      </div>
-      <button
-        type="button"
-        className="btn btn-primary"
-        disabled={!can}
-        onClick={() => {
-          const r = repairStreak(state, premium);
-          if (r) {
-            update(() => r);
-            playSfx('complete', state.settings.sound);
-          }
-        }}
-      >
-        {premium ? 'Tiklash' : <><CoinIcon /> {STREAK_REPAIR_COST}</>}
-      </button>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import '@fontsource/unbounded/800.css';
 import './design/index.css';
 import { StrictMode } from 'react';
 import { installVisitPing } from './engine/visit';
+import { catchInvite } from './engine/friends';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { AppError } from './components/AppError';
@@ -37,6 +38,7 @@ installSheetExit();
 installKeyboardFlag();
 installLiveTick();
 installVisitPing();
+catchInvite();
 
 // Qurilma darajasi: lite (blur va og'ir soyalar yo'q), weak (3D o'rniga rasm, faqat xiralashish).
 initPerf();

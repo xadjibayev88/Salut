@@ -11,6 +11,9 @@ import { confirmTgLogin, tgLoginStatus } from './tglogin.ts';
 import { getUser, upsertSocialUser } from './accounts.ts';
 import { cardBrand, groupCardNumber } from '../src/shared/card.ts';
 import { broadcastOpen, broadcastTargets, hikeBroadcasts, leftText, markBroadcast, markBroadcastBlocked } from './hike.ts';
+import { cleanCode } from './friends.ts';
+import { dueFriendHelp, dueReminders, markBlocked, markSent, markTold, reachable, setReminderOptOut } from './retention.ts';
+import { callText } from './saver.ts';
 import { PLANS, hikeAt, hikeActive, activePlan, toUsd, usdRate, createCardOrder, createOrder, decideOrder, oldPriceUzs, onGrant, plansPayload, priceUzs, providers, visiblePlans, type PlanId } from './billing.ts';
 
 type Tg = (method: string, body: Record<string, unknown>) => Promise<any>;
@@ -337,6 +340,11 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
           "<i>⚠️ Agar hozir saytda tugmani o'zingiz bosmagan bo'lsangiz — tasdiqlamang.</i>",
         ].join('\n'), { reply_markup: { inline_keyboard: [[{ text: '✅ Tasdiqlash va kirish', callback_data: `tgl:${code}` }]] } });
       }
+      // Do'stlik taklifi: ilova shu kod bilan ochiladi, qo'shilishni foydalanuvchining o'zi tasdiqlaydi.
+      if (arg.startsWith('do_')) {
+        const code = cleanCode(arg.slice(3));
+        return send(chat, "👋 <b>Do'stingiz sizni birga o'qishga chaqirdi!</b>\n\nIlovani oching va taklifni qabul qiling. Shundan keyin birgalikdagi seriyangiz boshlanadi.", { reply_markup: { inline_keyboard: [[{ text: '🤝 Taklifni ochish', web_app: { url: `${appUrl()}/?do=${code}` } }]] } });
+      }
       let uid: string | null = null;
       if (arg.startsWith('pay_')) uid = linkByCode(arg.slice(4), String(from.id));
       const linked = !!uid;
@@ -362,6 +370,8 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
       if (!adminChats().includes(chat)) return;
       return send(chat, "📊 Boshqaruv paneli — onlayn, ro'yxatdan o'tganlar (Google/Telegram), obunalar, dars qilganlar.", { reply_markup: dashboardKb() });
     }
+    if (text === '/eslatma_off') return send(chat, setReminderOptOut(chat, true) ? "🔕 Eslatmalar o'chirildi. Qayta yoqish: /eslatma_on" : "Avval ilovaga Telegram orqali kiring.", { reply_markup: mainKb() });
+    if (text === '/eslatma_on') return send(chat, setReminderOptOut(chat, false) ? '🔔 Eslatmalar yoqildi.' : "Avval ilovaga Telegram orqali kiring.", { reply_markup: mainKb() });
     if (text === '/me' || text === MENU.me) return send(chat, meText(userOf(from)), { reply_markup: mainKb() });
     if (text === MENU.plans) return send(chat, plansText(), { reply_markup: plansKb() });
     if (text === '/menu') return send(chat, '⌨️ Menyu pastda 👇', { reply_markup: menuKb(adminChats().includes(chat)) });
@@ -402,6 +412,7 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
     const data: string = q.data ?? '';
     const ack = (text = '', alert = false) => tg('answerCallbackQuery', { callback_query_id: q.id, text, show_alert: alert }).catch(() => {});
 
+    if (data === 'rem_off') return ack("🔕 Eslatmalar o'chirildi"), void setReminderOptOut(chat, true);
     if (data === 'plans') return ack(), send(chat, plansText(), { reply_markup: plansKb() });
     if (data === 'home') return ack(), send(chat, 'Asosiy menyu 👇', { reply_markup: mainKb() });
     if (data === 'me') return ack(), send(chat, meText(userOf(q.from)), { reply_markup: mainKb() });
@@ -537,7 +548,15 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
     }
   }
 
-  return { handle, notifyReceipt, notifyDecision, notifyReview, notifyAdmins, refreshDashboard };
+  /** Do'st chaqirig'i: faqat Telegram ulangan va eslatmani o'chirmagan odamga. */
+  async function notifyCall(userId: string, from: string) {
+    const chat = reachable(userId);
+    if (!chat) return;
+    await send(chat, callText(from || "Do'stingiz"), { reply_markup: { inline_keyboard: [[{ text: '🚀 Darsni boshlash', web_app: { url: appUrl() } }], [{ text: '🔕 Eslatmasin', callback_data: 'rem_off' }]] } })
+      .catch((e) => { if ((e as { code?: number }).code === 403) markBlocked(userId); });
+  }
+
+  return { handle, notifyCall, notifyReceipt, notifyDecision, notifyReview, notifyAdmins, refreshDashboard };
 }
 
 // ---------- Telegram API + polling ----------
@@ -601,6 +620,28 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
   })();
   // Admin statistikasi avtomatik yuborilmaydi (egasi buyrug'i, 2026-12-11). /stats so'ralganda ishlaydi. Qayta yoqish: DASH_AUTO=1.
   if (process.env.DASH_AUTO === '1') setInterval(() => void b.refreshDashboard().catch(() => {}), 5 * 60_000).unref?.();
+  // Kechki seriya eslatmasi va do'stga yordam: 18:00–21:00 (Toshkent), har odamga kuniga ko'pi bilan bitta. O'chirish: RETENTION_REMINDERS=0.
+  let reminding = false;
+  const remind = async () => {
+    if (reminding || (process.env.RETENTION_REMINDERS ?? '1') === '0') return;
+    reminding = true;
+    try {
+      for (const r of dueReminders()) {
+        markSent(r.userId); // avval belgilanadi: xato bo'lsa ham bir kechada ikki marta yozilmaydi
+        await tg('sendMessage', { chat_id: r.chat, text: r.text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: r.kind === 'streak' ? '🔥 Seriyani saqlash' : '🚀 Darsni boshlash', web_app: { url: appUrl() } }], [{ text: '🔕 Eslatmasin', callback_data: 'rem_off' }]] } })
+          .catch((e) => { if ((e as { code?: number }).code === 403) markBlocked(r.userId); });
+        await new Promise((ok) => setTimeout(ok, 60));
+      }
+      for (const r of dueFriendHelp()) {
+        markTold(r.userId);
+        await tg('sendMessage', { chat_id: r.chat, text: r.text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: "☂️ Soyabon sovg'a qilish", web_app: { url: `${appUrl()}/?friends=1` } }], [{ text: '🔕 Eslatmasin', callback_data: 'rem_off' }]] } })
+          .catch((e) => { if ((e as { code?: number }).code === 403) markBlocked(r.userId); });
+        await new Promise((ok) => setTimeout(ok, 60));
+      }
+    } finally { reminding = false; }
+  };
+  setInterval(() => void remind().catch(() => {}), 20 * 60_000).unref?.();
+  setTimeout(() => void remind().catch(() => {}), 90_000);
   // Narx oshishi e'lonlari: har foydalanuvchiga bir marta. O'chirish: HIKE_BROADCAST=0.
   let casting = false;
   const announce = async () => {

@@ -1,14 +1,14 @@
 {
-  "name": "Voilà! — Fransuz tili o'zbekcha",
+  "name": "Voilà! — Learn French",
   "short_name": "Voilà!",
-  "description": "Fransuz tilini o'zbek tilida o'rganing",
+  "description": "Learn French with short lessons",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0d0923",
   "theme_color": "#0d0923",
-  "lang": "uz",
+  "lang": "en",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]

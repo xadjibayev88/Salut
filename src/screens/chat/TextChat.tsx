@@ -14,6 +14,7 @@ import type { TutorHandoff } from '../../engine/tutor-handoff';
 import { aiSpeak, stopAiSpeak } from '../../engine/voice/aiSpeak';
 import { answerLang } from '../../engine/voice/markers';
 import { loadPrefs } from '../../engine/voice/prefs';
+import { greetIn } from '../../data/greet';
 import { mascot } from '../../mascot3d';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from '../../shared/vivi-cue';
 import { useStore } from '../../state/store';
@@ -48,7 +49,7 @@ export function TextChat({ handoff }: { handoff?: TutorHandoff | null }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const info = SCENARIOS.find((s) => s.id === scenario)!;
-  const greeting: ChatMessage = useMemo(() => ({ id: `greet-${scenario}`, role: 'tutor', text: info.greet(state.name), ts: 0 }), [scenario, info, state.name]);
+  const greeting: ChatMessage = useMemo(() => ({ id: `greet-${scenario}`, role: 'tutor', text: greetIn(loadPrefs().lang, scenario, state.name, info.greet(state.name)), ts: 0 }), [scenario, info, state.name]);
   const all: StoredMessage[] = [greeting, ...messages];
   const lastTutor = [...messages].reverse().find((m) => m.role === 'tutor' && !m.error);
   const mic = useMic({ input, setInput, focus: () => inputRef.current?.focus(), context: () => (lastTutor ?? greeting).text });
@@ -81,6 +82,11 @@ export function TextChat({ handoff }: { handoff?: TutorHandoff | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openId, handoff, busy]);
   useEffect(() => {
+    // Faqat salom bo'lsa — boshi ko'rinib tursin.
+    if (all.length <= 1 && !streamText) {
+      endRef.current?.parentElement?.scrollTo({ top: 0 });
+      return;
+    }
     endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }, [all.length, streamText, openId]);
   useEffect(() => () => {

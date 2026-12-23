@@ -28,6 +28,14 @@
 .authx-hello :is(h1, h2, b) { background: none; -webkit-text-fill-color: currentColor; font-size: 23px; line-height: 1.2; font-family: var(--font-display); color: #fff; }
 .authx-hello :is(p, small) { font: 500 16px/1.45 var(--font); color: #e4e0ff; }
 .authx-ghost { min-height: 48px; border: 1.5px solid rgb(255 255 255 / 0.55); border-radius: 99px; background: none; color: #fff; font: 700 15px/1 var(--font); }
+/* Yuqori panel matn uzunligidan qat'i nazar sig'adi: uzun tarjimada ham sarlavha va tugma kesilmaydi. */
+.authx { --ph: clamp(200px, 27dvh, 250px); }
+.authx-hello { flex: 1; gap: 5px; padding-right: 0; }
+.authx-hello h2 { padding-right: 50px; font-size: 20px; text-wrap: balance; }
+.authx-hello p { font-size: 14.5px; line-height: 1.35; }
+.authx-ghost { min-height: 44px; }
+@media (max-height: 720px) { .authx { --ph: 164px; } .authx-hello h2 { font-size: 18px; } .authx-hello p { font-size: 14px; line-height: 1.3; } .authx-ghost { min-height: 40px; margin-top: 2px; } }
+.authx-inner h1 { background: none; color: var(--text); -webkit-text-fill-color: currentColor; }
 .authx-form, .authx-inner { background: transparent; color: var(--text); }
 .authx-input { display: flex; align-items: center; gap: 10px; }
 .authx-input input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text); font: 500 17px/1.3 var(--font); outline: 0; box-shadow: none; }

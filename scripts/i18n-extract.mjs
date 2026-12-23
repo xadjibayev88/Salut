@@ -7,7 +7,7 @@ import { join, relative } from 'node:path';
 import ts from 'typescript';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const DIRS = ['src/App.tsx', 'src/screens', 'src/components', 'src/state', 'src/mascot3d/who.ts', 'src/mascot3d/outfits.ts', 'src/shared/ziyo', 'src/engine/game.ts', 'src/engine/ads.ts', 'src/engine/applock.ts'];
+const DIRS = ['src/App.tsx', 'src/screens', 'src/components', 'src/state', 'src/mascot3d/who.ts', 'src/mascot3d/outfits.ts', 'src/shared/ziyo', 'src/engine/game.ts', 'src/engine/ads.ts', 'src/engine/applock.ts', 'src/engine/friends.ts', 'server/friends.ts', 'server/friend-routes.ts'];
 const files = [];
 const walk = (p) => {
   const abs = join(ROOT, p);
@@ -31,7 +31,7 @@ const add = (s, where) => {
   // {n}, {name} kabi nomli belgilar ham shablon: {0}, {1}… ga aylantiriladi (game.ts dagi vazifalar).
   let k = 0;
   const v = norm(s).replace(/\{[a-z]+\}/g, () => `{${k++}}`);
-  if (!v || v.length > 400 || NAMES.has(v)) return;
+  if (!v || v.length > 400 || NAMES.has(v) || /^(SELECT|INSERT|UPDATE|DELETE|CREATE) /.test(v)) return;
   // Shablonlarda {0} belgilari bor — «kod»mi yo'qmi, faqat qolgan statik matnga qarab hal qilamiz.
   const statics = v.replace(/\{\d+\}/g, ' ').trim();
   if (/^(url|scale)\(|^[a-z]+-\{0\}$/.test(v)) return;
@@ -84,6 +84,28 @@ for (const u of COURSE) {
 
 // Serverdan keladigan qisqa matnlar (tarif nomlari, narx taqqoslash) va vaqt birliklari.
 for (const v of ['1 hafta', '1 oy', '3 oy', '{0} kun {1} soat', '{0} soat', '{0} kun', 'Repetitor bilan bir oy', '{0} soniya', '{0} daqiqa']) if (!out.has(v)) out.set(v, 'server');
+
+// Bo'lim nomlari: lug'at mavzulari, grammatika guruhlari, suhbat rollari, videolar.
+const pull = (f, re) => {
+  let s = '';
+  try { s = readFileSync(join(ROOT, f), 'utf8'); } catch { return; }
+  for (const m of s.matchAll(re)) add(m[2].replace(/\\'/g, "'"), f);
+};
+const block = (f, start, end, re) => {
+  let s = '';
+  try { s = readFileSync(join(ROOT, f), 'utf8'); } catch { return; }
+  const i = s.indexOf(start);
+  if (i < 0) return;
+  for (const m of s.slice(i, s.indexOf(end, i)).matchAll(re)) add(m[2], f);
+};
+block('src/data/dict/index.ts', 'export const TOPICS', '};', /: (['"])(.+?)\1,/g);
+block('src/data/topik.ts', 'export const GRAM_CATS', '];', /(")([^"]+)"/g);
+pull('src/data/characters.ts', /^\s+title: (['"])(.+?)\1,/gm);
+pull('src/data/videos.ts', /title: (['"])(.+?)\1/g);
+out.set('{0} (siz)', 'Turnir');
+// AI ustozga tayyor savollar (maqsad tildagi namunalar emas).
+pull('src/data/characters.ts', /()((?:Bu tilda|Koreyslar|Fransuzlar) qanday salomlashadi\?|Menga 3 ta foydali ibora o'rgat|Qanday javob beraman\?|Qanday tanishtiraman o'zimni\?|Ha, xatolarimni tushuntir|Eng ko'p qaysi xatoni qilyapman\?|Savolni tushunmadim|Qanday so\\?'rayman narxini\?|Inkor gap qanday tuziladi\?|Fransuzcha bir hazil aytib ber|Hangulni qanday tez o\\?'rgansam bo\\?'ladi\?)/g);
+for (const v of ['{0} ning farqi nima?', '{0} va {1} ning farqi nima?', '{0} qachon ishlatiladi?', "{0} fe'lini tushuntir", '{0} va {1} shakllarini tushuntir', 'Inkor gap qanday tuziladi?', 'Kelishiklar qanday ishlaydi?', "Fe'l zamonlarini tushuntir"]) out.set(v, 'characters');
 
 mkdirSync(join(ROOT, 'src/i18n'), { recursive: true });
 const list = [...out.keys()].sort((a, b) => a.localeCompare(b));

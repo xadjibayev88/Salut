@@ -32,6 +32,11 @@ beforeEach(() => {
 });
 
 describe('telegram bot', () => {
+  it('a friend link only opens the app with a cleaned code; the owner confirms there', async () => {
+    const { calls, bot } = setup();
+    await bot.handle(msg(77, { text: '/start do_ab"c2/efgh' }));
+    expect(calls.at(-1)!.body.reply_markup.inline_keyboard[0][0].web_app.url).toMatch(/\/\?do=ABC2EFGH$/);
+  });
   it('sends receipts only to ADMIN_TELEGRAM_CHAT_ID when it is set, not to other Telegram accounts linked to the admin', async () => {
     const { calls, bot } = setup();
     const boss = upsertGoogleUser('g-boss2', 'boss@example.com', 'Boss', null);

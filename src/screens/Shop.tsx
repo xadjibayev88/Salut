@@ -2,7 +2,7 @@ import { Item3D } from '../components/Item3D';
 import { useState } from 'react';
 import { CoinIcon } from '../components/TopBarIcons';
 import { FishIcon } from '../components/TopBarIcons';
-import { buyXpBoost, XP_BOOST_COST, XP_BOOST_MINUTES, buyFreeze, buyHeartRefill, FREEZE_COST, HEART_REFILL_COST, MAX_FREEZES, MAX_HEARTS, msToNextHeart } from '../engine/game';
+import { buyXpBoost, XP_BOOST_COST, XP_BOOST_MINUTES, buyFreeze, buyHeartRefill, FREEZE_COST, HEART_REFILL_COST, freezeSlots, MAX_HEARTS, msToNextHeart } from '../engine/game';
 import { playSfx } from '../engine/audio';
 import { useStore } from '../state/store';
 import { useAccount } from '../state/account';
@@ -72,12 +72,12 @@ export function Shop() {
             name: 'Seriya soyaboni',
             desc: 'Bir kun dars qilmasangiz ham kunlik seriyangiz saqlanib qoladi.',
             price: FREEZE_COST,
-            level: state.streakFreezes / MAX_FREEZES,
-            levelLabel: `${state.streakFreezes}/${MAX_FREEZES} jihozlangan`,
+            level: state.streakFreezes / freezeSlots(state),
+            levelLabel: `${state.streakFreezes}/${freezeSlots(state)} jihozlangan`,
             color: '#0284c7',
             color2: '#7dd3fc',
-            canBuy: state.streakFreezes < MAX_FREEZES && state.gems >= FREEZE_COST,
-            whyNot: state.streakFreezes >= MAX_FREEZES ? "Soyabonlar to'liq" : 'Tanga yetmaydi',
+            canBuy: state.streakFreezes < freezeSlots(state) && state.gems >= FREEZE_COST,
+            whyNot: state.streakFreezes >= freezeSlots(state) ? "Soyabonlar to'liq" : 'Tanga yetmaydi',
             buy: () => buy(buyFreeze, 'Soyabon tayyor!'),
           },
         ]}

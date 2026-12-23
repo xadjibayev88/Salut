@@ -68,16 +68,29 @@ export function VoiceHub() {
   const isFree = !!config && config.premium === false;
   useEffect(() => {
     if (!isFree) return;
-    const key = 'voila.superOffer.day';
-    const today = new Date().toISOString().slice(0, 10);
-    try {
-      if (localStorage.getItem(key) === today) return;
-      localStorage.setItem(key, today);
-    } catch {
-      /* xotira yopiq */
-    }
-    const t = setTimeout(() => setOffer('enter'), 700);
-    return () => clearTimeout(t);
+    let t = 0;
+    // Sahifalar fonda oldindan yuklanadi: taklif faqat Vivi sahifasi ochilganda chiqadi, boshqa sahifa ustida emas.
+    const check = () => {
+      clearTimeout(t);
+      if (!location.hash.startsWith('#/tutor')) return;
+      t = window.setTimeout(() => {
+        const key = 'voila.superOffer.day';
+        const today = new Date().toISOString().slice(0, 10);
+        try {
+          if (localStorage.getItem(key) === today) return;
+          localStorage.setItem(key, today);
+        } catch {
+          /* xotira yopiq */
+        }
+        setOffer('enter');
+      }, 700);
+    };
+    check();
+    window.addEventListener('hashchange', check);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('hashchange', check);
+    };
   }, [isFree]);
   const [showHelp, setShowHelp] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -353,7 +366,7 @@ export function VoiceHub() {
               <KruaLive cue={{ state: 'idle', face: 'neutral' }} size={110} />
               <div>
                 <b>Vivi dam olyapti</b>
-                <p className="muted">Yaxshi suhbatlashdingiz! Keyingi suhbatdan oldin Viviga dam kerak. Yana tayyor bo'lishiga {fmtLeft(rest - now)} qoldi.</p>
+                <p className="muted"><span>Yaxshi suhbatlashdingiz! Keyingi suhbatdan oldin Viviga dam kerak.</span> <span>{`Qolgan vaqt: ${fmtLeft(rest - now)}`}</span></p>
                 {isFree && (
                   <button type="button" className="btn btn-primary" onClick={() => setOffer('limit')}>
                     Hoziroq davom etish — Super

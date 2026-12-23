@@ -15,7 +15,7 @@ import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
 import { setThemePref } from '../engine/theme';
 import { useEffect, useState } from 'react';
-import { ACHIEVEMENTS, LEAGUES } from '../engine/game';
+import { ACHIEVEMENTS, clubTier, LEAGUES } from '../engine/game';
 import { addDays, dayKey } from '../engine/time';
 import { useStore } from '../state/store';
 import { WeekStrip } from './Result';
@@ -24,6 +24,7 @@ import { Mascot } from '../components/Mascot';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { useAccount } from '../state/account';
 import { MotionSetting } from '../components/MotionSetting';
+import { ReminderSetting } from '../components/ReminderSetting';
 import { SettingRow, SoundSetting, Switch } from '../components/Setting';
 
 export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }) {
@@ -58,7 +59,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       >
         <div className="pf-top">
           <button type="button" className="avatar-big pf-avatar" onClick={() => setPicking(true)} aria-label="Avatarni o'zgartirish">
-            <Avatar value={state.avatar} size={76} />
+            <Avatar value={state.avatar} size={76} club={clubTier(state)} />
             <span className="avatar-edit"><Ic name="pencil" size={14} /></span>
           </button>
           <div className="pf-id">
@@ -180,6 +181,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <ThemeSetting />
         <SoundSetting />
         <MotionSetting />
+        <ReminderSetting />
         <PinSetting />
       </div>
       <h2 className="section-title">Fikringiz</h2>
