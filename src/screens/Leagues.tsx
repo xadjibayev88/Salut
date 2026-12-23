@@ -14,6 +14,8 @@ import { GroupBubbles } from '../components/GroupBubbles';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { DEMOTE, LEAGUE_PRIZE_XP, LEAGUE_SIZE, LEAGUES, PROMOTE, type LeagueRow } from '../engine/game';
 import { weekStart } from '../engine/time';
+import { useClimb } from '../engine/climb';
+import { ClimbChip } from '../components/YearStory';
 import { useStore } from '../state/store';
 import { Folder } from '../components/Folder';
 import { QuestsCard, StreakRepair, useQuestSummary } from '../components/Quests';
@@ -55,8 +57,8 @@ export function Leagues() {
     return () => { off = true; };
   }, [lg.weekId]);
   const me: LeagueRow = { id: 'me', name: state.name || 'Siz', avatar: state.avatar || '🐱', xp: lg.weeklyXp, isMe: true };
-  const rows: LeagueRow[] = [...(real ?? []).filter((r) => !r.isMe), me].sort((a, b) => b.xp - a.xp || (a.isMe ? -1 : b.isMe ? 1 : 0));
-  const myRank = rows.findIndex((r) => r.isMe) + 1;
+  const live: LeagueRow[] = [...(real ?? []).filter((r) => !r.isMe), me].sort((a, b) => b.xp - a.xp || (a.isMe ? -1 : b.isMe ? 1 : 0));
+  const myRank = live.findIndex((r) => r.isMe) + 1;
   useEffect(() => {
     if (real && myRank && lg.realRank !== myRank) update((s) => (s.league.weekId === lg.weekId ? { ...s, league: { ...s.league, realRank: myRank } } : s));
   }, [real, myRank]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -69,6 +71,7 @@ export function Leagues() {
     }
   });
   const board = useRef<HTMLOListElement>(null);
+  const { shown: rows, gained } = useClimb(board, live, `${lg.weekId}:${lg.tier}`, real != null, view);
   const before = useRef<Map<string, DOMRect> | null>(null);
   const switchView = (v: 'list' | 'cards') => {
     if (v === view) return;
@@ -208,6 +211,7 @@ export function Leagues() {
               <span className={`brank r${rank}`}>{rank <= 3 ? <Ic name="medal" size={24} className={`medal-${rank}`} /> : rank}</span>
               <span className="bavatar"><Avatar value={r.avatar} size={30} /></span>
               <span className="bname">{r.isMe ? (r.name === 'Siz' ? 'Siz' : `${r.name} (siz)`) : r.name}</span>
+              {r.isMe && <ClimbChip n={gained} />}
               <span className="bxp">{r.xp} XP</span>
             </li>
           );

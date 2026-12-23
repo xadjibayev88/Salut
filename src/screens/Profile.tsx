@@ -1,5 +1,6 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { AchIcon } from '../components/Badges';
+import { YearCard } from '../components/YearStory';
 import { LeagueBadge } from '../components/LeagueBadge';
 import { LevelMap } from '../components/LevelMap';
 import { VideoShelf } from '../components/VideoShelf';
@@ -86,6 +87,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         </a>
       )}
 
+      <YearCard />
       <h2 className="section-title">Statistika</h2>
       <div className="pf-stats">
         {[

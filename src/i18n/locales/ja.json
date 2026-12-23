@@ -1864,5 +1864,18 @@
  "Miya mashqi": "脳トレ",
  "Gaplashish": "会話",
  "kun": "日",
- "{0}-daraja / {1}": "レベル{0} / {1}"
+ "{0}-daraja / {1}": "レベル{0} / {1}",
+ "{0} faol kun, {1} XP": "学習日数 {0}日、{1} XP",
+ "{0}-yildagi yo'lingiz": "{0}年の歩み",
+ "+{0} o'rin": "{0}位アップ",
+ "Bu natija sizniki": "これがあなたの成果です",
+ "Eng kuchli oyingiz: {0}, {1} XP.": "一番がんばった月：{0}、{1} XP",
+ "kun o'qidingiz.": "日、学習しました。",
+ "kun o'qidingiz. Eng uzun ketma-ketlik: {0} kun.": "日、学習しました。最長連続：{0}日。",
+ "Shu yil nimalar qilganingizga birga qaraymiz.": "今年の学習を一緒に振り返りましょう。",
+ "so'z bilan tanishdingiz va {0} ta dars tugatdingiz.": "語に出会い、{0}レッスンを終えました。",
+ "Tayyorlanmoqda…": "準備中…",
+ "Ulashish": "シェア",
+ "Yil yakuni": "今年のまとめ",
+ "Tugatilgan dars": "終えたレッスン"
 }

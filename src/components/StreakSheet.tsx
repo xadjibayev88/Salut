@@ -13,9 +13,11 @@ import { Bar, Chevron } from './ui';
 import { Ic } from './Icons';
 import { Mascot3D } from '../mascot3d';
 import { CoinIcon } from './TopBarIcons';
+import { YearCard } from './YearStory';
 
 const MONTHS_UZ = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
 const monthName = (d: Date) => (currentLang() === 'uz' ? MONTHS_UZ[d.getMonth()] : new Intl.DateTimeFormat(currentLang(), { month: 'long' }).format(d));
+export const monthLabel = (m: number) => monthName(new Date(2026, m, 1));
 
 type Mark = 'on' | 'frozen' | '';
 
@@ -119,6 +121,7 @@ export function StreakSheet({ onClose }: { onClose: () => void }) {
           <span><Ic name="flame" size={18} /><b>{state.longestStreak}</b><small>eng uzun seriya</small></span>
           <span><Ic name="shield" size={18} /><b>{state.streakFreezes}</b><small>soyabon bor</small></span>
         </div>
+        <YearCard />
         <GoalCard />
         <MonthGrid />
         <button type="button" className="btn btn-primary btn-lg" onClick={onClose}>Davom etish</button>

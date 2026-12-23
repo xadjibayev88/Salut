@@ -1858,5 +1858,18 @@
  "Miya mashqi": "Машқи мағз",
  "Gaplashish": "Сӯҳбат",
  "kun": "рӯз",
- "{0}-daraja / {1}": "Сатҳи {0} аз {1}"
+ "{0}-daraja / {1}": "Сатҳи {0} аз {1}",
+ "{0} faol kun, {1} XP": "{0} рӯзи фаъол, {1} XP",
+ "{0}-yildagi yo'lingiz": "Роҳи шумо дар соли {0}",
+ "+{0} o'rin": "+{0} ҷой",
+ "Bu natija sizniki": "Ин натиҷаи шумост",
+ "Eng kuchli oyingiz: {0}, {1} XP.": "Моҳи беҳтарини шумо: {0}, {1} XP.",
+ "kun o'qidingiz.": "рӯз хондед.",
+ "kun o'qidingiz. Eng uzun ketma-ketlik: {0} kun.": "рӯз хондед. Дарозтарин силсила: {0} рӯз.",
+ "Shu yil nimalar qilganingizga birga qaraymiz.": "Якҷоя мебинем, ки имсол чӣ кор кардед.",
+ "so'z bilan tanishdingiz va {0} ta dars tugatdingiz.": "калимаро шинохтед ва {0} дарсро тамом кардед.",
+ "Tayyorlanmoqda…": "Тайёр мешавад…",
+ "Ulashish": "Мубодила",
+ "Yil yakuni": "Ҷамъбасти сол",
+ "Tugatilgan dars": "Дарсҳои тамомшуда"
 }
