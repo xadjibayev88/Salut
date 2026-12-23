@@ -1859,5 +1859,18 @@
  "Miya mashqi": "Мээ машыгуусу",
  "Gaplashish": "Сүйлөшүү",
  "kun": "күн",
- "{0}-daraja / {1}": "{0}-деңгээл / {1}"
+ "{0}-daraja / {1}": "{0}-деңгээл / {1}",
+ "{0} faol kun, {1} XP": "{0} активдүү күн, {1} XP",
+ "{0}-yildagi yo'lingiz": "{0}-жылдагы жолуңуз",
+ "+{0} o'rin": "+{0} орун",
+ "Bu natija sizniki": "Бул жыйынтык сиздики",
+ "Eng kuchli oyingiz: {0}, {1} XP.": "Эң күчтүү айыңыз: {0}, {1} XP.",
+ "kun o'qidingiz.": "күн окудуңуз.",
+ "kun o'qidingiz. Eng uzun ketma-ketlik: {0} kun.": "күн окудуңуз. Эң узун серия: {0} күн.",
+ "Shu yil nimalar qilganingizga birga qaraymiz.": "Бул жылы эмне кылганыңызды чогуу карайбыз.",
+ "so'z bilan tanishdingiz va {0} ta dars tugatdingiz.": "сөз менен таанышып, {0} сабак бүтүрдүңүз.",
+ "Tayyorlanmoqda…": "Даярдалууда…",
+ "Ulashish": "Бөлүшүү",
+ "Yil yakuni": "Жыл жыйынтыгы",
+ "Tugatilgan dars": "Бүткөн сабак"
 }

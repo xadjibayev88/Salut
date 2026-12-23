@@ -1856,5 +1856,18 @@
  "Miya mashqi": "Beyin egzersizi",
  "Gaplashish": "Konuş",
  "kun": "gün",
- "{0}-daraja / {1}": "{0}. seviye / {1}"
+ "{0}-daraja / {1}": "{0}. seviye / {1}",
+ "{0} faol kun, {1} XP": "{0} aktif gün, {1} XP",
+ "{0}-yildagi yo'lingiz": "{0} yılındaki yolculuğunuz",
+ "+{0} o'rin": "+{0} sıra",
+ "Bu natija sizniki": "Bu sonuç sizin",
+ "Eng kuchli oyingiz: {0}, {1} XP.": "En güçlü ayınız: {0}, {1} XP.",
+ "kun o'qidingiz.": "gün çalıştınız.",
+ "kun o'qidingiz. Eng uzun ketma-ketlik: {0} kun.": "gün çalıştınız. En uzun seri: {0} gün.",
+ "Shu yil nimalar qilganingizga birga qaraymiz.": "Bu yıl neler yaptığınıza birlikte bakalım.",
+ "so'z bilan tanishdingiz va {0} ta dars tugatdingiz.": "kelimeyle tanıştınız ve {0} ders bitirdiniz.",
+ "Tayyorlanmoqda…": "Hazırlanıyor…",
+ "Ulashish": "Paylaş",
+ "Yil yakuni": "Yılın özeti",
+ "Tugatilgan dars": "Biten ders"
 }

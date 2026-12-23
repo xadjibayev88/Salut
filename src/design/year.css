@@ -1,0 +1,75 @@
+/* Yil yakuni hikoyasi va reytingda ko'tarilish. Faqat transform va opacity; vaqt va egri chiziq MOTION.md dan. */
+:root { --climb-ink: #1a1240; }
+.rw.yr { display: flex; flex-direction: column; align-items: center; overflow: hidden; background: var(--night); outline: none; padding: calc(10px + var(--sat)) 18px calc(18px + var(--sab)); }
+.yr-glow { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--ease); pointer-events: none; }
+.yr-glow.on { opacity: 1; }
+.yr-glow.g0 { background: radial-gradient(95% 52% at 50% 30%, var(--night-a), transparent 74%), radial-gradient(70% 36% at 92% 4%, var(--night-b), transparent 72%); }
+.yr-glow.g1 { background: radial-gradient(95% 50% at 50% 28%, color-mix(in srgb, var(--gold-fill) 42%, transparent), transparent 74%); }
+.yr-glow.g2 { background: radial-gradient(95% 52% at 50% 26%, color-mix(in srgb, var(--night-2) 46%, transparent), transparent 74%); }
+.yr-glow.g3 { background: radial-gradient(95% 52% at 50% 28%, color-mix(in srgb, var(--night-3) 40%, transparent), transparent 74%); }
+.yr-glow.g4 { background: radial-gradient(110% 58% at 50% 24%, var(--night-a), transparent 76%), radial-gradient(80% 40% at 8% 0, color-mix(in srgb, var(--gold-fill) 32%, transparent), transparent 72%), radial-gradient(80% 40% at 96% 8%, var(--night-b), transparent 72%); }
+
+.yr > :is(.yr-top, .yr-stage, .yr-foot) { position: relative; width: min(420px, 100%); }
+.yr-top { flex: none; display: flex; align-items: center; gap: 10px; }
+.yr-steps { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.yr-steps i { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--night-ink) 22%, transparent); overflow: hidden; }
+.yr-steps i::after { content: ''; display: block; height: 100%; border-radius: 3px; background: var(--night-ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform 450ms var(--ease); }
+.yr-steps i.on::after { transform: none; }
+.yr-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--night-ink); }
+
+.yr-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; touch-action: pan-y; }
+.yr-hero { position: relative; flex: none; display: grid; place-items: center; width: 100%; height: clamp(190px, 36vh, 300px); }
+.yr-hero > * { grid-area: 1 / 1; }
+.yr-hero > :last-child { pointer-events: none; }
+.yr-year { display: flex; align-self: start; margin-top: -6px; font: 800 clamp(76px, 25vw, 108px)/1 var(--font-display); letter-spacing: -.04em; color: var(--night-1); opacity: 0; transform: translate3d(0, -24px, 0) scale(.94); transition: opacity 300ms var(--ease), transform 450ms var(--ease); }
+.yr-year.on { opacity: 1; transform: none; }
+.yr-year i { font-style: normal; animation: yr-digit 600ms var(--ease) calc(160ms + var(--i) * 70ms) backwards; }
+@keyframes yr-digit { from { opacity: 0; transform: translate3d(0, 60px, 0); } }
+.yr-text { width: 100%; min-height: 190px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: yr-in 450ms var(--ease); }
+.yr-text p { text-wrap: balance; }
+@keyframes yr-in { from { opacity: 0; transform: translate3d(calc(var(--dir) * 56px), 0, 0); } }
+.yr-num { font: 800 clamp(44px, 15vw, 64px)/1.05 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.yr :is(.yr-num, .yr-sum span).gold { color: var(--gold-fill); }
+.yr :is(.yr-num, .yr-sum span).pink { color: var(--night-3); }
+
+.yr-bars { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 6px; width: min(320px, 100%); height: 84px; margin-top: 6px; }
+.yr-bars i { border-radius: 6px; background: color-mix(in srgb, var(--night-ink) 16%, transparent); transform-origin: 50% 100%; animation: yr-grow 600ms var(--ease) calc(200ms + var(--i) * 40ms) backwards; }
+.yr-bars .has { background: color-mix(in srgb, var(--gold-fill) 52%, transparent); }
+.yr-bars .best { background: var(--gold-fill); }
+@keyframes yr-grow { from { transform: scaleY(0); } }
+.yr-map { width: min(340px, 100%); margin-top: 8px; overflow: visible; }
+.yr-map path { fill: none; stroke-width: 4.4; stroke-linecap: round; }
+.yr-map .off { stroke: color-mix(in srgb, var(--night-ink) 17%, transparent); }
+.yr-map .on { stroke: var(--gold-fill); animation: yr-lit 450ms var(--ease) calc(240ms + var(--i) * 45ms) backwards; }
+@keyframes yr-lit { from { opacity: 0; } }
+.yr-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 4px; }
+.yr-sum span { display: flex; flex-direction: column; gap: 3px; padding: 14px 10px; border-radius: 24px; background: color-mix(in srgb, var(--night-ink) 9%, transparent); color: var(--night-ink); }
+.yr-sum b { font: 800 24px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.yr-sum small { font-size: 13.5px; color: color-mix(in srgb, var(--night-ink) 78%, transparent); }
+.yr-foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 104px; }
+.yr-foot > :first-child { width: 100%; }
+.yr-end { min-height: 44px; padding: 0 20px; border: 0; background: none; color: color-mix(in srgb, var(--night-ink) 82%, transparent); font: 600 15.5px var(--font); }
+@media (max-height: 640px) { .yr-stage { gap: 8px; } .yr-text { min-height: 168px; } .yr-foot { min-height: 96px; } }
+@media (max-height: 600px) { .yr-hero { height: 150px; } .yr-text { min-height: 150px; gap: 8px; } .yr-sum { gap: 8px; } .yr-sum span { padding: 8px 10px; border-radius: 18px; } .yr-bars { height: 64px; } }
+
+/* Karta: profil va seriya oynasida */
+.yr-card { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 12px 16px; border: 0; border-radius: var(--r-card); text-align: left; color: var(--night-ink); font-family: var(--font);
+  background: radial-gradient(80% 160% at 0 0, var(--night-a), transparent 74%), radial-gradient(60% 140% at 100% 100%, var(--night-b), transparent 74%), var(--night); transition: transform 220ms var(--ease); }
+.yr-card:active { transform: scale(.98); }
+.yr-card-n { font: 800 26px/1 var(--font-display); letter-spacing: -.03em; color: var(--gold-fill); }
+.yr-card > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.yr-card > span b { font-size: 16.5px; }
+.yr-card small { font-size: 14px; color: color-mix(in srgb, var(--night-ink) 80%, transparent); }
+.yr-card svg { flex: none; color: inherit; }
+
+/* Reytingda ko'tarilish: qatorim ustda siljiydi, necha o'rin ko'tarilgani yoziladi */
+/* Tor ekranda ball ikkinchi qatorga tushmasin */
+.brow > .bname { min-width: 0; overflow-wrap: anywhere; }
+.brow.me > .bname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 359px) { .brow.me { gap: 8px; } }
+.climbing { position: relative; z-index: 2; }
+.climb-up { flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px; border-radius: 12px; background: var(--gold-fill); color: var(--climb-ink); font: 700 13px/1.2 var(--font); animation: yr-chip 450ms var(--ease) 500ms backwards; }
+@keyframes yr-chip { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.9); } }
+
+html.weak :is(.yr-text, .yr-year i, .yr-bars i, .yr-map .on, .climb-up), html[data-motion='reduce'] :is(.yr-text, .yr-year i, .yr-bars i, .yr-map .on, .climb-up) { animation: none !important; }
+html.weak :is(.yr-glow, .yr-year, .yr-steps i::after), html[data-motion='reduce'] :is(.yr-glow, .yr-year, .yr-steps i::after) { transition: none !important; }

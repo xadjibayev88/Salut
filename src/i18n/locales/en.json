@@ -1857,5 +1857,18 @@
  "Miya mashqi": "Brain workout",
  "Gaplashish": "Talk",
  "kun": "days",
- "{0}-daraja / {1}": "Level {0} of {1}"
+ "{0}-daraja / {1}": "Level {0} of {1}",
+ "{0} faol kun, {1} XP": "Active days: {0}, {1} XP",
+ "{0}-yildagi yo'lingiz": "Your journey in {0}",
+ "+{0} o'rin": "Up {0}",
+ "Bu natija sizniki": "You earned this",
+ "Eng kuchli oyingiz: {0}, {1} XP.": "Your strongest month: {0}, {1} XP.",
+ "kun o'qidingiz.": "days you studied.",
+ "kun o'qidingiz. Eng uzun ketma-ketlik: {0} kun.": "days you studied. Longest run in days: {0}.",
+ "Shu yil nimalar qilganingizga birga qaraymiz.": "Let's look back at what you did this year.",
+ "so'z bilan tanishdingiz va {0} ta dars tugatdingiz.": "words you've met. Lessons finished: {0}.",
+ "Tayyorlanmoqda…": "Preparing…",
+ "Ulashish": "Share",
+ "Yil yakuni": "Year in review",
+ "Tugatilgan dars": "Lessons done"
 }

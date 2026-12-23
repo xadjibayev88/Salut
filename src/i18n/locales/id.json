@@ -1859,5 +1859,18 @@
  "Miya mashqi": "Latihan otak",
  "Gaplashish": "Bicara",
  "kun": "hari",
- "{0}-daraja / {1}": "Level {0} dari {1}"
+ "{0}-daraja / {1}": "Level {0} dari {1}",
+ "{0} faol kun, {1} XP": "{0} hari aktif, {1} XP",
+ "{0}-yildagi yo'lingiz": "Perjalanan Anda di {0}",
+ "+{0} o'rin": "Naik {0}",
+ "Bu natija sizniki": "Ini hasil Anda",
+ "Eng kuchli oyingiz: {0}, {1} XP.": "Bulan terbaik Anda: {0}, {1} XP.",
+ "kun o'qidingiz.": "hari Anda belajar.",
+ "kun o'qidingiz. Eng uzun ketma-ketlik: {0} kun.": "hari Anda belajar. Rentetan terpanjang: {0} hari.",
+ "Shu yil nimalar qilganingizga birga qaraymiz.": "Mari lihat apa yang Anda lakukan tahun ini.",
+ "so'z bilan tanishdingiz va {0} ta dars tugatdingiz.": "kata sudah Anda kenal dan {0} pelajaran selesai.",
+ "Tayyorlanmoqda…": "Menyiapkan…",
+ "Ulashish": "Bagikan",
+ "Yil yakuni": "Rangkuman tahun",
+ "Tugatilgan dars": "Pelajaran selesai"
 }

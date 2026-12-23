@@ -1865,5 +1865,18 @@
  "Miya mashqi": "दिमाग़ी कसरत",
  "Gaplashish": "बातचीत",
  "kun": "दिन",
- "{0}-daraja / {1}": "स्तर {0} / {1}"
+ "{0}-daraja / {1}": "स्तर {0} / {1}",
+ "{0} faol kun, {1} XP": "{0} सक्रिय दिन, {1} XP",
+ "{0}-yildagi yo'lingiz": "{0} में आपका सफ़र",
+ "+{0} o'rin": "+{0} स्थान",
+ "Bu natija sizniki": "यह नतीजा आपका है",
+ "Eng kuchli oyingiz: {0}, {1} XP.": "आपका सबसे अच्छा महीना: {0}, {1} XP.",
+ "kun o'qidingiz.": "दिन आपने पढ़ाई की।",
+ "kun o'qidingiz. Eng uzun ketma-ketlik: {0} kun.": "दिन आपने पढ़ाई की। सबसे लंबा सिलसिला: {0} दिन।",
+ "Shu yil nimalar qilganingizga birga qaraymiz.": "चलिए साथ देखें कि इस साल आपने क्या किया।",
+ "so'z bilan tanishdingiz va {0} ta dars tugatdingiz.": "शब्दों से आप मिले और {0} पाठ पूरे किए।",
+ "Tayyorlanmoqda…": "तैयार हो रहा है…",
+ "Ulashish": "साझा करें",
+ "Yil yakuni": "साल का सार",
+ "Tugatilgan dars": "पूरे हुए पाठ"
 }
