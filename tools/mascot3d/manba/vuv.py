@@ -1,0 +1,2 @@
+import numpy as np,xatlas,time
+z=np.load('v_l.npz');V,F=z['V'],z['F'];t=time.time();a=xatlas.Atlas();a.add_mesh(V.astype('f4'),F.astype('u4'));c=xatlas.ChartOptions();c.max_iterations=1;c.max_cost=4.;p=xatlas.PackOptions();p.resolution=3072;p.padding=6;p.bilinear=True;a.generate(c,p);m,i,uv=a[0];print(a.chart_count,a.width,a.height,a.utilization,len(m),time.time()-t);np.savez('v_u.npz',V=V[m],F=i.astype(int),uv=uv,src=m)
