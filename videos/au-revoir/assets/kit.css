@@ -1,0 +1,37 @@
+/* Voilà! / Go Topic motion kit — MOTION.md §1–§5 tokens (both apps share the palette) */
+@font-face { font-family:"Unbounded"; src:url("fonts/Unbounded-900-latin.woff2") format("woff2"); font-weight:100 900; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family:"Unbounded"; src:url("fonts/Unbounded-900-latin-ext.woff2") format("woff2"); font-weight:100 900; unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family:"Onest"; src:url("fonts/Onest-700-latin.woff2") format("woff2"); font-weight:100 900; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family:"Onest"; src:url("fonts/Onest-700-latin-ext.woff2") format("woff2"); font-weight:100 900; unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family:"Noto Sans KR"; src:url("fonts/NotoSansKR-900-sub.woff2") format("woff2"); font-weight:100 900; }
+:root { --bg:#0B0D24; --bg2:#12153A; --text:#EEF0FF; --muted:#A9A6D6; --violet:#B49CFF; --violet2:#7B5CF0; --pink:#FF8FD0; --pink2:#E0479E; --gold:#FFD23F;
+        --grad:linear-gradient(110deg,#B49CFF 0%,#FF8FD0 100%); --line:rgba(255,255,255,.14); }
+*, *::before, *::after { box-sizing:border-box; }
+html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); }
+#film { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--text); font-family:"Onest",sans-serif; font-weight:600; }
+.glow { position:absolute; border-radius:50%; filter:blur(140px); }
+#g1 { width:1000px; height:1000px; left:-300px; top:-260px; background:#6a4fe0; opacity:.55; }
+#g2 { width:900px; height:900px; right:-320px; top:760px; background:#d0479e; opacity:.42; }
+#g3 { width:700px; height:700px; left:80px; bottom:-380px; background:#7b5cf0; opacity:.35; }
+.scene { position:absolute; inset:0; opacity:0; }
+.scene.first { opacity:1; }
+.disp { font-family:"Unbounded",sans-serif; font-weight:900; letter-spacing:-.02em; line-height:.98; }
+.kr { font-family:"Noto Sans KR",sans-serif; font-weight:900; }
+.grad { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.fr { color:var(--pink); }
+.mask { display:inline-block; overflow:hidden; vertical-align:top; padding:0 .05em .14em; }
+.mask > span { display:inline-block; }
+.glass { background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.22); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+         box-shadow:0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+.pill { display:inline-flex; align-items:center; gap:14px; border-radius:999px; padding:16px 32px; font-size:38px; font-weight:700; white-space:nowrap; }
+.phone { position:absolute; width:560px; height:1212px; border-radius:76px; overflow:hidden; border:14px solid #22264f; background:#f3f1fb; box-shadow:0 70px 160px rgba(0,0,0,.6); }
+.phone img { width:100%; display:block; }
+.cursor { position:absolute; left:0; top:0; width:90px; height:90px; z-index:20; }
+.orb { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff 0%, #FFC4E6 12%, #B49CFF 45%, #7B5CF0 75%, rgba(123,92,240,0) 100%); filter:blur(2px); }
+.fl { position:absolute; color:rgba(180,156,255,.42); font-family:"Unbounded"; font-weight:900; }
+.endcard .icon { position:absolute; left:390px; top:520px; width:300px; height:300px; border-radius:80px; overflow:hidden; box-shadow:0 40px 120px rgba(180,156,255,.45); }
+.endcard .icon img { width:100%; height:100%; display:block; }
+.endcard .name { position:absolute; left:0; right:0; top:880px; text-align:center; font-size:140px; }
+.endcard .line { position:absolute; left:0; right:0; top:1070px; text-align:center; font-size:58px; font-weight:800; }
+.endcard .cta { position:absolute; left:50%; top:1200px; transform:translateX(-50%); background:var(--grad); color:#1b1240; font-size:48px; font-weight:800; padding:24px 52px; }
+.endcard .links { position:absolute; left:0; right:0; top:1360px; text-align:center; font-size:38px; color:var(--muted); line-height:1.5; font-weight:700; }
