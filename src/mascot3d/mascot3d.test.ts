@@ -1,3 +1,4 @@
+import { nextCost } from './player';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -97,5 +98,16 @@ describe('maskot voqealari', () => {
     const zero = { lessons: 0, streak: 0, words: 0, perfect: 0, xp: 0, month: 5 };
     for (const o of OUTFITS) expect(unlocked(o, zero), o.id).toBe(false);
     for (const o of OUTFITS) expect(unlocked(o, { lessons: 1e5, streak: 1e5, words: 1e5, perfect: 1e5, xp: 1e6, month: 0 }), o.id).toBe(true);
+  });
+});
+
+describe('kadr narxi', () => {
+  it('birinchi (yuklash) kadri sekin bo\'lsa ham jonli 3D o\'chmaydi', () => {
+    const avg = [600, 180, 60, 20, 9, 10, 9, 11, 10, 9].reduce((a, ms, i) => nextCost(a, ms, i + 1), 0);
+    expect(avg).toBeLessThan(15);
+  });
+  it('doim sekin telefon aniqlanadi', () => {
+    const avg = Array.from({ length: 14 }, () => 200).reduce((a, ms, i) => nextCost(a, ms, i + 1), 0);
+    expect(avg).toBeGreaterThan(90);
   });
 });

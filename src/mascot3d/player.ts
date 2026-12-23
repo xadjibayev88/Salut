@@ -9,6 +9,14 @@ const REST_S = 5;
 const FPS = 30;
 const SLOW_MS = 26;
 const TOO_SLOW_MS = 90;
+/** Birinchi kadrlarda model va shaderlar videokartaga yuklanadi: ular telefon tezligini ko'rsatmaydi. */
+const WARMUP_FRAMES = 4;
+let drawn = 0;
+/** Kadr narxining silliqlangan o'rtachasi; isish kadrlari hisobga kirmaydi. */
+export function nextCost(avg: number, ms: number, n: number): number {
+  if (n <= WARMUP_FRAMES) return 0;
+  return avg ? avg * 0.85 + ms * 0.15 : ms;
+}
 const REST: Emotion = 'idle';
 
 export type View = {
@@ -156,10 +164,10 @@ function tick(now: number): void {
         stop();
         return;
       }
-      cost = cost ? cost * 0.92 + (performance.now() - a) * 0.08 : performance.now() - a;
+      cost = nextCost(cost, performance.now() - a, ++drawn);
       v.onLive();
     }
-    if (cost > TOO_SLOW_MS) return stop();
+    if (drawn > WARMUP_FRAMES + 8 && cost > TOO_SLOW_MS) return stop();
   } else any = [...views].some((v) => v.visible);
   if (any) raf = requestAnimationFrame(tick);
 }
