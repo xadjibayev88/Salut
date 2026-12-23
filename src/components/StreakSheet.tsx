@@ -1,4 +1,5 @@
 // Seriya oynasi (oylik taqvim, maqsad, mukofot) va haftalik yakun sahnasi. Hammasi haqiqiy xpByDay yozuvlaridan.
+import { Item3D } from './Item3D';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { claimStreakGoal, setStreakGoal, STREAK_GOALS, streakActiveToday, streakGoalClaimed, type WeekRecap } from '../engine/game';
@@ -10,7 +11,6 @@ import { useStore } from '../state/store';
 import { cbSound } from './Celebrate';
 import { CountUp } from './CountUp';
 import { Bar, Chevron } from './ui';
-import { Ic } from './Icons';
 import { Mascot3D } from '../mascot3d';
 import { CoinIcon } from './TopBarIcons';
 import { YearCard } from './YearStory';
@@ -118,8 +118,8 @@ export function StreakSheet({ onClose }: { onClose: () => void }) {
           <Mascot3D size={140} emotion={active ? 'proud' : 'motivating'} />
         </div>
         <div className="st-facts">
-          <span><Ic name="flame" size={18} /><b>{state.longestStreak}</b><small>eng uzun seriya</small></span>
-          <span><Ic name="shield" size={18} /><b>{state.streakFreezes}</b><small>soyabon bor</small></span>
+          <span><Item3D name="flame" size={36} /><b>{state.longestStreak}</b><small>eng uzun seriya</small></span>
+          <span><Item3D name="umbrella" size={36} /><b>{state.streakFreezes}</b><small>soyabon bor</small></span>
         </div>
         <YearCard />
         <GoalCard />

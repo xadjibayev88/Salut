@@ -176,3 +176,6 @@ html[data-theme] {
   --lime: var(--gold-fill);
   --lime-ink: #3a2600;
 }
+
+/* Sovg'a qutisi sahnasi (kunduz va tunda bir xil: tungi fon, oltin — mukofot nuri) */
+:root { --gift-night: #0D0923; --gift-mid: #33237F; --gift-gold: #FFC53D; --gift-ink: #FFFFFF; --t-gift: 640ms; }

@@ -1,3 +1,4 @@
+import { Item3D, type Item3DName } from '../components/Item3D';
 import { currentLang, LANGUAGES, type Lang } from '../i18n';
 import { chooseLanguage } from '../i18n/choose';
 import { useState } from 'react';
@@ -10,7 +11,7 @@ import { Ic, type IconName } from '../components/Icons';
 import type { Cefr } from '../data/course';
 
 /** Ilova haqida qisqa tanishtiruv kartalari. */
-const FEATURES: { icon: IconName; title: string; text: string; c1: string; c2: string }[] = [
+const FEATURES: { icon: Item3DName; title: string; text: string; c1: string; c2: string }[] = [
   { icon: 'compass', title: 'Darslar xaritasi', text: "A1 dan C2 gacha 50 ta liniya: bekatma-bekat o'tib, yulduz yig'asiz.", c1: '#7FE3FF', c2: '#B49CFF' },
   { icon: 'chat', title: 'Vivi AI — jonli ustoz', text: "Ovozli va matnli suhbat, xatolar tahlili. Gemini Live bilan real vaqtda (Super).", c1: '#B49CFF', c2: '#FF8FD0' },
   { icon: 'trophy', title: 'Turnir va seriya', text: "Har hafta 20 kishilik guruh: Kurtak ligasidan Afsonagacha ko'tariling.", c1: '#FFD23F', c2: '#FF6B9A' },
@@ -148,7 +149,7 @@ export function Onboarding() {
             {FEATURES.map((f, i) => (
               <div key={f.title} className="ob-feature" style={{ ['--c1' as string]: f.c1, ['--c2' as string]: f.c2, ['--i' as string]: i }}>
                 <span className="ob-f-ico">
-                  <Ic name={f.icon} size={26} />
+                  <Item3D name={f.icon} size={52} />
                 </span>
                 <span>
                   <b>{f.title}</b>

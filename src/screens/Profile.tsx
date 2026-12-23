@@ -1,3 +1,4 @@
+import { Item3D } from '../components/Item3D';
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { AchIcon } from '../components/Badges';
 import { YearCard } from '../components/YearStory';
@@ -91,12 +92,12 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       <h2 className="section-title">Statistika</h2>
       <div className="pf-stats">
         {[
-          [<Ic name="flame" size={22} />, state.streak, 'Kunlik seriya', '#f59e0b'],
-          [<Ic name="star" size={22} />, state.xp, 'Jami XP', '#eab308'],
-          [<Ic name="book" size={22} />, words, "O'rganilgan so'z", '#6366f1'],
-          [<Ic name="medal" size={22} />, state.longestStreak, 'Eng uzun seriya', '#f97316'],
-          [<Ic name="shield" size={22} />, state.perfectLessons, 'Xatosiz dars', '#ef4444'],
-          [<LeagueBadge tier={state.league.tier} size={26} />, LEAGUES[state.league.tier].name, 'Turnir ligasi', '#22c55e'],
+          [<Item3D name={state.streak > 0 ? 'flame' : 'flame-off'} size={40} />, state.streak, 'Kunlik seriya', '#f59e0b'],
+          [<Item3D name="star" size={40} />, state.xp, 'Jami XP', '#eab308'],
+          [<Item3D name="book" size={40} />, words, "O'rganilgan so'z", '#6366f1'],
+          [<Item3D name="medal" size={40} />, state.longestStreak, 'Eng uzun seriya', '#f97316'],
+          [<Item3D name="check" size={40} />, state.perfectLessons, 'Xatosiz dars', '#ef4444'],
+          [<LeagueBadge tier={state.league.tier} size={40} />, LEAGUES[state.league.tier].name, 'Turnir ligasi', '#22c55e'],
         ].map(([ico, val, label, c]) => (
           <div key={String(label)} className="pf-stat" style={{ ['--c' as string]: String(c) }}>
             <span className="pf-stat-ico">{ico}</span>
@@ -141,7 +142,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
 
       <Folder
         className="ach-folder"
-        icon={<Ic name="trophy" size={22} />}
+        icon={<Item3D name="trophy" size={42} />}
         title="Yutuqlar"
         summary={`${ACHIEVEMENTS.filter((a) => state.achievements[a.id]).length} / ${ACHIEVEMENTS.length} ochilgan`}
       >

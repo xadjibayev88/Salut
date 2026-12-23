@@ -1,3 +1,4 @@
+import { Item3D } from '../components/Item3D';
 import { createPortal } from 'react-dom';
 import { LeagueBadge } from '../components/LeagueBadge';
 import { Seg } from '../components/ui';
@@ -148,7 +149,7 @@ export function Leagues() {
       <StreakRepair compact />
       <Folder
         className="quests-folder"
-        icon={<Ic name="target" size={22} />}
+        icon={<Item3D name="target" size={42} />}
         title="Kunlik vazifalar"
         summary={`${quests.done}/${quests.total} bajarildi · hammasiga +${quests.bonus} tanga`}
       >

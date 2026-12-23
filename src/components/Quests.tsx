@@ -1,4 +1,5 @@
 // Kunlik vazifalar kartasi va uzilgan seriyani tiklash taklifi.
+import { Item3D } from './Item3D';
 import { useState } from 'react';
 import { Ic } from './Icons';
 import { QuestIcon } from './Badges';
@@ -54,7 +55,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
               <span className="quest-ok"><Ic name="check" size={18} /></span>
             ) : (
               <button type="button" className="quest-claim" disabled={!done} onClick={(e) => claim(q.id, e.currentTarget)} aria-label={`Sovg'ani olish: ${q.reward} tanga`}>
-                <Ic name="gift" size={15} /> {q.reward}
+                <Item3D name="gift" size={24} /> {q.reward}
               </button>
             )}
           </div>
@@ -62,7 +63,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
       })}
       {!d.claimed.includes('all') && (
         <button type="button" className="quest-bonus" disabled={!allDone} onClick={(e) => claim('all', e.currentTarget)}>
-          <Ic name="trophy" size={18} />{allDone ? `Hammasi bajarildi — +${QUESTS_BONUS} tanga olish` : `Uchalasini bajarsangiz — +${QUESTS_BONUS} tanga`}
+          <Item3D name="trophy" size={28} />{allDone ? `Hammasi bajarildi — +${QUESTS_BONUS} tanga olish` : `Uchalasini bajarsangiz — +${QUESTS_BONUS} tanga`}
         </button>
       )}
       {toast && <div className="toast">{toast}</div>}
@@ -77,7 +78,7 @@ export function StreakRepair({ compact = false }: { compact?: boolean }) {
   const can = premium || state.gems >= STREAK_REPAIR_COST;
   return (
     <div className={`streak-repair ${compact ? 'compact' : ''}`}>
-      <span className="sr-icon"><Ic name="flame" size={26} /></span>
+      <span className="sr-icon"><Item3D name="flame-off" size={44} /></span>
       <div>
         <b>{state.lostStreak.value} kunlik seriya uzildi</b>
         <small className="muted">{compact ? `2 kun ichida tiklang${premium ? ' · bepul' : ''}` : `Ikki kun ichida tiklash mumkin${premium ? ' — Super uchun bepul' : ''}.`}</small>
