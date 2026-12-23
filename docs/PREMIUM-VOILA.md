@@ -20,7 +20,6 @@ Branch: `feature/premium-voila`. Serverga chiqarilmagan.
 | Hisob | parol almashtirish va tiklash, boshqa qurilmalardan chiqish, ma'lumotni JSON qilib olish, bugungi AI hisobi |
 | Mukofot | Vivi garderobi: liboslar faqat o'quv natijasi bilan ochiladi |
 | Barqarorlik | xato sahifasi, ochilish ekrani, kuchsiz telefon darajalari (`src/engine/perf.ts`) |
-| Studiya | `#/studio`: barcha emotsiya, libos, tezlik, fon, o'tish va GLB ichini ko'rish |
 
 ## Baza
 

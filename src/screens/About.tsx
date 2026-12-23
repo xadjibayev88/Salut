@@ -101,7 +101,6 @@ export function About() {
             Foydalanish shartlari
           </a>
         </p>
-        <a className="btn btn-ghost btn-lg" href="#/studio"><Ic name="film" size={20} /> Vivi animatsiya studiyasi</a>
         <p className="muted small">Versiya {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</p>
       </section>
     </div>
