@@ -1,6 +1,6 @@
 // Do'stlar: server bilan aloqa, taklif havolasi va umumiy holat (seriya oynasi, yuqori panel nuqtasi).
 import { useSyncExternalStore } from 'react';
-import { inTelegram, tgWebApp } from './telegram';
+import { chatLink, openTgLink } from './share';
 
 export interface Friend { id: number; name: string; avatar: string; streak: number; best: number; today: boolean; together: number; needsHelp: boolean; called: boolean; gifted: boolean }
 export interface FriendsData { code: string; bot: string | null; max: number; cost: number; friends: Friend[]; gifts: { id: number; name: string }[]; calls: { id: number; name: string }[] }
@@ -60,11 +60,9 @@ export const inviteLink = (d: Pick<FriendsData, 'code' | 'bot'>, origin = locati
 /** Ulashish: Telegram ichida — chat tanlash oynasi, telefonda — tizim oynasi, aks holda Telegram'ning ulashish sahifasi. */
 export async function shareInvite(d: Pick<FriendsData, 'code' | 'bot'>, text: string): Promise<void> {
   const url = inviteLink(d);
-  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-  const tg = tgWebApp() as { openTelegramLink?: (u: string) => void } | null;
-  if (inTelegram() && tg?.openTelegramLink) return tg.openTelegramLink(tgUrl);
+  if (openTgLink(chatLink(url, text))) return;
   if (navigator.share) return navigator.share({ text, url }).catch(() => undefined);
-  window.open(tgUrl, '_blank', 'noopener');
+  window.open(chatLink(url, text), '_blank', 'noopener');
 }
 
 const INVITE = 'friends.invite';

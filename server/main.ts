@@ -16,6 +16,7 @@ import { clearCookie, createSessionToken, currentAiSubject, currentUserId, delet
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
 import { adminChats, bot, botUsername, createLinkCode, startBot } from './bot.ts';
 import { friendRoutes } from './friend-routes.ts';
+import { shareFile, shareRoute } from './share.ts';
 import { reminderState, setReminders } from './retention.ts';
 import { decideReview, myReview, pendingReviews, publicReviews, recentPurchases, stats, submitReview } from './social.ts';
 import { aiConfigProblems, loadAiRuntimeConfig } from './ai-config.ts';
@@ -164,6 +165,7 @@ function ludoAct(a: unknown, pid: unknown, token: unknown, v: unknown): boolean 
   }
 }
 
+const SHARE_APP = 'Voilà!';
 const SECURITY: Record<string, string> = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
@@ -910,6 +912,22 @@ const liveTokenRoute = createLiveTokenRoute({
   voice: GOOGLE_TTS_VOICE,
   respond: json,
 });
+const share = shareRoute({
+  app: SHARE_APP, json, readBody, originOk,
+  userOf: currentUserId,
+  limited: (req) => take('friends', clientIp(req)),
+  tgUser: (req) => {
+    try {
+      const init = String(req.headers['x-tg-init'] ?? '');
+      return init && env.TELEGRAM_BOT_TOKEN ? verifyTelegramWebApp(init, env.TELEGRAM_BOT_TOKEN).id : null;
+    } catch {
+      return null; // eskirgan yoki soxta — hisobga ulangan Telegram ishlatiladi
+    }
+  },
+  origin: publicOrigin,
+  token: () => env.TELEGRAM_BOT_TOKEN ?? '',
+  botName: botUsername,
+});
 const social = friendRoutes({
   json, readBody, originOk,
   userOf: currentUserId,
@@ -918,7 +936,7 @@ const social = friendRoutes({
   notifyCall: (to, from) => void bot()?.notifyCall(to, from),
   reminders: { get: reminderState, set: setReminders },
 });
-const routes = Object.freeze({ ...routeHandlers, ...social, ...consentRouteHandlers, ...gatedAiRoutes });
+const routes = Object.freeze({ ...routeHandlers, ...social, ...share, ...consentRouteHandlers, ...gatedAiRoutes });
 
 // ---------- Statik fayllar ----------
 async function serveStatic(req: IncomingMessage, res: ServerResponse) {
@@ -1012,6 +1030,11 @@ const server = createServer((req, res) => {
   }
   if (path.startsWith('/api/')) return json(res, 404, { message: 'topilmadi' });
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { message: 'method' });
+  const shared = path.startsWith('/share/') ? shareFile(path, { origin: publicOrigin(req), app: SHARE_APP, bot: botUsername() || null }) : null;
+  if (shared) {
+    res.writeHead(200, { ...SECURITY, 'content-type': shared.type, 'cache-control': 'public, max-age=86400' });
+    return void res.end(req.method === 'HEAD' ? undefined : shared.body);
+  }
   // Reklama ID'lari Railway Variables'dan (ADMOB_*): berilmasa — public/ads-config.js va public/app-ads.txt ishlaydi.
   const adsText = path === '/ads-config.js' ? adsConfigScript(env, 'SALUT_ADS') : path === '/app-ads.txt' ? appAdsTxt(env) : null;
   if (adsText !== null) {

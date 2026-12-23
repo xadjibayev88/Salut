@@ -1,4 +1,7 @@
 // "Biz haqimizda": ilova haqida, ijtimoiy tarmoqlar va do'stlarga ulashish.
+import { appLink, chatLink, openTgLink, shareLink } from '../engine/share';
+import { inTelegramWebView } from '../engine/telegram';
+import { translateText } from '../i18n';
 import { VideoShelf } from '../components/VideoShelf';
 import { useState } from 'react';
 import { Ic, type IconName } from '../components/Icons';
@@ -18,22 +21,11 @@ export function About() {
   const url = cfg.shareUrl?.trim() || `${location.origin}${location.pathname}`;
   const [copied, setCopied] = useState(false);
 
+  // Telegram ichida do'stga bot havolasi boradi (ilova o'sha yerda ochiladi), boshqa joyda — sayt.
   const share = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Voilà!', text: SHARE_TEXT, url });
-        return;
-      }
-    } catch {
-      return; // foydalanuvchi bekor qildi
-    }
-    try {
-      await navigator.clipboard.writeText(`${SHARE_TEXT}\n${url}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      window.prompt('Havolani nusxalang:', url);
-    }
+    if ((await shareLink(translateText(SHARE_TEXT) ?? SHARE_TEXT, inTelegramWebView() ? appLink() : url)) !== 'copied') return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
   };
 
   const links = [
@@ -66,7 +58,7 @@ export function About() {
       <button type="button" className="btn btn-primary btn-lg share-btn" onClick={share}>
         <Ic name={copied ? 'check' : 'share'} size={20} /> {copied ? 'Havola nusxalandi' : "Ilovani do'stlarga ulashish"}
       </button>
-      <a className="btn btn-ghost btn-lg share-tg" href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(SHARE_TEXT)}`} target="_blank" rel="noreferrer">
+      <a className="btn btn-ghost btn-lg share-tg" href={chatLink(url, SHARE_TEXT)} onClick={(e) => { if (openTgLink(chatLink(appLink(), translateText(SHARE_TEXT) ?? SHARE_TEXT))) e.preventDefault(); }} target="_blank" rel="noreferrer">
         <Ic name="send" size={20} /> Telegram'da ulashish
       </a>
 
