@@ -1,5 +1,5 @@
+import { Item3D } from '../components/Item3D';
 import { useState } from 'react';
-import { Ic } from '../components/Icons';
 import { CoinIcon } from '../components/TopBarIcons';
 import { FishIcon } from '../components/TopBarIcons';
 import { buyXpBoost, XP_BOOST_COST, XP_BOOST_MINUTES, buyFreeze, buyHeartRefill, FREEZE_COST, HEART_REFILL_COST, MAX_FREEZES, MAX_HEARTS, msToNextHeart } from '../engine/game';
@@ -54,7 +54,7 @@ export function Shop() {
           },
           {
             id: 'xp',
-            icon: <Ic name="bolt" size={30} />,
+            icon: <Item3D name="bolt" size={46} />,
             name: 'Ikki barobar XP',
             desc: `${XP_BOOST_MINUTES} daqiqa davomida har bir dars va suhbat uchun 2x XP. Turnirda tez ko'tarilish uchun.`,
             price: XP_BOOST_COST,
@@ -68,7 +68,7 @@ export function Shop() {
           },
           {
             id: 'freeze',
-            icon: <Ic name="shield" size={30} />,
+            icon: <Item3D name="umbrella" size={46} />,
             name: 'Seriya soyaboni',
             desc: 'Bir kun dars qilmasangiz ham kunlik seriyangiz saqlanib qoladi.',
             price: FREEZE_COST,

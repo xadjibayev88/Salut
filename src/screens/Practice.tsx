@@ -1,3 +1,4 @@
+import { Item3D } from '../components/Item3D';
 import { ALL_LESSONS } from '../data/course';
 import { FlipSheet } from '../components/FlipSheet';
 import { Ic } from '../components/Icons';
@@ -124,13 +125,13 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
       </button>
       <div className="pr-grid">
         <button type="button" className="pr-tile" style={{ ['--c' as string]: '#5A63F0', ['--c2' as string]: '#22D3BC' }} disabled={disabled || mistakes === 0} onClick={() => onStart({ kind: 'practice', mode: 'mistakes' })}>
-          <span className="pr-tile-icon"><Ic name="target" size={30} /></span>
+          <span className="pr-tile-icon"><Item3D name="target" size={54} /></span>
           {mistakes > 0 && <span className="pr-badge">{mistakes}</span>}
           <b>Xatolar ustida ishlash</b>
           <small>{mistakes ? `${mistakes} ta xato kutmoqda` : "Hozircha xato yo'q"}</small>
         </button>
         <button type="button" className="pr-tile" style={{ ['--c' as string]: '#7B2FE0', ['--c2' as string]: '#4F7CF7' }} disabled={disabled || !ttsSupported()} onClick={() => onStart({ kind: 'practice', mode: 'listening' })}>
-          <span className="pr-tile-icon"><Ic name="headphones" size={30} /></span>
+          <span className="pr-tile-icon"><Item3D name="headphones" size={54} /></span>
           <b>Tinglash mashqi</b>
           <small>{ttsSupported() ? "Quloqni fransuz nutqiga o'rgating" : "Brauzeringiz ovozni qo'llamaydi"}</small>
         </button>
