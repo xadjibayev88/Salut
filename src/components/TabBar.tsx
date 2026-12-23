@@ -30,23 +30,26 @@ function Label({ text }: { text: string }) {
 export function TabBar<T extends string>({ tabs, active, onSelect }: { tabs: readonly TabItem<T>[]; active: T; onSelect: (id: T) => void }) {
   const index = tabs.findIndex((t) => t.id === active);
   return (
-    <nav className="ui-dock" aria-label="Bo'limlar" style={{ '--tabs': tabs.length, '--i': Math.max(0, index) } as CSSProperties}>
-      <span className={`ui-dock-pill ${index < 0 ? 'off' : ''}`} aria-hidden="true"><i /></span>
-      {tabs.map((t, i) => (
-        <button
-          key={t.id}
-          type="button"
-          className={`ui-tab ${i === index ? 'on' : ''}`}
-          onClick={() => {
-            haptic('light');
-            onSelect(t.id);
-          }}
-          aria-current={i === index ? 'page' : undefined}
-        >
-          <span className="ui-tab-ico">{t.icon(i === index)}</span>
-          <Label text={t.label} />
-        </button>
-      ))}
-    </nav>
+    <>
+      <i className="ui-dock-fade" aria-hidden="true" />
+      <nav className="ui-dock" aria-label="Bo'limlar" style={{ '--tabs': tabs.length, '--i': Math.max(0, index) } as CSSProperties}>
+        <span className={`ui-dock-pill ${index < 0 ? 'off' : ''}`} aria-hidden="true"><i /></span>
+        {tabs.map((t, i) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`ui-tab ${i === index ? 'on' : ''}`}
+            onClick={() => {
+              haptic('light');
+              onSelect(t.id);
+            }}
+            aria-current={i === index ? 'page' : undefined}
+          >
+            <span className="ui-tab-ico">{t.icon(i === index)}</span>
+            <Label text={t.label} />
+          </button>
+        ))}
+      </nav>
+    </>
   );
 }

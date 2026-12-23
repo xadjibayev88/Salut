@@ -45,7 +45,9 @@ html:is(.weak, [data-motion='reduce']) .ic3.live > i { animation: none; }
 .ui-tab.on { color: #fff; }
 .ui-tab-ico { display: grid; place-items: center; height: 26px; }
 @media (max-width: 380px) { .ui-dock-pill > i { margin: 0; border-radius: 24px; } .ui-tab small { font-size: 10.5px; } }
-html.kb-open .ui-dock { visibility: hidden; }
+/* Menyu ostidan kontent ko'rinib qolmaydi: sahifa rangi pastga qarab quyuqlashadi */
+.ui-dock-fade { position: fixed; z-index: 33; left: 0; right: 0; bottom: 0; height: calc(var(--dock-all) + 20px); pointer-events: none; background: linear-gradient(180deg, transparent, var(--bg) 58%); }
+html.kb-open :is(.ui-dock, .ui-dock-fade) { visibility: hidden; }
 
 .back-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 6px 0 0 12px; padding: 4px 16px 4px 4px; border: 0; border-radius: 22px; background: none; color: var(--text); font: 700 15px var(--font); }
 .back-pill-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--primary-tint); color: var(--primary); }
@@ -65,7 +67,7 @@ html.tg-back .back-pill { display: none; }
 .sidebar .logo { font: 700 22px/1 var(--font-display); color: var(--text); background: none; -webkit-text-fill-color: currentColor; }
 .nav-item { border: 0; border-radius: var(--r-item); color: var(--muted); font: 600 16px/1.2 var(--font); text-transform: none; letter-spacing: 0; background: none; box-shadow: none; }
 .nav-item.active { background: var(--primary-tint); color: var(--primary); }
-@media (min-width: 900px) { .ui-dock { display: none; } .content { padding-bottom: 40px; } }
+@media (min-width: 900px) { :is(.ui-dock, .ui-dock-fade) { display: none; } .content { padding-bottom: 40px; } }
 
 /* ---------- Qidiruv ---------- */
 .find { position: fixed; inset: 0; z-index: 950; display: flex; flex-direction: column; background: var(--bg); }

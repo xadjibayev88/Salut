@@ -230,4 +230,8 @@ export function initI18n(): Promise<void> {
 }
 
 export const currentLang = () => current;
+
+/** Sana va hafta kunlari tili: brauzerda qirg'iz, qozoq yoki tojik taqvimi bo'lmasa, inglizcha emas, ruscha nomlar chiqadi. */
+export const dateLang = (): string =>
+  ['ky', 'kk', 'tg'].includes(current) && !Intl.DateTimeFormat.supportedLocalesOf([current]).length ? 'ru' : current;
 export const LANG_EVENT = EVENT;
