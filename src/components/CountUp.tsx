@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { countValue, uiMotionAllowed as motionAllowed } from '../engine/motion';
 
+/** Tor joy uchun: 12480 → 12.4K, 1250000 → 1.2M (pastga yaxlitlanadi). */
+export const shortNum = (n: number) => (n < 10_000 ? String(n) : n < 1_000_000 ? `${n < 100_000 ? Math.floor(n / 100) / 10 : Math.floor(n / 1000)}K` : `${Math.floor(n / 100_000) / 10}M`);
+
 /** Raqam o'zgarganda eski qiymatdan yangisiga «sanab» chiqadi (Count up). */
-export function CountUp({ value, ms = 700 }: { value: number; ms?: number }) {
-  const [shown, setShown] = useState(value);
-  const fromRef = useRef(value);
-  const shownRef = useRef(value);
+export function CountUp({ value, ms = 700, from: start, short = false }: { value: number; ms?: number; short?: boolean; /** Ochilganda shu sondan sanab chiqadi. */ from?: number }) {
+  const init = start !== undefined && motionAllowed() ? start : value;
+  const [shown, setShown] = useState(init);
+  const fromRef = useRef(init);
+  const shownRef = useRef(init);
   const [bump, setBump] = useState(0);
 
   useEffect(() => {
@@ -33,7 +37,7 @@ export function CountUp({ value, ms = 700 }: { value: number; ms?: number }) {
 
   return (
     <span className={`count-up ${bump ? 'bumped' : ''}`} key={bump}>
-      {shown}
+      {short ? shortNum(shown) : shown}
     </span>
   );
 }

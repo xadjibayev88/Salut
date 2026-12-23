@@ -53,7 +53,7 @@ export function PullToRefresh({ onRefresh, disabled = false }: { onRefresh: () =
     const onStart = (e: TouchEvent) => {
       if (busy.current || window.scrollY > 0 || e.touches.length !== 1) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest('.modal-back, .sheet, .bottombar, input, textarea, [data-no-ptr]')) return;
+      if (target?.closest('.modal-back, .sheet, .ui-dock, input, textarea, [data-no-ptr]')) return;
       start.current = { y: e.touches[0].clientY, x: e.touches[0].clientX };
     };
     const onMove = (e: TouchEvent) => {

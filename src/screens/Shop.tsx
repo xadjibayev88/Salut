@@ -28,7 +28,7 @@ export function Shop() {
   };
 
   return (
-    <div className="page">
+    <div className="page ui-stagger">
       <h1 className="page-title">Do'kon</h1>
       <SuperPage />
       <div className="gem-balance">

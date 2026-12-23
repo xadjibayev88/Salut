@@ -1,0 +1,36 @@
+/* Umumiy qismlar (components/ui.tsx): halqa, chiziq, segment, kichik tugma, bo'sh holat, yuklanish. */
+.ui-card { padding: 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); color: var(--text); }
+.ui-ibtn { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--text); }
+.ui-row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ui-chev { flex: none; color: var(--muted); }
+.ui-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px; text-align: center; }
+.ui-ring { position: relative; flex: none; display: inline-grid; place-items: center; }
+.ui-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ui-ring circle { fill: none; stroke-linecap: round; }
+.ui-ring .bg { stroke: var(--line); }
+.ui-ring .fg { stroke: var(--primary); }
+.ui-ring.gold .fg { stroke: var(--gold); }
+.ui-ring-in { position: relative; display: grid; place-items: center; font-size: 16px; }
+.ui-ring.gold .ui-ring-in { color: var(--gold); }
+.ui-bar { display: block; height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.ui-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--fill); transform-origin: 0 50%; }
+.ui-bar.gold > i { background: var(--gold); }
+.ui-bar.light > i { background: #fff; }
+.ui-seg { position: relative; display: flex; padding: 4px; border-radius: 26px; background: var(--surface-2); overflow-x: auto; scrollbar-width: none; }
+.ui-seg::-webkit-scrollbar { display: none; }
+.ui-seg > i { position: absolute; top: 4px; bottom: 4px; left: 0; width: var(--w, 0); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-1); transform: translateX(var(--x, 4px)); }
+html[data-theme='dark'] .ui-seg { background: rgba(244, 241, 255, .07); }
+html[data-theme='dark'] .ui-seg > i { background: #33296b; }
+.ui-seg button { position: relative; flex: 1 0 auto; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 8px; border: 0; background: none; color: var(--muted); font: 600 14.5px/1.15 var(--font); }
+.ui-seg button.on { color: var(--primary); font-weight: 700; }
+.ui-seg.tight button { padding-inline: 5px; font-size: 13.5px; }
+.ui-seg.tight button svg { display: none; }
+.ui-seg.sm button { min-height: 36px; font-size: 13.5px; padding: 4px 14px; }
+.ui-skel { position: relative; display: grid; gap: 14px; padding: 16px; }
+.ui-skel > span { height: 66px; border-radius: 24px; background: var(--surface-2); }
+.ui-skel > span:first-child { height: 150px; }
+.ui-skel-vivi { position: absolute; left: 50%; top: 84px; margin-left: -66px; }
+.ui-crest { position: relative; display: inline-grid; place-items: center; flex: none; }
+.ui-crest > b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; line-height: 0; }
+.ui-crest > i { position: absolute; right: 2%; bottom: 2%; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); color: var(--muted); box-shadow: var(--shadow-1); }
+.ui-crest svg { display: block; overflow: visible; }

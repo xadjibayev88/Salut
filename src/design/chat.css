@@ -1,5 +1,5 @@
 /* AI repetitor: matnli chat, ovozli bo'lim va qo'ng'iroq, yordamchi. */
-.tutor-chat { display: flex; flex-direction: column; height: calc(100dvh - 220px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-width: 640px; width: 100%; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+.tutor-chat { display: flex; flex-direction: column; height: calc(100dvh - 220px - var(--sat) - var(--sab)); max-width: 640px; width: 100%; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
 .tutor-head { display: flex; align-items: center; gap: 10px; padding: 6px 0 10px; }
 .tutor-live { flex: none; display: grid; place-items: center; }
 .tutor-title { flex: 1; min-width: 0; }
@@ -41,7 +41,7 @@
 .tutor-note { margin: 0; padding: 8px 0 0; font: 500 14px/1.45 var(--font); color: var(--muted); text-align: center; }
 .tutor-mode-toggle { width: min(320px, calc(100% - 32px)); margin: 6px auto 0; }
 .tutor-wrap { padding: 0; gap: 8px; }
-.tutor-mode .content { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+.tutor-mode .content { padding-bottom: calc(90px + var(--sab)); }
 
 .sheet.chats { align-items: stretch; text-align: left; }
 .chats-head { display: flex; align-items: center; gap: 10px; }

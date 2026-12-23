@@ -1,46 +1,75 @@
-/* Yuqori panel, pastki menyu, yon menyu, qidiruv. */
-.main > .topbar, .topbar {
-  position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 6px; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; box-sizing: border-box;
-  background: var(--glass); border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+/* Yuqori panel (hamyon), pastki menyu, yon menyu, qidiruv. */
+.ui-top {
+  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 6px;
+  min-height: calc(var(--top-h) + var(--sat)); padding: calc(var(--sat) + 8px) var(--side) 8px;
 }
-.topbar .stat {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px; border: 0; border-radius: 99px; background: none; box-shadow: none; color: var(--text);
-  font: 700 16px/1 var(--font); font-variant-numeric: tabular-nums;
+.ui-top::before { content: ''; position: absolute; inset: 0 0 -10px; z-index: -1; background: linear-gradient(180deg, var(--bg) 72%, transparent); pointer-events: none; }
+.ui-top-flag { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; }
+.ui-top-flag .tbi { width: 30px; height: 30px; }
+.ui-top-find { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); }
+.ui-wallet { display: flex; margin-left: auto; align-items: center; gap: 12px; }
+.ui-w {
+  position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px 0 2px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface); color: var(--text); font: 800 13px/1 var(--font-display); font-variant-numeric: tabular-nums; box-shadow: var(--shadow-1);
 }
-.topbar .stat.flag { padding: 0; width: 44px; justify-content: center; }
-.topbar .stat.streak { margin-left: auto; }
-.topbar-find { order: 9; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); }
-.rightbar .topbar { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 8px 0; }
+.ui-w::after { content: ''; position: absolute; inset: -5px -4px; } /* bosish joyi 44px dan kam emas */
+/* Matn ichidagi belgi: 3D shakl mayda bo'lib qolmasin. */
+.tbi.ic3 { width: 1.6em; height: 1.6em; margin: -.25em 0; vertical-align: -.45em; }
+.ui-w .ic3 { width: 36px; height: 36px; margin: -3px 0 -1px -9px; }
+.ui-w.streak:not(.on) { color: var(--muted); }
+.ui-w.streak.on, .ui-w.boost { color: var(--gold); }
+.ui-w.heart.empty { flex-direction: row; color: var(--danger); }
+.ui-inf { flex: none; }
+@media (max-width: 420px) { .ui-wallet { gap: 10px; } .ui-wallet.boosted { gap: 9px; } .boosted .ui-w { padding-right: 8px; gap: 3px; font-size: 12px; } .boosted .ic3 { width: 32px; height: 32px; } }
 
-.bottombar {
-  position: fixed; z-index: 70; left: 50%; right: auto; bottom: calc(10px + env(safe-area-inset-bottom)); translate: -50% 0; width: min(calc(100% - 20px), 520px); height: 68px; padding: 6px; box-sizing: border-box;
-  display: grid; grid-template-columns: repeat(var(--tabs), 1fr); align-items: stretch; gap: 0; border: 1px solid var(--glass-edge); border-radius: 30px; background: var(--glass); box-shadow: var(--shadow-2);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+/* 3D belgi: bitta kadr yoki 28 kadrli lenta. Lenta bir marta o'ynaydi va birinchi kadrga o'xshash oxirgi kadrda to'xtaydi. */
+.tbi.ic3 { position: relative; flex: none; overflow: hidden; filter: drop-shadow(0 2px 3px rgba(26, 18, 64, .2)); }
+.ic3 > i { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
+.ic3.live > i { width: 2800%; animation: ic3-play 1.1s steps(27) .35s 1 both; }
+.ui-w.gems .ic3.live > i { animation-delay: .5s; }
+.ui-w.heart .ic3.live > i { animation-delay: .65s; }
+@keyframes ic3-play { to { transform: translate3d(-96.42857%, 0, 0); } }
+html:is(.weak, [data-motion='reduce']) .ic3.live > i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ic3.live > i { animation: none; } }
+
+.ui-dock {
+  position: fixed; left: 50%; bottom: calc(var(--dock-gap) + max(var(--sab), 4px)); z-index: 40; width: min(calc(100vw - 20px), 480px); height: var(--dock-h); margin-left: calc(min(100vw - 20px, 480px) / -2);
+  display: grid; grid-template-columns: repeat(var(--tabs), 1fr); padding: 5px; border-radius: 33px; border: 1px solid var(--glass-edge); background: var(--dock-bg); box-shadow: var(--shadow-2);
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
 }
-.bottombar .tab {
-  position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 24px; background: none; box-shadow: none;
-  color: var(--muted); font: 600 11px/1.1 var(--font); letter-spacing: 0; text-transform: none; transition: color 0.25s, transform var(--t-press) var(--ease);
+.ui-dock-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--tabs)); transform: translateX(calc(var(--i) * 100%)); pointer-events: none; }
+.ui-dock-pill > i { display: block; height: 100%; margin: 0 2px; border-radius: 28px; background: var(--fill); }
+.ui-dock-pill.off { opacity: 0; }
+.ui-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; color: var(--muted); }
+.ui-tab small { white-space: nowrap; font: 600 11px/1.2 var(--font); }
+.ui-tab.on { color: #fff; }
+.ui-tab-ico { display: grid; place-items: center; height: 26px; }
+@media (max-width: 380px) { .ui-dock-pill > i { margin: 0; border-radius: 24px; } .ui-tab small { font-size: 10.5px; } }
+html.kb-open .ui-dock { visibility: hidden; }
+
+.back-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 6px 0 0 12px; padding: 4px 16px 4px 4px; border: 0; border-radius: 22px; background: none; color: var(--text); font: 700 15px var(--font); }
+.back-pill-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--primary-tint); color: var(--primary); }
+html.tg-back .back-pill { display: none; }
+
+
+/* Yashirin sahifa: chizilgan holati saqlanadi (display: none har qaytishda hammasini qayta hisoblatardi). */
+.content { position: relative; overflow-x: clip; }
+@supports (content-visibility: hidden) {
+  .tab-pane[hidden] { display: block !important; position: absolute; inset: 0 0 auto; height: 0; overflow: hidden; content-visibility: hidden; pointer-events: none; }
 }
-.bottombar .tab:active { transform: scale(0.94); }
-.bottombar .tab.active { color: var(--on-primary); }
-.bottombar .tab .tab-label, .bottombar .tab > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bottombar.tm-pill .tab-lens { display: none; }
-.bottombar .tab-pill { position: absolute; z-index: 1; inset: 6px auto 6px 6px; width: calc((100% - 12px) / var(--tabs)); height: auto; margin: 0; padding: 0; translate: calc(100% * var(--i)) 0; transform: none; transition: translate 0.5s var(--ease); }
-.bottombar:not(:has(.tab.active)) .tab-pill { visibility: hidden; }
-.page-back:is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 0 0 16px; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--surface); color: var(--text); font: 600 15px/1 var(--font); text-decoration: none; box-shadow: none; }
-.bottombar .tab-pill-body { position: absolute; inset: 0; width: auto; height: auto; margin: 0; border-radius: 24px; background: var(--fill); box-shadow: none; }
+.rightbar .ui-top { display: none; }
 .main { padding: 0; max-width: none; }
-.content { padding: 0 0 calc(104px + env(safe-area-inset-bottom)); }
+.content { padding: 0 0 calc(var(--dock-all) + 24px); }
 
 .sidebar { background: var(--surface); border-right: 1px solid var(--line); box-shadow: none; }
 .sidebar .logo { font: 700 22px/1 var(--font-display); color: var(--text); background: none; -webkit-text-fill-color: currentColor; }
 .nav-item { border: 0; border-radius: var(--r-item); color: var(--muted); font: 600 16px/1.2 var(--font); text-transform: none; letter-spacing: 0; background: none; box-shadow: none; }
 .nav-item.active { background: var(--primary-tint); color: var(--primary); }
-@media (min-width: 900px) { .bottombar { display: none; } .content { padding-bottom: 40px; } }
+@media (min-width: 900px) { .ui-dock { display: none; } .content { padding-bottom: 40px; } }
 
 /* ---------- Qidiruv ---------- */
 .find { position: fixed; inset: 0; z-index: 950; display: flex; flex-direction: column; background: var(--bg); }
-.find-bar { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; max-width: 640px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.find-bar { display: flex; align-items: center; gap: 10px; padding: calc(10px + var(--sat)) 16px 10px; max-width: 640px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 .find-bar input { flex: 1; min-width: 0; height: 52px; padding: 0 4px; border: 0; background: none; color: var(--text); font: 600 20px/1.2 var(--font); outline: 0; box-shadow: none; }
 .find-bar input::-webkit-search-cancel-button { display: none; }
 .find-bar .btn-text { width: auto; flex: none; padding: 0 4px; min-height: 44px; font: 600 16px/1 var(--font); }

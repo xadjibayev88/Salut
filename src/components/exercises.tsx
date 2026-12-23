@@ -41,6 +41,25 @@ function hintFor(tokens: string[], i: number): { text: string; span: number } | 
   return null;
 }
 
+export interface Explanation { sentence?: { fr: string; uz: string }; yours?: string; words: [string, string][] }
+/** Xato javob uchun tushuntirish: gap tarjimasi, so'zma-so'z ma'no va tanlangan variant nimani anglatgani. */
+export function explain(ex: Exercise, a: Answer | null): Explanation | null {
+  if (ex.kind === 'match') return null;
+  if (ex.kind === 'pick') {
+    const mine = a?.kind === 'pick' ? ex.options.find((w) => w.fr === a.fr) : undefined;
+    return { yours: mine && mine.fr !== ex.word.fr ? `${mine.fr} — ${mine.uz}` : undefined, words: [] };
+  }
+  const raw = ex.sentence.fr.split(/\s+/);
+  const clean = raw.map((t) => t.replace(/[.,!?;:«»]/g, ''));
+  const words: [string, string][] = [];
+  for (let i = 0; i < clean.length; ) {
+    const h = hintFor(clean, i);
+    if (h) words.push([clean.slice(i, i + h.span).join(' '), h.text]);
+    i += h?.span ?? 1;
+  }
+  return { sentence: { fr: ex.sentence.fr, uz: ex.sentence.uz }, words: words.slice(0, 5) };
+}
+
 export function HintSentence({ text, speakable = true }: { text: string; speakable?: boolean }) {
   const { state } = useStore();
   const tokens = useMemo(() => text.split(/\s+/), [text]);

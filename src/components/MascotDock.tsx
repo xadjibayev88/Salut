@@ -16,6 +16,7 @@ const FIRST_CHECK_MS = 6000;
 const CHECK_MS = 60_000;
 const PAGE_LINE_MS = 900;
 const TUCK_AFTER_PX = 24;
+const SIZE = 72;
 const HERO_TRIES = 8;
 const HERO_RETRY_MS = 250;
 
@@ -51,21 +52,42 @@ function useHeroVisible(page: string): boolean {
   return seen;
 }
 
-/** Sahifa aylantirilgach maskot chetga yarim yashirinadi, matn va tugmalarni to'smaydi. */
-function useScrolled(page: string): boolean {
-  const [down, setDown] = useState(false);
+type Rest = '' | 'away' | 'tucked';
+/** Pastga o'qiyotganda chetga chekinadi, tepaga qaytilganda ko'rinadi. Ostida tugma yoki havola qolsa — menyu ortiga cho'kadi. */
+function useRest(page: string): Rest {
+  const [away, setAway] = useState(false);
+  const [tuck, setTuck] = useState(false);
   useEffect(() => {
-    const f = () => setDown(window.scrollY > TUCK_AFTER_PX);
-    f();
-    window.addEventListener('scroll', f, { passive: true });
-    return () => window.removeEventListener('scroll', f);
+    let last = window.scrollY;
+    let t = 0;
+    setAway(false);
+    const look = () => {
+      const x = document.documentElement.clientWidth - SIZE * 0.62;
+      const top = document.querySelector('.ui-dock')?.getBoundingClientRect().top || innerHeight;
+      const busy = (e: Element) => { const b = e.closest('button, a, input, select, [role=tab]'); return !!b && !b.closest('.dock') && !!b.closest('.content'); };
+      setTuck([0.25, 0.6, 0.9].some((k) => [-0.3, 0, 0.3].some((dx) => document.elementsFromPoint(x + dx * SIZE, top - SIZE * k).some(busy))));
+    };
+    const later = (ms: number) => { clearTimeout(t); t = window.setTimeout(look, ms); };
+    const route = () => later(900);
+    const scroll = () => {
+      later(180);
+      const y = window.scrollY;
+      if (Math.abs(y - last) < TUCK_AFTER_PX) return;
+      setAway(y > last && y > 120);
+      last = y;
+    };
+    route();
+    window.addEventListener('scroll', scroll, { passive: true });
+    window.addEventListener('resize', route);
+    document.addEventListener('click', route, { passive: true });
+    return () => { clearTimeout(t); window.removeEventListener('scroll', scroll); window.removeEventListener('resize', route); document.removeEventListener('click', route); };
   }, [page]);
-  return down;
+  return away ? 'away' : tuck ? 'tucked' : '';
 }
 
 export function MascotDock({ page, pages, watch, onOpen, hidden }: Props) {
   const heroSeen = useHeroVisible(page);
-  const tucked = useScrolled(page);
+  const rest = useRest(page);
   const { say } = useMascot();
   const watchRef = useRef(watch);
   watchRef.current = watch;
@@ -94,8 +116,8 @@ export function MascotDock({ page, pages, watch, onOpen, hidden }: Props) {
 
   if (hidden || heroSeen) return null;
   return (
-    <div className={`dock ${say ? 'talks' : tucked ? 'tucked' : ''}`}>
-      <Mascot3D emotion="auto" size={76} frame="full" talks="left" onTap={() => { mascot.speak(null); onOpen(); }} label={`${WHO.name}, yordamchini ochish`} />
+    <div className={`dock ${say ? 'talks' : rest}`}>
+      <Mascot3D emotion="auto" size={SIZE} frame="full" talks="left" onTap={() => { mascot.speak(null); onOpen(); }} label={`${WHO.name}, yordamchini ochish`} />
     </div>
   );
 }

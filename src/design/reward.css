@@ -1,0 +1,97 @@
+/* Dars javobi va mukofot sahnalari. Javobda bitta tizim: yashil nur / yengil silkinish, pastki panel, Vivi.
+   Faqat transform va opacity; egri chiziq MOTION.md dan. lite, weak va «Harakat: Kam» — oxirida. */
+
+/* ---------- Dars: progress ---------- */
+.session-top .progress { overflow: visible; }
+.ui-prog { display: block; height: 100%; border-radius: 99px; overflow: hidden; }
+.ui-prog i { display: block; height: 100%; border-radius: 99px; background: var(--fill); transform-origin: 0 50%; transition: transform 600ms var(--ease); }
+.ui-prog-tip { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--paw); opacity: 0; pointer-events: none; animation: rw-ping 700ms var(--ease) 120ms; }
+@keyframes rw-ping { from { opacity: .7; transform: scale(.4); } to { opacity: 0; transform: scale(1.9); } }
+
+/* ---------- Dars: to'g'ri va xato ---------- */
+.choice.selected, .option.selected, .token.selected { animation: rw-press 260ms var(--ease); }
+@keyframes rw-press { from { transform: scale(.97); } }
+.session-body.is-ok :is(.choice.selected, .pick-card.selected) { border-color: var(--success) !important; background: var(--success-bg) !important; color: var(--success-text) !important; }
+.session-body.is-bad :is(.choice.selected, .pick-card.selected) { border-color: var(--danger) !important; background: var(--danger-bg) !important; color: var(--danger-text) !important; }
+.session-body.is-bad :is(.choice.selected, .pick-card.selected, .answer-lines, .type-input) { animation: rw-nudge 320ms ease-out; }
+@keyframes rw-nudge { 25% { transform: translateX(-5px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+.session-foot.ok .foot-inner, .session-foot.bad .foot-inner { position: relative; animation: rw-foot 360ms var(--ease) backwards; }
+@keyframes rw-foot { from { transform: translate3d(0, 56px, 0); opacity: 0; } }
+/* Yashil nur: ekran pastidan ko'tarilib so'nadi */
+.ui-okglow { position: absolute; left: 0; right: 0; bottom: 60%; height: 260px; pointer-events: none; z-index: -1; opacity: 0; background: radial-gradient(70% 100% at 50% 100%, color-mix(in srgb, var(--success) 42%, transparent), transparent 72%); animation: rw-glow 900ms var(--ease); }
+@keyframes rw-glow { 0% { opacity: 0; transform: translate3d(0, 60px, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: none; } }
+.ui-why { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; color: var(--text); font-size: 15px; line-height: 1.4; }
+.ui-why p { margin: 0; }
+.ui-why ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.ui-why li { padding: 5px 10px; border-radius: 13px; background: var(--surface); font-size: 13.5px; }
+.ui-why li b { font-family: var(--font); }
+.session-foot .feedback > div:last-child { min-width: 0; max-height: 34vh; overflow-y: auto; }
+
+/* ---------- Uchadigan mukofot, konfetti ---------- */
+.ui-fly { position: fixed; z-index: 1200; pointer-events: none; will-change: transform, opacity; }
+.ui-fly.xp { padding: 8px 16px; border-radius: 22px; background: var(--gold-fill); color: #1a1240; font: 800 20px/1.1 var(--font-display); white-space: nowrap; }
+.ui-fly.coin { width: 26px; height: 26px; border-radius: 50%; background: var(--gold-fill); box-shadow: inset 0 0 0 4px #d98f00; }
+.ui-confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1100; pointer-events: none; }
+
+/* ---------- Kunlik vazifa ---------- */
+.quest-bar i { inset: 0; width: 100%; transform-origin: 0 50%; transition: transform 700ms var(--ease); }
+
+/* ---------- Mukofot sahnasi ---------- */
+.rw, .cb, .session-foot { -webkit-user-select: none; user-select: none; }
+.rw { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden auto; color: var(--night-ink); padding: calc(20px + var(--sat)) 20px calc(20px + var(--sab));
+  background: var(--night-sky); animation: ui-fade 260ms ease-out; }
+.rw-in { width: min(420px, 100%); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.rw-in > * { animation: ui-rise 460ms var(--ease) 240ms backwards; }
+.rw-in > .btn { margin-top: 18px; animation-delay: 420ms; }
+.rw-hero { position: relative; display: grid; place-items: center; width: 240px; height: 236px; animation: rw-hero 600ms var(--ease) 60ms backwards !important; }
+@keyframes rw-hero { from { opacity: 0; transform: translate3d(0, 30px, 0) scale(.9); } }
+.rw h2 { margin: 0; font: 800 clamp(23px, 7vw, 31px)/1.18 var(--font-display); text-wrap: balance; overflow-wrap: anywhere; }
+.rw p { margin: 0; max-width: 320px; color: color-mix(in srgb, var(--night-ink) 80%, transparent); font-size: 16px; line-height: 1.45; }
+.rw-kicker { padding: 7px 14px; border-radius: 17px; background: rgba(255, 255, 255, .12); font-size: 13.5px; font-weight: 600; }
+.rw-ring { position: absolute; inset: 8px; }
+.rw-ring circle { fill: none; stroke-width: 9; }
+.rw-ring .bg { stroke: color-mix(in srgb, var(--night-ink) 10%, transparent); }
+.rw-ring .fg { stroke: var(--night-1); stroke-linecap: round; stroke-dasharray: 100; transform: rotate(-90deg); transform-origin: 50% 50%; animation: ui-ring 1100ms var(--ease) 300ms backwards; }
+.rw-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 14px; }
+.rw-stats span { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 4px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--night-ink) 12%, transparent); background: color-mix(in srgb, var(--night-ink) 7%, transparent); color: var(--night-1); }
+.rw-stats .gold { color: var(--gold-fill); }
+.rw-stats svg { width: 22px; height: 22px; }
+.rw-stats b { display: flex; font: 800 19px/1.1 var(--font-display); }
+.rw-stats span span { display: contents; color: inherit; }
+.rw-stats small { color: color-mix(in srgb, var(--night-ink) 76%, transparent); font-size: 12.5px; }
+.rw-jamo { position: absolute; inset: 0; }
+.rw-jamo i { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 9px solid var(--night-1); box-sizing: border-box; opacity: .85; animation: rw-jamo 600ms var(--ease) calc(280ms + var(--i) * 90ms) backwards; }
+.rw-jamo i:nth-child(1) { left: -14px; top: 26px; }
+.rw-jamo i:nth-child(2) { right: -10px; top: 4px; border-color: var(--night-2); width: 34px; height: 34px; }
+.rw-jamo i:nth-child(3) { right: -18px; bottom: 30px; border-color: var(--night-3); width: 26px; height: 26px; }
+@keyframes rw-jamo { from { opacity: 0; transform: translate3d(0, 30px, 0) scale(.7); } }
+.rw-flame { width: 178px; height: 222px; overflow: visible; }
+.rw-flame path { transform-box: fill-box; transform-origin: 50% 100%; }
+html:not(.lite) .rw-flame .out { animation: rw-flame 1.8s ease-in-out infinite; }
+html:not(.lite) .rw-flame .in { animation: rw-flame 1.3s ease-in-out -.4s infinite; }
+@keyframes rw-flame { 0%, 100% { transform: none; } 50% { transform: scale(.96, 1.05); } }
+.rw-streak .rw-hero { height: 262px; margin-bottom: 24px; }
+.rw-streak .rw-hero > * { grid-area: 1 / 1; }
+.rw-streak .rw-flameback { align-self: end; }
+.rw-streak .rw-flame { width: 250px; height: 262px; }
+.rw-streak .rw-hero > :nth-child(2) { align-self: end; margin-bottom: 26px; }
+.rw-days { position: absolute; bottom: -14px; min-width: 74px; padding: 9px 16px; border-radius: 99px; background: var(--fill-solid); box-shadow: 0 0 0 5px var(--night); box-sizing: border-box; text-align: center; color: #fff; font: 800 34px/1 var(--font-display); }
+.rw .week-strip { margin-top: 14px; }
+.rw-medal { display: grid; place-items: center; width: 168px; height: 168px; border-radius: 56px; background: var(--fill); box-shadow: 0 30px 60px -24px var(--night-b), inset 0 0 0 8px rgba(255, 255, 255, .16); }
+.rw-medal i { display: grid; color: #fff; }
+.rw-side { position: absolute; right: -10px; bottom: -4px; }
+@media (max-height: 620px) { .rw-hero { height: 190px; } .rw-hero > :is(.rw-ring, .rw-flame) { transform: scale(.84); } }
+
+/* Tungi sahnadagi tugmalar */
+.rw .btn-primary { background: #fff; color: var(--night-btn); }
+.rw .btn-ghost { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .22); color: #fff; }
+.rw .btn + .btn { margin-top: 0; }
+
+/* ---------- Kuchsiz qurilma va kam harakat ---------- */
+html.weak :is(.rw-in > *, .rw-hero, .rw-jamo i, .foot-vivi, .ui-prog-tip) { animation: none !important; }
+html.weak .ui-okglow { display: none; }
+html[data-motion='reduce'] .rw-in > *, html[data-motion='reduce'] .rw-hero { animation: none !important; }
+html[data-motion='reduce'] .ui-okglow { display: none; }
+
+/* Past ekran: tugma doim ko'rinadi */
+@media (max-height: 620px) { .cb-hero { height: 158px; } .cb-hero-m { zoom: .8; } .cb-stats { margin-top: 14px; } .cb-stat { padding: 11px 8px; } .cb-cta { margin-top: 14px; } .cb-stage { padding-block: 12px calc(12px + var(--sab)); } }

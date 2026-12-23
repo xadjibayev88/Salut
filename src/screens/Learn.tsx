@@ -42,7 +42,7 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
   }, []);
 
   return (
-    <div className="learn metro">
+    <div className="learn metro ui-stagger">
       <HomeHero onStart={onStart} onLocate={toActive} />
       {COURSE.map((u, ui) => {
         const locked = !isLessonUnlocked(state, u.lessons[0].id);

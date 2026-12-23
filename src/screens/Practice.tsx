@@ -72,7 +72,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
   const undo = removed ? <UndoStrip key={removed.word.fr} label={removed.word.fr} onUndo={undoRemove} onExpire={clearRemoved} /> : null;
 
   return (
-    <div className="page">
+    <div className="page ui-stagger">
       <h1 className="page-title">Mashq</h1>
       <a className="dict-entry" href="#/dict">
         <span className="dict-entry-cards" aria-hidden="true"><i /><i /><i>🇫🇷</i></span>

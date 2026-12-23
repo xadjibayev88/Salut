@@ -44,7 +44,7 @@ export function About() {
   ].filter(Boolean) as { href: string; icon: IconName; title: string; sub: string; cls: string }[];
 
   return (
-    <div className="page about">
+    <div className="page about ui-stagger">
       <div className="about-hero">
         <span data-mascot-hero=""><Mascot mood="cheer" size={150} /></span>
         <h1>Voilà!</h1>

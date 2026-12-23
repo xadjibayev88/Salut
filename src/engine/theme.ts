@@ -1,4 +1,5 @@
 // Kunduzgi / tungi rejim. «auto» — telefon sozlamasiga qarab (kunduzi yorug', kechasi qorong'i).
+import { paintTelegram } from './telegram';
 export type ThemePref = 'auto' | 'light' | 'dark';
 const KEY = 'salut.theme';
 
@@ -20,7 +21,9 @@ function resolve(p: ThemePref): 'light' | 'dark' {
 export function applyTheme(p: ThemePref = themePref()) {
   const t = resolve(p);
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#f5f3ff' : '#0d0923');
+  const color = t === 'light' ? '#f5f3ff' : '#0d0923';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  paintTelegram(color);
 }
 
 export function setThemePref(p: ThemePref) {

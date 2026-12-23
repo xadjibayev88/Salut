@@ -1,3 +1,4 @@
+import { Seg } from '../../components/ui';
 import { SuperBanner, SuperOfferModal } from '../../components/SuperOffer';
 import { Ic, type IconName } from '../../components/Icons';
 import { Mascot } from '../../components/Mascot';
@@ -558,14 +559,14 @@ export function VoiceHub() {
               )}
               <div className="vh-field">
                 <span>Muloqot usuli</span>
-                <div className="seg">
+                <Seg at={prefs.inputMode === 'ptt' ? 0 : 1}>
                   <button type="button" className={prefs.inputMode === 'ptt' ? 'on' : ''} onClick={() => setPrefs({ inputMode: 'ptt' })}>
                     Bosib gapirish
                   </button>
                   <button type="button" className={prefs.inputMode === 'handsfree' ? 'on' : ''} onClick={() => setPrefs({ inputMode: 'handsfree' })}>
                     Qo'lsiz rejim
                   </button>
-                </div>
+                </Seg>
                 <small className="muted">{prefs.inputMode === 'ptt' ? 'Vivini (yoki Space) bosib turib gapirasiz.' : 'Hech narsani bosmasdan gapirasiz — Vivi doimo tinglaydi.'}</small>
               </div>
             </section>

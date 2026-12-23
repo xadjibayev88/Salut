@@ -1,12 +1,87 @@
-/* Harakat: bitta tugash egri chizig'i (--ease), kirish 0.42 s, chiqish 0.28 s. Sakrash va cheksiz aylanish yo'q. */
-.tab-pane:not([hidden]) { animation: pane-in var(--t-in) var(--ease) backwards; }
-@keyframes pane-in { from { opacity: 0; transform: translateY(14px); } }
-.modal-back { animation: dim-in 0.22s linear backwards; }
-.sheet { animation: sheet-in 0.46s var(--ease) backwards; }
-@keyframes dim-in { from { background-color: transparent; } }
-@keyframes sheet-in { from { transform: translateY(46%); } }
-.find { animation: find-in 0.36s var(--ease) backwards; }
-@keyframes find-in { from { opacity: 0; transform: translateY(24px); } }
-html.weak .tab-pane:not([hidden]), html.weak .find { animation: dim-only 0.16s linear backwards; }
-html.weak .sheet { animation-duration: 0.24s; }
-@keyframes dim-only { from { opacity: 0; } }
+/* Yagona harakat tizimi. Sahifa 300 ms, kartalar ketma-ket, sakrash yo'q; faqat transform va opacity.
+   lite — Android WebView (Telegram): blur va cheksiz bezaklar yo'q, o'tishlar bor.
+   weak — juda kuchsiz qurilma: faqat qisqa xiralashish. reduce-motion.css — foydalanuvchi tanlovi. */
+
+/* ---------- Sahifa almashishi ---------- */
+.tab-pane.page-fwd { --from: 28px; }
+.tab-pane.page-back { --from: -28px; }
+.tab-pane:not([hidden]) > .tab-pane-in { animation: ui-page-in var(--t-page) var(--ease) backwards; }
+/* 0 dan emas: birinchi kadr bo'm-bo'sh ekran bo'lib «yalt» etmasin. */
+@keyframes ui-page-in { from { opacity: .4; transform: translate3d(var(--from), 0, 0); } 45% { opacity: 1; } }
+
+/* ---------- Kartalar ketma-ket ---------- */
+.tab-pane.first:not([hidden]) .ui-stagger > * { animation: ui-rise 420ms var(--ease) backwards; }
+.ui-stagger > :nth-child(1) { animation-delay: 30ms !important; }
+.ui-stagger > :nth-child(2) { animation-delay: 75ms !important; }
+.ui-stagger > :nth-child(3) { animation-delay: 120ms !important; }
+.ui-stagger > :nth-child(4) { animation-delay: 165ms !important; }
+.ui-stagger > :nth-child(5) { animation-delay: 210ms !important; }
+.ui-stagger > :nth-child(6) { animation-delay: 255ms !important; }
+.ui-stagger > :nth-child(n + 7) { animation-delay: 290ms !important; }
+@keyframes ui-rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
+.ui-swap { animation: ui-rise 300ms var(--ease) backwards; }
+
+/* ---------- Pastki menyu ---------- */
+.ui-dock-pill { transition: transform 280ms var(--ease), opacity var(--t-fast); }
+/* Yozuv oqarishi tabletka yetib kelishiga mos: oq fonda oq yozuv bo'lib yo'qolib qolmaydi. */
+.ui-tab { transition: color 60ms; }
+.ui-tab.on { transition: color 100ms 90ms; }
+.ui-tab-ico { transition: transform 260ms var(--ease); }
+.ui-tab.on .ui-tab-ico { transform: translateY(-1px) scale(1.06); }
+.ui-seg > i { transition: transform 300ms var(--ease), width 300ms var(--ease); }
+.ui-seg button, .ui-chips button { transition: color var(--t-fast), background-color var(--t-fast), transform var(--t-press); }
+
+/* ---------- Bosish ---------- */
+:is(.btn, .cb-cta, .icon-btn, .back-pill, .ui-ibtn, .ui-w, .ui-top-find, .ui-tab, .choice, .option, .pick-card, .token, .dict-chips button, .find-chips button, .st-picks button, .wd-list button, button.pcard, a.pcard, .pcard button, .shop-item button, .ml-stop, .ml-stop button, .quick a, .quick button, .wardrobe-link, .setting, .folder-head, .nav-item) { transition: transform 220ms var(--ease), background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast), opacity var(--t-fast); }
+:is(.btn, .cb-cta, .icon-btn, .back-pill, .ui-ibtn, .ui-w, .ui-top-find, .dict-chips button, .find-chips button, .st-picks button, .quick a, .quick button):active:not(:disabled) { transform: scale(.95); transition-duration: var(--t-press); }
+:is(.choice, .option, .pick-card, button.pcard, a.pcard, .wd-list button, .wardrobe-link, .nav-item):active:not(:disabled) { transform: scale(.975); transition-duration: var(--t-press); }
+.ui-tab:active .ui-tab-ico { transform: scale(.9); transition-duration: var(--t-press); }
+
+/* ---------- Oynalar ---------- */
+.modal-back { animation: ui-fade 220ms ease-out backwards; }
+.modal-back > .sheet { animation: ui-sheet-in var(--t-sheet) var(--ease) backwards; }
+.ui-modal-out { pointer-events: none; animation: ui-fade-out 240ms ease-out both !important; }
+.ui-modal-out > .sheet { animation: ui-sheet-out 240ms var(--ease) both !important; }
+@keyframes ui-fade { from { opacity: 0; } }
+@keyframes ui-fade-out { to { opacity: 0; } }
+@keyframes ui-sheet-in { from { transform: translate3d(0, 100%, 0); } }
+@keyframes ui-sheet-out { to { transform: translate3d(0, 100%, 0); } }
+@media (min-width: 640px) {
+  .modal-back > .sheet { animation-name: ui-rise; }
+  .ui-modal-out > .sheet { animation-name: ui-fade-out !important; }
+}
+
+/* ---------- Papka, progress, grafik ---------- */
+.folder-body, .pf-acc { transition: grid-template-rows 320ms var(--ease), visibility 0s 320ms; }
+.folder.open .folder-body, .acc-open .pf-acc { transition: grid-template-rows 320ms var(--ease), visibility 0s; }
+.folder-chev, .ui-chev, .ui-tocur svg { transition: transform 260ms var(--ease); }
+.folder.open .folder-item { animation: ui-rise 320ms var(--ease) calc(min(var(--fi), 8) * 35ms) backwards; }
+.ui-bar > i { transition: transform 700ms var(--ease); }
+.ui-ring .fg { transition: stroke-dashoffset 800ms var(--ease), opacity var(--t-fast); }
+.tab-pane.first:not([hidden]) .ui-ring .fg { animation: ui-ring 900ms var(--ease) 120ms backwards; }
+@keyframes ui-ring { from { stroke-dashoffset: 100; } }
+.tab-pane.first:not([hidden]) .ui-stagger .ui-bar > i { animation: ui-bar 800ms var(--ease) 160ms backwards; }
+@keyframes ui-bar { from { transform: scaleX(0); } }
+.tab-pane.first:not([hidden]) .ui-chart-bars i { animation: ui-grow 600ms var(--ease) backwards; }
+@keyframes ui-grow { from { transform: scaleY(0); } }
+.tab-pane.first:not([hidden]) .ui-podium-step { transform-origin: 50% 100%; animation: ui-grow 520ms var(--ease) 180ms backwards; }
+
+/* ---------- Xabar, qidiruv ---------- */
+.toast, .xp-toast { animation: ui-toast 300ms var(--ease) backwards; }
+@keyframes ui-toast { from { opacity: 0; transform: translate(-50%, 14px); } }
+.find { animation: ui-rise 300ms var(--ease) backwards; }
+.ui-skel > span { animation: ui-rise 420ms var(--ease) backwards; }
+
+/* ---------- Bezak: bitta yumshoq yaltirash (to'liq quvvatli qurilmada) ---------- */
+html:not(.lite) .ui-crest.live .ui-crest-shine { animation: ui-shine 1.8s var(--ease) .6s 1 both; }
+@keyframes ui-shine { from { transform: translateX(-46px); } to { transform: translateX(78px); } }
+
+/* ---------- lite va weak ---------- */
+html.lite .ui-dock { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.lite[data-theme='light'] .ui-dock { background: #FFFFFF; }
+html.lite[data-theme='dark'] .ui-dock { background: var(--night-panel); }
+html.weak :is(.ui-stagger > *, .ui-swap, .folder-item, .ui-chart-bars i, .ui-podium-step) { animation: none !important; }
+html.weak .tab-pane:not([hidden]) > .tab-pane-in { animation: ui-fade 160ms ease-out backwards; }
+html.weak .modal-back > .sheet { animation: ui-fade 160ms ease-out backwards; }
+
+html.weak .find { animation: ui-fade 160ms ease-out backwards; }

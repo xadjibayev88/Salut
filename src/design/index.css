@@ -17,6 +17,7 @@
 @import './tokens.css';
 @import './base.css';
 @import './shell.css';
+@import './parts.css';
 @import './home.css';
 @import './study.css';
 @import './screens.css';
@@ -24,5 +25,8 @@
 @import './account.css';
 @import './scenes.css';
 @import './mascot.css';
+@import './reward.css';
+@import './streak.css';
+@import './pin.css';
 @import './motion.css';
 @import '../reduce-motion.css';

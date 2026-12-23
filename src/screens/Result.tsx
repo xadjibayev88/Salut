@@ -1,49 +1,75 @@
-import { currentLang } from '../i18n';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Ic } from '../components/Icons';
 import { mascot } from '../mascot3d';
-import { ACHIEVEMENTS, type Reward } from '../engine/game';
+import { currentLang } from '../i18n';
+import { ACHIEVEMENTS, pendingLevel, type Reward } from '../engine/game';
 import { dayKey, addDays, WEEKDAYS_SHORT, parseDay } from '../engine/time';
 import { useStore } from '../state/store';
 import { Celebrate, type CelebrateProps } from '../components/Celebrate';
+import { RewardScene, type RewardSceneProps } from '../components/RewardScene';
 import type { SessionConfig } from './Session';
 
+type Scene = { t: 'show'; p: CelebrateProps } | { t: 'reward'; p: RewardSceneProps };
+
+/** Natija sahnalari navbati: dars → kunlik maqsad → seriya olovi → yangi daraja → yutuqlar. Har biri haqiqiy natijadan olinadi. */
 export function Result({ reward, config, onDone }: { reward: Reward; config: SessionConfig; onDone: () => void }) {
-  const { state } = useStore();
-  // Maskot sahnalari navbati: dars → kunlik maqsad → seriya bosqichi → yangi yutuqlar.
-  const [scenes] = useState<CelebrateProps[]>(() => {
-    const list: CelebrateProps[] = [{
-      kind: 'lesson',
-      badge: reward.perfect ? 'MUKAMMAL!' : "ZO'R!",
-      title: reward.perfect ? 'Birorta ham xato yo‘q!' : (config.kind === 'lesson' ? 'Dars tugadi!' : config.kind === 'review' ? "Bo'lim takrorlandi!" : 'Mashq tugadi!'),
-      sub: reward.perfect ? 'Barcha javoblar birinchi urinishda to‘g‘ri. Shunday davom eting!' : 'Har bir dars sizni maqsadingizga bir qadam yaqinlashtiradi.',
-      stats: [
-        { label: 'BALL', value: `+${reward.xp}`, color: '#FFC83D' },
-        { label: 'ANIQLIK', value: `${reward.accuracy}%`, color: '#34D399' },
-        ...(reward.bonus.length ? [{ label: 'BONUS', value: `+${reward.bonus.reduce((n, b) => n + b.xp, 0)}`, color: '#60A5FA' }] : []),
-      ],
-    }];
-    if (reward.goalReachedNow) list.push({ kind: 'win', badge: 'MAQSAD!', title: 'Kunlik maqsad bajarildi!', sub: 'Bugungi rejangiz to‘liq bajarildi. Ertaga ham shu sur’atda davom etamiz.', stats: [{ label: 'BUGUN', value: `${state.dailyGoal} ball`, color: '#FFC83D' }] });
-    if (reward.streakExtended && [3, 7, 14, 30, 50, 100, 200, 365].includes(state.streak)) list.push({ kind: 'league', badge: '', title: `${state.streak} kunlik seriya!`, sub: `Ketma-ket ${state.streak} kun o‘qidingiz. Odat shakllandi — uzmang!`, stats: [{ label: 'SERIYA', value: `${state.streak} kun`, color: '#FB923C' }] });
-    for (const id of reward.newAchievements.slice(0, 2)) {
-      const a = ACHIEVEMENTS.find((x) => x.id === id);
-      if (a) list.push({ kind: 'win', badge: 'YUTUQ!', title: a.title, sub: a.desc, stats: [] });
+  const { state, update } = useStore();
+  const [scenes] = useState<Scene[]>(() => {
+    const list: Scene[] = [];
+    if (reward.perfect) list.push({ t: 'reward', p: { kind: 'perfect', xp: reward.xp, gems: reward.gems, accuracy: reward.accuracy } });
+    else {
+      const bonus = reward.bonus.reduce((n, b) => n + b.xp, 0);
+      list.push({ t: 'show', p: {
+        kind: 'lesson',
+        earned: { xp: reward.xp, coins: reward.gems },
+        badge: "ZO'R!",
+        title: config.kind === 'lesson' ? 'Dars tugadi!' : config.kind === 'review' ? "Bo'lim takrorlandi!" : 'Mashq tugadi!',
+        sub: 'Har bir dars sizni maqsadingizga bir qadam yaqinlashtiradi.',
+        stats: [
+          { label: 'XP', value: `+${reward.xp}`, color: '#FFC53D' },
+          { label: 'Tanga', value: `+${reward.gems}`, color: '#FFC53D' },
+          { label: 'Aniqlik', value: `${reward.accuracy}%`, color: '#A594FF' },
+          ...(bonus ? [{ label: 'Bonus', value: `+${bonus}`, color: '#FFC53D' }] : []),
+        ],
+      } });
     }
+    if (reward.goalReachedNow) list.push({ t: 'show', p: { kind: 'win', badge: 'MAQSAD!', title: 'Kunlik maqsad bajarildi!', sub: 'Bugungi rejangiz to‘liq bajarildi. Ertaga ham shu sur’atda davom etamiz.', stats: [{ label: 'Bugun', value: `${state.dailyGoal} ball`, color: '#FFC53D' }] } });
+    if (reward.streakExtended) list.push({ t: 'reward', p: { kind: 'streak', days: state.streak, week: <WeekStrip /> } });
+    const level = pendingLevel(state);
+    if (level) list.push({ t: 'reward', p: { kind: 'level', level } });
+    // Ko'p yutuq birga ochilsa — bitta oynada: ketma-ket oynalar charchatadi.
+    const won = ACHIEVEMENTS.filter((a) => reward.newAchievements.includes(a.id));
+    if (won.length > 2) list.push({ t: 'reward', p: { kind: 'award', id: won[0].id, title: `${won.length} ta yutuq ochildi`, desc: won.map((a) => a.title).join(', ') } });
+    else won.forEach((a) => list.push({ t: 'reward', p: { kind: 'award', id: a.id, title: a.title, desc: a.desc } }));
     return list;
   });
   const [si, setSi] = useState(0);
   const scene = scenes[si];
-  useEffect(() => { if (!scene) onDone(); }, [scene]); // eslint-disable-line react-hooks/exhaustive-deps
+  const next = useCallback(() => setSi((n) => n + 1), []);
+  useEffect(() => {
+    if (!scene) return onDone();
+    // Ko'rsatilgan daraja eslab qolinadi — ilova qobig'i uni ikkinchi marta nishonlamaydi.
+    if (scene.t === 'reward' && scene.p.kind === 'level') {
+      const { level } = scene.p;
+      update((s) => ({ ...s, levelSeen: level }));
+    }
+  }, [scene]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     // Asosiy sahifadagi Vivi ham shu natijani biladi (gap sahnaning o'zida aytiladi).
     mascot.emit(reward.newAchievements.length ? 'achievement' : reward.goalReachedNow ? 'goalReached' : reward.perfect ? 'perfect' : config.kind === 'lesson' ? 'lessonDone' : 'practiceDone', { quiet: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!scene) return null;
-  return <div className="result"><Celebrate key={si} {...scene} variant="voila" onClose={() => setSi((n) => n + 1)} /></div>;
+  return (
+    <div className="result">
+      {scene.t === 'show' ? <Celebrate key={si} {...scene.p} variant="voila" onClose={next} /> : <RewardScene key={si} scene={scene.p} onClose={next} />}
+    </div>
+  );
 }
 
 /** Hafta kunlari qisqa nomi: o'zbekcha — o'zimizniki, boshqa tillar — brauzer Intl (dushanbadan). */
-function weekdayLabels(): string[] {
+export function weekdayLabels(): string[] {
   const lang = currentLang();
   if (lang === 'uz') return WEEKDAYS_SHORT;
   const f = new Intl.DateTimeFormat(lang, { weekday: 'short' });

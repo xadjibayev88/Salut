@@ -70,6 +70,16 @@ export interface GameState {
   league: LeagueState;
   achievements: Record<string, number>;
   settings: { sound: boolean; ttsRate: number; listening: boolean; tutorVoice: boolean };
+  /** Bir martalik mukofotlar kaliti → vaqt (maqsad, hafta yakuni…): kalit ikkinchi marta XP yoki tanga bermaydi. */
+  once?: Record<string, number>;
+  /** Daraja testi bilan ochilgan, lekin hali o'tilmagan darslar: birinchi haqiqiy o'tishda mukofot beriladi. */
+  skipped?: string[];
+  /** Nishonlangan oxirgi Vivi darajasi (xpLevel). Yo'q bo'lsa — eski foydalanuvchi, jim boshlanadi. */
+  levelSeen?: number;
+  /** Ko'rsatib bo'lingan yangi liboslar. */
+  outfitsSeen?: string[];
+  /** Tanlangan seriya maqsadi (kun). */
+  streakGoal?: number;
 }
 
 export function initialState(now = Date.now()): GameState {
@@ -693,4 +703,67 @@ export function grantAdXp(s: GameState, xp = AD_XP, now = new Date()): GameState
     league: { ...next.league, weeklyXp: next.league.weeklyXp + xp },
   };
   return bumpDaily(next, now, { xp });
+}
+
+/** Mashq (grammatika/o'qish/tinglash) uchun XP: seriya, turnir va kunlik maqsadga qo'shiladi. */
+export function grantXp(s: GameState, xp: number, now = new Date()): GameState {
+  return xp > 0 ? grantAdXp(s, Math.round(xp), now) : s;
+}
+
+// ---------- Bir martalik mukofot va Vivi darajasi ----------
+
+/** Kalit bo'yicha faqat bir marta mukofot beradi. Ikkinchi chaqiruv holatni o'zgartirmaydi. */
+export function grantOnce(s: GameState, key: string, xp: number, gems = 0, now = new Date()): { state: GameState; granted: boolean } {
+  if (s.once?.[key]) return { state: s, granted: false };
+  const paid = grantXp(s, xp, now);
+  return { state: { ...paid, gems: paid.gems + gems, once: { ...paid.once, [key]: now.getTime() } }, granted: true };
+}
+
+/** Seriya maqsadlari: har biri faqat bir marta tanga beradi (grantOnce). */
+export const STREAK_GOALS = [
+  { days: 7, gems: 40 },
+  { days: 14, gems: 80 },
+  { days: 30, gems: 160 },
+  { days: 50, gems: 250 },
+  { days: 100, gems: 500 },
+];
+const goalKey = (days: number) => `sgoal-${days}`;
+export const streakGoalClaimed = (s: GameState, days: number) => !!s.once?.[goalKey(days)];
+export function setStreakGoal(s: GameState, days: number): GameState {
+  return STREAK_GOALS.some((g) => g.days === days) && !streakGoalClaimed(s, days) ? { ...s, streakGoal: days } : s;
+}
+/** Maqsadga yetgan bo'lsa — mukofot beriladi va maqsad bo'shaydi (keyingisi tanlanadi). */
+export function claimStreakGoal(s: GameState, now = new Date()): GameState {
+  const goal = STREAK_GOALS.find((g) => g.days === s.streakGoal);
+  if (!goal || s.streak < goal.days) return s;
+  return { ...grantOnce(s, goalKey(goal.days), 0, goal.gems, now).state, streakGoal: undefined };
+}
+
+export interface WeekRecap { id: string; xp: number; prevXp: number; activeDays: number; days: { day: string; xp: number }[]; best: { day: string; xp: number } }
+/** O'tgan haftaning yakuni (haqiqiy XP yozuvlaridan). XP bo'lmasa yoki ko'rsatilgan bo'lsa — null. */
+export function pendingRecap(s: GameState, now = new Date()): WeekRecap | null {
+  const id = addDays(weekId(now), -7);
+  if (s.once?.[`week-${id}`]) return null;
+  const days = Array.from({ length: 7 }, (_, i) => addDays(id, i)).map((day) => ({ day, xp: s.xpByDay[day] ?? 0 }));
+  const xp = days.reduce((n, d) => n + d.xp, 0);
+  if (!xp) return null;
+  const prevXp = Array.from({ length: 7 }, (_, i) => s.xpByDay[addDays(id, i - 7)] ?? 0).reduce((a, b) => a + b, 0);
+  return { id, xp, prevXp, activeDays: days.filter((d) => d.xp > 0).length, days, best: days.reduce((a, b) => (b.xp > a.xp ? b : a)) };
+}
+export const markRecapSeen = (s: GameState, id: string, now = Date.now()): GameState => ({ ...s, once: { ...s.once, [`week-${id}`]: now } });
+
+/** Vivi darajasi: 1-daraja 0 XP, 2 — 50, 3 — 150, 4 — 300, 5 — 500… (til darajasi va ligadan alohida). */
+export const levelStart = (level: number) => 25 * level * (level - 1);
+export function xpLevel(xp: number): { level: number; from: number; to: number; progress: number } {
+  const x = Math.max(0, xp);
+  let level = 1;
+  while (levelStart(level + 1) <= x) level++;
+  const from = levelStart(level);
+  const to = levelStart(level + 1);
+  return { level, from, to, progress: (x - from) / (to - from) };
+}
+/** Nishonlanadigan yangi daraja yoki null. Eski foydalanuvchi (levelSeen yo'q) uchun orqaga qarab nishonlanmaydi. */
+export function pendingLevel(s: GameState): number | null {
+  const { level } = xpLevel(s.xp);
+  return s.levelSeen !== undefined && level > s.levelSeen ? level : null;
 }

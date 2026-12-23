@@ -1,11 +1,12 @@
 /* Vivi: burchakdagi yordamchi, garderob, studiya. */
-.dock { position: fixed; z-index: 65; right: max(10px, calc(50% - 300px)); bottom: calc(88px + env(safe-area-inset-bottom)); }
+.dock { position: fixed; z-index: 39; right: max(10px, calc(50% - 300px)); bottom: calc(var(--dock-all) + 2px); }
 .dock { transition: transform var(--t-in) var(--ease); }
 body:has(.zy-card) .dock { visibility: hidden; }
-.dock.tucked { transform: translateX(calc(44px + env(safe-area-inset-right))); }
-.dock .m3-say { bottom: 40%; }
-@media (max-width: 900px) and (min-width: 640px) { .dock.tucked { transform: none; } }
-@media (min-width: 900px) { .dock { bottom: 20px; right: 20px; } .dock.tucked { transform: none; } }
+.dock.away { transform: translateX(110px); }
+.dock.tucked { transform: translateY(44px); z-index: 39; }
+.dock .m3-say { bottom: 44%; }
+.dock .m3-say > span { max-width: 200px; }
+@media (min-width: 900px) { .dock { bottom: 20px; right: 20px; } .dock:is(.away, .tucked) { transform: none; } }
 .foot-vivi { position: absolute; right: 12px; bottom: 100%; margin-bottom: -14px; pointer-events: none; animation: vivi-up var(--t-in) var(--ease) backwards; }
 @keyframes vivi-up { from { transform: translateY(46%); opacity: 0; } }
 

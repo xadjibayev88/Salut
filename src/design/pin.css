@@ -1,0 +1,51 @@
+/* PIN ekrani: tungi sahna va qulf shari (components/PinLock.tsx). Faqat transform va opacity harakatlanadi. */
+.pk { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden auto; padding: calc(14px + var(--sat)) 20px calc(14px + var(--sab)); color: var(--night-ink); background: var(--night-sky); -webkit-user-select: none; user-select: none; animation: ui-fade 260ms ease-out; }
+.pk-card { position: relative; width: min(340px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pk-card h2 { margin: 26px 0 0; font: 700 22px/1.25 var(--font-display); text-wrap: balance; animation: ui-rise 460ms var(--ease) 90ms backwards; }
+.pk-card p { min-height: 42px; margin: 8px 0 0; max-width: 290px; font: 500 15px/1.4 var(--font); color: color-mix(in srgb, var(--night-ink) 78%, transparent); animation: ui-rise 460ms var(--ease) 130ms backwards; }
+.pk-field { position: absolute; inset: 0 0 auto; height: 200px; width: 100%; border: 0; opacity: 0; font-size: 16px; }
+
+.pk-orb { position: relative; flex: none; width: 124px; height: 124px; margin-top: 18px; animation: pk-orb 600ms var(--ease) backwards; }
+@keyframes pk-orb { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(.84); } }
+.pk-orb > * { position: absolute; }
+.pk-halo { inset: -44px; border-radius: 50%; background: radial-gradient(closest-side, var(--night-a), transparent); }
+.pk-orbit { display: none; }
+.pk-ring { inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke: color-mix(in srgb, var(--night-1) 24%, transparent); stroke-width: 5; }
+.pk-ring .fg { stroke: var(--night-3); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset 380ms var(--ease); }
+.pk-ring .fg[style*='100'] { stroke-linecap: butt; }
+.pk-ball { inset: 15px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--fill); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2), var(--shadow-2); transition: transform 320ms var(--ease); }
+.pk-shackle { transform-box: fill-box; transform-origin: 100% 100%; transition: transform 320ms var(--ease); }
+.pk-wave { inset: 15px; border-radius: 50%; border: 2px solid var(--night-1); opacity: 0; }
+.pk-open .pk-ball { transform: scale(1.08); }
+.pk-open .pk-shackle { transform: translate(0, -2.5px) rotate(24deg); }
+.pk-open .pk-wave { animation: pk-wave 480ms var(--ease); }
+@keyframes pk-wave { from { opacity: 1; } to { opacity: 0; transform: scale(4); } }
+.pk-error .pk-orb { animation: rw-nudge 320ms ease-out; }
+.pk-error .pk-ball { background: #cf2f4a; }
+.pk-error .pk-ring .fg { stroke: var(--night-error); }
+.pk-error p { color: var(--night-error-2); }
+
+.pk-dots { display: flex; gap: 18px; margin: 16px 0 24px; }
+.pk-dots i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--night-ink) 46%, transparent); }
+.pk-dots i.on { background: var(--night-ink); box-shadow: none; animation: pk-dot 260ms var(--ease); }
+@keyframes pk-dot { from { transform: scale(1.9); opacity: .3; } }
+.pk-error .pk-dots i.on { background: var(--night-error); }
+
+.pk-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 24px; justify-content: center; animation: ui-rise 460ms var(--ease) 190ms backwards; }
+.pk-key { position: relative; display: grid; place-items: center; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; color: var(--night-ink); background: color-mix(in srgb, var(--night-ink) 12%, transparent); touch-action: manipulation; transition: transform var(--t-press) var(--ease), opacity 200ms; }
+.pk-key b { font: 600 29px/1 var(--font); font-variant-numeric: tabular-nums; }
+.pk-key:active { transform: scale(.94); }
+.pk-key:is(.del, .bio) { background: none; }
+.pk-key.bio { color: var(--night-2); }
+.pk-key.busy { opacity: .5; }
+.pk-key.del:disabled { opacity: 0; }
+.pk-key:focus-visible, .pk-link:focus-visible { outline: 3px solid var(--night-2); outline-offset: 2px; }
+.pk-ripple { position: absolute; inset: 0; border-radius: 50%; background: color-mix(in srgb, var(--night-1) 70%, transparent); opacity: 0; pointer-events: none; animation: pk-ripple 420ms var(--ease); }
+@keyframes pk-ripple { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.12); } }
+.pk-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 8px; margin-top: 10px; }
+.pk-msg { color: var(--night-error-2); font: 500 14px/1.4 var(--font); }
+.pk-link { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--night-ink); font: 600 15.5px/1.2 var(--font); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--night-ink) 40%, transparent); text-underline-offset: 4px; }
+
+@media (max-height: 740px) { .pk-orb { width: 92px; height: 92px; margin-top: 4px; } .pk-ball svg { width: 28px; } .pk-card h2 { margin-top: 14px; } .pk-dots { margin: 8px 0 14px; } .pk-pad { grid-template-columns: repeat(3, 64px); gap: 8px 24px; } .pk-key { width: 64px; height: 64px; } }
+@media (max-height: 600px) { .pk-orb { display: none; } .pk-card h2 { margin-top: 0; } }
+html.weak .pk *, html[data-motion='reduce'] .pk *, html[data-motion='reduce'] .pk { animation: none !important; transition: none !important; }

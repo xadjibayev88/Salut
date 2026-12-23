@@ -1,6 +1,6 @@
 // To'liq ekranli maskot sahnasi (egasi 2026-12-19): dars tugaganda, yangi ligaga o'tganda, savdo yopilganda.
 // Harakat usuli Duolingo sahnalaridan o'rganilgan (60fps.design), maskot va rasm — o'zimizniki.
-//  win/lesson: qiya tasma bilan katta maskot zarb bilan kiradi → yorqin nur va chaqmoq → qorong'i sahna,
+//  win/lesson: qiya tasma bilan katta maskot kiradi → yumshoq nur va yoyiluvchi halqalar → tungi sahna,
 //              maskot tepada parvoz qiladi, sarlavha atrofida uchqunlar, kartalar ketma-ket chiqadi.
 //  league:     maskot yerga siqiladi → baland sakrab ekrandan chiqadi → tushib qo'nadi, uchqunlar sochiladi.
 //  welcome:    maskot uxlab yotadi → uyg'onib siqiladi → sakrab, qo'nadi (ilova qaytib ochilganda).
@@ -11,6 +11,8 @@ import type { ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
 import { Pal } from './pal/Pal';
 import type { PalMood } from './pal/pal-store';
 import { reducedMotion } from '../engine/reduce-motion';
+import { flyCoins, flyXp } from '../engine/fly';
+import { Confetti } from './Confetti';
 
 // Sahnadagi maskot har bosqichda o'z hissiyoti bilan (hayajon, kulgi, faxr, uyqu, cho'chish).
 export function SceneMascot({ size, face }: { size: number; face: PalMood }) {
@@ -31,6 +33,8 @@ type Props = {
   sub?: string;
   stats?: CelebrateStat[];
   cta?: string;
+  /** Shu darsda haqiqatan berilgan mukofot: maskotdan o'z kartasiga uchib tushadi. */
+  earned?: { xp: number; coins: number };
   onClose: () => void;
 };
 
@@ -158,7 +162,7 @@ const sound = {
   oops: () => play('oops', 0.6, 1, () => { tone(500, 0, 0.12, 0.06, 'square', 380); tone(380, 0.12, 0.2, 0.06, 'square', 260); }),
 };
 
-export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 'Davom etish', onClose }: Props) {
+export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 'Davom etish', earned, onClose }: Props) {
   const quick = reduced();
   useEffect(() => { void preloadCelebrateSounds(); }, []);
   const [phase, setPhase] = useState<Phase>(quick || kind === 'loss' ? 'stage' : 'intro');
@@ -223,6 +227,17 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
     setPhase('stage');
   };
 
+  // Haqiqiy mukofot uchib chiqadi: maskotdan «+XP» va tangalar o'z kartasiga.
+  const hero = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (phase !== 'stage' || !earned) return;
+    const t = window.setTimeout(() => {
+      flyXp(earned.xp, hero.current);
+      flyCoins(earned.coins, hero.current, '.cb-stat:nth-child(2)');
+    }, 900);
+    return () => clearTimeout(t);
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return createPortal(
     <div className={`cb cb-${kind} cb-${phase} cb-v-${variant}`} role="dialog" aria-modal="true" aria-label={title} onClick={skip}>
       {kind !== 'league' && kind !== 'welcome' && phase === 'intro' && (
@@ -234,9 +249,7 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
       )}
       {phase === 'burst' && (
         <div className="cb-burst">
-          <div className="cb-rays" />
-          <svg className="cb-bolt cb-bolt-a" viewBox="0 0 40 120" aria-hidden="true"><path d="M26 0 6 64h14L10 120l26-76H22L30 0z" /></svg>
-          <svg className="cb-bolt cb-bolt-b" viewBox="0 0 40 120" aria-hidden="true"><path d="M26 0 6 64h14L10 120l26-76H22L30 0z" /></svg>
+          {[0, 1, 2].map((i) => <i key={i} className="cb-ring" style={{ '--i': i } as CSSProperties} />)}
           <div className="cb-burst-mascot"><SceneMascot size={190} face={face} /></div>
         </div>
       )}
@@ -249,7 +262,8 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
       )}
       {phase === 'stage' && (
         <div className="cb-stage" onClick={(e) => e.stopPropagation()}>
-          <div className="cb-hero">
+          {earned && <Confetti count={60} />}
+          <div className="cb-hero" ref={hero}>
             <div className="cb-hero-m"><SceneMascot size={kind === 'loss' ? 230 : 270} face={face} /></div>
             {kind !== 'loss' && Array.from({ length: 8 }, (_, i) => <i key={i} className="cb-spark" style={{ '--i': i, '--x': `${Math.round(Math.cos(i * 0.785) * 130)}px`, '--y': `${Math.round(Math.sin(i * 0.785) * 110)}px` } as CSSProperties} />)}
           </div>

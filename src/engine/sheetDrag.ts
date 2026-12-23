@@ -78,7 +78,7 @@ export function installSheetDrag(): void {
     const b = back!;
     const v = dy / Math.max(1, performance.now() - t0); // px/ms
     const close = dy > Math.min(140, s.offsetHeight * 0.28) || (v > 0.6 && dy > 40);
-    s.style.transition = 'transform .24s cubic-bezier(.3, .7, .4, 1)';
+    s.style.transition = 'transform .26s cubic-bezier(.16, 1, .3, 1)';
     if (close) {
       s.style.transform = 'translate3d(0, 110%, 0)';
       window.setTimeout(() => {

@@ -1,3 +1,4 @@
+import { Seg } from '../../components/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CHARACTERS } from '../../data/characters';
 import { Ic } from '../../components/Icons';
@@ -306,14 +307,14 @@ export function VoiceCallScreen({
             <Ic name="mic" size={20} /> {pressed ? 'Gapiring…' : 'Bosib turib gapiring'}
           </button>
         )}
-        <div className="seg small">
+        <Seg at={ptt ? 0 : 1} className="small">
           <button type="button" className={ptt ? 'on' : ''} onClick={() => !ptt && setConfirmSwitch(true)}>
             Bosib gapirish
           </button>
           <button type="button" className={!ptt ? 'on' : ''} onClick={() => ptt && setConfirmSwitch(true)}>
             Qo'lsiz rejim
           </button>
-        </div>
+        </Seg>
         <div className="call-actions">
           {voices.length > 1 && (
             <button

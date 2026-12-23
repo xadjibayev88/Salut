@@ -1,5 +1,5 @@
 // O'quvchining haqiqiy natijasi → liboslarni ochish shartlari uchun raqamlar.
-import type { Progress } from '../mascot3d';
+import { OUTFITS, unlocked, type Outfit, type Progress } from '../mascot3d/outfits';
 import type { GameState } from './game';
 
 export const outfitProgress = (s: GameState, now = new Date()): Progress => ({
@@ -10,3 +10,9 @@ export const outfitProgress = (s: GameState, now = new Date()): Progress => ({
   xp: s.xp,
   month: now.getMonth(),
 });
+
+/** Yangi ochilgan, hali ko'rsatilmagan liboslar. */
+export const freshOutfits = (s: GameState, now?: Date): Outfit[] => {
+  const p = outfitProgress(s, now);
+  return OUTFITS.filter((o) => unlocked(o, p) && !(s.outfitsSeen ?? []).includes(o.id));
+};

@@ -1,3 +1,4 @@
+import { Seg } from '../components/ui';
 import { useEffect, useState } from 'react';
 import { Ic } from '../components/Icons';
 import { HANDOFF_EVENT, takeTutorHandoff, type TutorHandoff } from '../engine/tutor-handoff';
@@ -39,14 +40,14 @@ export function Tutor() {
   }, []);
   return (
     <div className="tutor-wrap">
-      <div className="seg tutor-mode-toggle" role="tablist">
+      <Seg at={mode === 'voice' ? 0 : 1} className="tutor-mode-toggle" role="tablist">
         <button type="button" role="tab" aria-selected={mode === 'voice'} className={mode === 'voice' ? 'on' : ''} onClick={() => pick('voice')}>
           <Ic name="mic" size={16} /> Ovozli
         </button>
         <button type="button" role="tab" aria-selected={mode === 'text'} className={mode === 'text' ? 'on' : ''} onClick={() => pick('text')}>
           <Ic name="chat" size={16} /> Matn
         </button>
-      </div>
+      </Seg>
       {mode === 'voice' ? <VoiceHub /> : <TextChat handoff={handoff} />}
     </div>
   );

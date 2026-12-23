@@ -18,7 +18,7 @@ DIRS.forEach(walk);
 
 const ATTRS = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label', 'summary', 'subtitle', 'successTitle', 'successNote', 'doneLabel', 'busyLabel', 'note', 'text', 'message', 'tagline', 'cta', 'question', 'name', 'desc', 'sub', 'intro', 'small', 'badge', 'holdingLabel']);
 // Foydalanuvchiga ko'rinmaydigan identifikatorlar (CSS klass, kalit, URL, kod).
-const looksCode = (s) => /^[a-z0-9_.:/#?=&%-]+$/.test(s) || /^(https?:|data:|\.\/|\/)/.test(s) || /[{}<>;]|=>|\bvar\(|px\b|rgba?\(/.test(s) || /^[A-Z_0-9]+$/.test(s);
+const looksCode = (s) => /^[a-z0-9_.:/#?=&%-]+$/.test(s) || /^(https?:|data:|\.\/|\/)/.test(s) || /[{}<>;]|=>|\bvar\(|px\b|rgba?\(/.test(s) || /^[A-Z_0-9]+$/.test(s) || /^(url|scale|translate|transform)\b.*[(.]|^[.\[]\S+[,\]]|\[(data-|role)|cubic-bezier|^[a-z]+-\{0\}$/.test(s);
 const hasWords = (s) => /\p{L}{2,}/u.test(s);
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 
@@ -34,6 +34,7 @@ const add = (s, where) => {
   if (!v || v.length > 400 || NAMES.has(v)) return;
   // Shablonlarda {0} belgilari bor — «kod»mi yo'qmi, faqat qolgan statik matnga qarab hal qilamiz.
   const statics = v.replace(/\{\d+\}/g, ' ').trim();
+  if (/^(url|scale)\(|^[a-z]+-\{0\}$/.test(v)) return;
   if (/\{\d+\}/.test(v)) {
     if (!/\p{L}{3,}/u.test(statics) || /[<>;=]|https?:|\/\/|\bpx\b|rgba?\(|var\(/.test(statics) || /^\.?\//.test(v) || /^[\s\p{P}\d]*[a-z]+[\s\p{P}\d]*$/u.test(statics) && !/[a-z]{4,}/.test(statics)) return;
   } else if (!WORDS.has(v) && (!hasWords(v) || looksCode(v))) return;

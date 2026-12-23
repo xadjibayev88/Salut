@@ -1,5 +1,7 @@
 import { createPortal } from 'react-dom';
-import { LeagueGlyph } from '../components/Badges';
+import { LeagueBadge } from '../components/LeagueBadge';
+import { Seg } from '../components/ui';
+import { CountUp } from '../components/CountUp';
 import { Mascot } from '../components/Mascot';
 import { Ic } from '../components/Icons';
 import { Celebrate } from '../components/Celebrate';
@@ -22,29 +24,6 @@ function timeLeft(wid: string): string {
   const d = Math.floor(ms / 86_400_000);
   const h = Math.floor((ms % 86_400_000) / 3_600_000);
   return d > 0 ? `${d} kun ${h} soat` : `${h} soat`;
-}
-
-/** Liga qalqon-nishoni: gradient qalqon, ichida liga belgisi, yuqorida yaltiroq. */
-function LeagueShield({ tier, size }: { tier: number; size: number }) {
-  const l = LEAGUES[tier];
-  const id = `lgs-${tier}-${size}`;
-  return (
-    <span className="lg-shield" style={{ width: size, height: size * 1.12 }}>
-      <svg viewBox="0 0 100 112" width={size} height={size * 1.12} aria-hidden="true">
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={l.color2} />
-            <stop offset="1" stopColor={l.color} />
-          </linearGradient>
-        </defs>
-        <path d="M50 4 L92 18 V54 C92 80 74 98 50 108 C26 98 8 80 8 54 V18 Z" fill={`url(#${id})`} stroke="rgba(255,255,255,.75)" strokeWidth="3" />
-        <path d="M50 12 L84 23.5 V54 C84 75 70 90 50 99 C30 90 16 75 16 54 V23.5 Z" fill="none" stroke="rgba(255,255,255,.35)" strokeWidth="2" />
-        <path d="M14 22 L50 10 L86 22 V36 C64 30 36 30 14 40 Z" fill="#fff" opacity=".22" />
-      </svg>
-      <span className="lg-shield-ico" style={{ fontSize: size * 0.4 }}><LeagueGlyph tier={tier} size={Math.round(size * 0.42)} /></span>
-      <b className="lg-shield-num" style={{ fontSize: Math.max(9, size * 0.14) }}>{tier + 1}</b>
-    </span>
-  );
 }
 
 export function Leagues() {
@@ -119,7 +98,7 @@ export function Leagues() {
     }
     void board.current.offsetWidth; // reflow — keyin yangi joyga sirg'aladi
     for (const el of els) {
-      el.style.transition = 'transform .5s cubic-bezier(.2, .8, .2, 1)';
+      el.style.transition = 'transform .42s cubic-bezier(.16, 1, .3, 1)';
       el.style.transform = '';
     }
     const t = window.setTimeout(() => els.forEach((el) => { el.style.transition = ''; el.style.transformOrigin = ''; }), 560);
@@ -128,7 +107,7 @@ export function Leagues() {
   const res = lg.lastResult && !lg.lastResult.seen ? lg.lastResult : null;
 
   return (
-    <div className="page">
+    <div className="page ui-stagger">
       {res && res.toTier > res.fromTier && (
         <Celebrate
           kind="league"
@@ -138,14 +117,14 @@ export function Leagues() {
           sub={`O‘tgan haftani ${res.rank}-o‘rinda yakunladingiz. Yangi ligada raqiblar kuchliroq.`}
           stats={[
             { label: "O'RIN", value: `${res.rank}`, color: '#FFC83D' },
-            { label: 'LIGA', value: LEAGUES[res.toTier].name, color: LEAGUES[res.toTier].color2 },
+            { label: 'Liga', value: LEAGUES[res.toTier].name, color: LEAGUES[res.toTier].color2 },
           ]}
           onClose={() => update((s) => ({ ...s, league: { ...s.league, lastResult: s.league.lastResult && { ...s.league.lastResult, seen: true } } }))}
         />
       )}
       {/* Liga qahramon-kartasi: qalqon nishon, nom, shior va hafta tugashigacha vaqt */}
       <section className="lg-hero" style={{ ['--c' as string]: LEAGUES[lg.tier].color, ['--c2' as string]: LEAGUES[lg.tier].color2 }}>
-        <LeagueShield tier={lg.tier} size={104} />
+        <LeagueBadge tier={lg.tier} size={124} live />
         <div className="lg-hero-text">
           <small className="lg-level">{lg.tier + 1}-daraja / {LEAGUES.length}</small>
           <h1>{`${LEAGUES[lg.tier].name} liga`}</h1>
@@ -157,7 +136,7 @@ export function Leagues() {
       <div className="league-badges lg-ladder" ref={badges}>
         {LEAGUES.map((l, i) => (
           <div key={l.name} className={`lbadge ${i === lg.tier ? 'cur' : i > lg.tier ? 'locked' : 'passed'}`} style={{ ['--c' as string]: l.color, ['--c2' as string]: l.color2 }} title={`${i + 1}. ${l.name} liga`}>
-            {i > lg.tier ? <span className="lb-lock"><Ic name="lock" size={26} /></span> : <LeagueShield tier={i} size={38} />}
+            <LeagueBadge tier={i} size={56} locked={i > lg.tier} />
             <small>{l.name}</small>
           </div>
         ))}
@@ -174,7 +153,7 @@ export function Leagues() {
       </Folder>
       <div className="league-stats">
         <div>
-          <b>{lg.weeklyXp}</b>
+          <b><CountUp value={lg.weeklyXp} /></b>
           <small>Bu hafta XP</small>
         </div>
         <div>
@@ -207,14 +186,14 @@ export function Leagues() {
       </details>
       <RewardedButton kind="xp" compact />
       {lg.weeklyXp === 0 && <div className="league-hint">Bitta dars tugatib turnirga qo'shiling — XP to'plang!</div>}
-      <div className="seg board-view" role="tablist" aria-label="Ko'rinish">
+      <Seg at={view === 'list' ? 0 : 1} className="board-view" role="tablist" aria-label="Ko'rinish">
         <button type="button" role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => switchView('list')}>
           <Ic name="menu" size={18} /> Ro'yxat
         </button>
         <button type="button" role="tab" aria-selected={view === 'cards'} className={view === 'cards' ? 'on' : ''} onClick={() => switchView('cards')}>
           <Ic name="card" size={18} /> Kartalar
         </button>
-      </div>
+      </Seg>
       <ol className={`board lg-board v-${view}`} ref={board}>
         {rows.map((r, i) => {
           const rank = i + 1;

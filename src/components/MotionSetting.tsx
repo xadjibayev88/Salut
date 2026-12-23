@@ -1,3 +1,4 @@
+import { Seg } from './ui';
 import { useState } from 'react';
 import { Ic } from './Icons';
 import { getMotionPref, setMotionPref, type MotionPref } from '../engine/reduce-motion';
@@ -16,13 +17,13 @@ export function MotionSetting() {
         <br />
         <small className="muted">{pref === 'reduce' ? "Kamaytirilgan — siljish va sakrashlarsiz" : "Odatiy — telefon sozlamasiga qarab"}</small>
       </span>
-      <div className="seg theme-seg" role="radiogroup" aria-label="Harakat">
+      <Seg at={pref === 'reduce' ? 1 : 0} className="theme-seg" role="radiogroup" aria-label="Harakat">
         {([['system', 'Odatiy'], ['reduce', 'Kam']] as const).map(([id, label]) => (
           <button key={id} type="button" role="radio" aria-checked={pref === id} className={pref === id ? 'on' : ''} onClick={() => pick(id)}>
             {label}
           </button>
         ))}
-      </div>
+      </Seg>
     </div>
   );
 }

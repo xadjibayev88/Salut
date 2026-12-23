@@ -43,6 +43,8 @@ html[data-theme='light'] {
   --glass-edge: rgb(255 255 255 / 0.9);
   --scrim: rgb(26 18 64 / 0.46);
   --track: #e2dcfa;
+  --dock-bg: rgb(255 255 255 / 0.94);
+  --glow: 0 12px 26px -12px rgb(90 63 240 / 0.7);
 }
 
 html[data-theme='dark'] {
@@ -88,6 +90,8 @@ html[data-theme='dark'] {
   --glass-edge: rgb(165 148 255 / 0.22);
   --scrim: rgb(5 2 20 / 0.66);
   --track: #31276a;
+  --dock-bg: rgb(32 24 74 / 0.95);
+  --glow: 0 12px 28px -12px rgb(90 63 240 / 0.95);
 }
 
 :root,
@@ -101,6 +105,21 @@ html[data-theme] {
   --enamel-2: #153cae;
   --enamel-edge: #ffffff;
 
+  /* Tungi sahna: mukofot, dars yakuni, PIN — ikkala mavzuda bir xil. */
+  --night: #0d0923;
+  --night-ink: #f4f1ff;
+  --night-a: rgb(106 69 245 / .6);
+  --night-b: rgb(42 98 242 / .42);
+  --night-1: #a594ff;
+  --night-2: #7ba2ff;
+  --night-3: #ff9ec4;
+  --night-btn: #3a22b8;
+  --night-panel: #1a133d;
+  --night-fill: #6a45f5;
+  --night-error: #ff7f94;
+  --night-error-2: #ffb3c0;
+  --night-sky: radial-gradient(90% 50% at 50% 26%, var(--night-a), transparent 72%), radial-gradient(70% 36% at 92% 4%, var(--night-b), transparent 72%), var(--night);
+
   --r-xs: 12px;
   --r-item: 18px;
   --r-card: 26px;
@@ -113,6 +132,18 @@ html[data-theme] {
   --t-press: 0.14s;
   --t-in: 0.42s;
   --t-out: 0.28s;
+  --t-page: 0.3s;
+  --t-sheet: 0.34s;
+  --t-fast: 0.2s;
+
+  /* Xavfsiz chekkalar: telefon va Telegram Mini App. Dok o'lchami. */
+  --sat: max(env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
+  --sab: max(env(safe-area-inset-bottom, 0px), calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)));
+  --side: 14px;
+  --top-h: 56px;
+  --dock-h: 66px;
+  --dock-gap: 10px;
+  --dock-all: calc(var(--dock-h) + var(--dock-gap) + max(var(--sab), 4px));
 
   /* Eski nomlar: past qatlamdagi uslublar shulardan foydalanadi. */
   --teal: var(--blue);

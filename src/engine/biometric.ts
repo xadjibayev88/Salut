@@ -3,9 +3,13 @@
 // Bu PIN qulfi kabi qurilma darajasidagi maxfiylik qulfi: biometrik ma'lumot hech qachon ilovaga kelmaydi,
 // localStorage'da faqat shu qurilmada yaratilgan kalitning identifikatori turadi. PIN har doim zaxira yo'l.
 
+// Telegram ichida WebAuthn yo'q — u yerda BiometricManager ishlatiladi (tg-biometric.ts).
+import { tgBioAvailable, tgBioLabel, tgEnableBio, tgForgetBio, tgVerifyBio } from './tg-biometric';
+
 const KEY = 'applock.bio.v1';
 
-interface BioRecord { id: string }
+/** `tg` — kalit Telegram'da saqlangan; aks holda WebAuthn. */
+interface BioRecord { id: string; tg?: boolean }
 
 const b64u = (buf: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -24,6 +28,7 @@ export function bioEnabled(): boolean {
 }
 
 export function disableBio(): void {
+  if (read()?.tg) tgForgetBio();
   try {
     localStorage.removeItem(KEY);
   } catch {
@@ -33,6 +38,7 @@ export function disableBio(): void {
 
 /** Qurilmada barmoq izi / Face ID (foydalanuvchini tekshiruvchi platforma autentifikatori) bormi. */
 export async function bioAvailable(): Promise<boolean> {
+  if (await tgBioAvailable()) return true;
   try {
     if (typeof window === 'undefined' || !window.PublicKeyCredential || !navigator.credentials) return false;
     if (!window.isSecureContext) return false;
@@ -44,6 +50,8 @@ export async function bioAvailable(): Promise<boolean> {
 
 /** Qurilma turiga qarab tugma nomi. */
 export function bioLabel(): string {
+  const tg = tgBioLabel();
+  if (tg) return tg;
   const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
   if (/iPhone|iPad|iPod/.test(ua)) return 'Face ID / Touch ID';
   if (/Macintosh/.test(ua)) return 'Touch ID';
@@ -55,6 +63,17 @@ const challenge = () => crypto.getRandomValues(new Uint8Array(32));
 
 /** Yoqish: telefon barmoq izi yoki yuzni so'raydi va shu qurilmaga kalit yaratadi. */
 export async function enableBio(appName: string): Promise<true | string> {
+  if (await tgBioAvailable()) {
+    const id = b64u(challenge());
+    const r = await tgEnableBio(id);
+    if (r !== true) return r;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ id, tg: true } satisfies BioRecord));
+    } catch {
+      return 'Saqlab bo‘lmadi. Qayta urinib ko‘ring.';
+    }
+    return true;
+  }
   if (!(await bioAvailable())) return 'Bu qurilma yoki brauzer barmoq izi / Face ID ni qo‘llamaydi.';
   try {
     const cred = (await navigator.credentials.create({
@@ -80,6 +99,7 @@ export async function enableBio(appName: string): Promise<true | string> {
 export async function verifyBio(): Promise<true | string> {
   const r = read();
   if (!r) return 'Barmoq izi yoqilmagan.';
+  if (r.tg) return tgVerifyBio(r.id);
   try {
     const got = await navigator.credentials.get({
       publicKey: {

@@ -1,14 +1,18 @@
 /* To'liq ekranli sahnalar: natija, tanishuv, yordamchi oynasi. Fon — tungi metro: to'q binafshadan ko'kka. */
-.cb, .in { --night: radial-gradient(90% 46% at 50% 30%, #6a45f5, transparent 72%), linear-gradient(172deg, #25115e, #14287f); }
-.cb { background: var(--night); color: #fff; font-family: var(--font); }
+.cb, .in { --scene: radial-gradient(90% 46% at 50% 30%, #6a45f5, transparent 72%), linear-gradient(172deg, #25115e, #14287f); }
+.cb { background: var(--scene); color: #fff; font-family: var(--font); }
 .cb-band { background: var(--fill); border: 0; box-shadow: none; }
 .cb-band-word { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; text-shadow: none; -webkit-text-stroke: 0; color: #fff; }
 .cb-chip, .cb-spark { background: #b9a9ff; }
 .cb-chip:nth-child(3n), .cb-spark:nth-child(3n) { background: #ffd66b; }
 .cb-chip:nth-child(3n + 1), .cb-spark:nth-child(3n + 1) { background: #6fa0ff; }
-.cb-burst { background: #6a45f5; }
-.cb-bolt { display: none; }
-.cb-stage { max-width: 460px; min-height: 100%; justify-content: center; gap: 0; padding: 28px 22px calc(26px + env(safe-area-inset-bottom)); }
+.cb-burst { background: radial-gradient(56% 40% at 50% 50%, var(--fill-solid), transparent 76%), var(--night); }
+.cb-burst-mascot { padding: 0; border-radius: 0; background: none; box-shadow: none; animation: rw-hero 600ms var(--ease); }
+.cb-ring { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; border: 3px solid var(--night-1); box-sizing: border-box; opacity: 0; animation: cb-ring 1100ms var(--ease) calc(var(--i) * 150ms); }
+.cb-ring:nth-child(2) { border-color: var(--night-2); }
+.cb-ring:nth-child(3) { border-color: var(--night-3); }
+@keyframes cb-ring { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: scale(2.3); } }
+.cb-stage { max-width: 460px; min-height: 100%; justify-content: center; gap: 0; padding: 28px 22px calc(26px + var(--sab)); }
 .cb-hero { height: auto; }
 .cb-hero-m { animation: scene-up 0.6s var(--ease) backwards; }
 .cb-league .cb-hero-m, .cb-loss .cb-hero-m { animation: scene-up 0.6s var(--ease) backwards; }
@@ -19,13 +23,12 @@
 .cb-stats { display: flex; gap: 0; justify-content: center; margin-top: 24px; }
 .cb-stat { display: flex; flex-direction: column-reverse; gap: 5px; flex: 1; max-width: 150px; border: 0; border-radius: 0; background: none; overflow: visible; animation: scene-text 0.5s var(--ease) calc(0.35s + var(--i) * 0.08s) backwards; }
 .cb-stat + .cb-stat { border-left: 1px solid rgb(255 255 255 / 0.22); }
-.cb-stat b { padding: 0; background: none; color: #cfcaf2; font: 500 15px/1.2 var(--font); letter-spacing: 0; text-transform: lowercase; }
-.cb-stat b::first-letter { text-transform: uppercase; }
+.cb-stat b { padding: 0; background: none; color: #cfcaf2; font: 500 15px/1.2 var(--font); letter-spacing: 0; text-transform: none; }
 .cb-stat span { padding: 0; color: #fff; font: 700 30px/1.1 var(--font); font-variant-numeric: tabular-nums; }
 .cb-cta { max-width: 420px; margin-top: 32px; border-radius: 99px; background: #fff; color: #3a22b8; box-shadow: none; animation: scene-text 0.5s var(--ease) 0.5s backwards; }
 .cb-zzz { color: #b9a9ff; }
 
-.in { background: var(--night); color: #fff; font-family: var(--font); }
+.in { background: var(--scene); color: #fff; font-family: var(--font); }
 .in-sky { display: none; }
 .in-stage { max-width: 480px; }
 .in-mascot { top: 54%; animation: in-rise 0.7s var(--ease) 0.1s backwards; }

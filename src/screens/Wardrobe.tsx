@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Ic } from '../components/Icons';
 import { outfitProgress } from '../engine/mascot-progress';
-import { mascot, Mascot3D, OUTFITS, unlocked, useDress, wear, WHO, type OutfitId } from '../mascot3d';
+import { mascot, Mascot3D, OUTFITS, unlocked, useDress, wear, type OutfitId } from '../mascot3d';
 import { useStore } from '../state/store';
 
 export function Wardrobe() {
@@ -17,8 +17,8 @@ export function Wardrobe() {
   const put = () => { wear(look); mascot.emit('dressed'); };
 
   return (
-    <div className="page wardrobe">
-      <h1 className="page-title">{WHO.name} garderobi</h1>
+    <div className="page wardrobe ui-stagger">
+      <h1 className="page-title">Vivi garderobi</h1>
       <section className="wd-stage">
         <Mascot3D emotion={open ? 'confident' : 'curious'} size={264} dress={look} turn={turn} interactive />
         <div className="wd-info">

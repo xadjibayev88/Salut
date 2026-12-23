@@ -3,6 +3,7 @@
 // Hisob bog'lash: ilovadagi «Telegram orqali to'lash» → t.me/<bot>?start=pay_<kod> (kod 30 daqiqa amal qiladi).
 // Kodsiz kirgan foydalanuvchi uchun Telegram hisobi ochiladi (ilovaga «Telegram bilan kirish» orqali shu hisob bilan kiradi).
 import { randomBytes } from 'node:crypto';
+import { backupDue, backupPassword, sendBackup } from './backup.ts';
 import { db } from './db.ts';
 import { decideReview } from './social.ts';
 import { collectStats, dashOf, dayOf, fetchPeerStats, saveDash, statsText } from './stats.ts';
@@ -554,7 +555,7 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
   const base = `https://api.telegram.org/bot${token}`;
   const tg: Tg = async (method, body) => {
     const form = body.__form as FormData | undefined;
-    const res = await fetch(`${base}/${method}`, form ? { method: 'POST', body: form, signal: AbortSignal.timeout(30_000) } : {
+    const res = await fetch(`${base}/${method}`, form ? { method: 'POST', body: form, signal: AbortSignal.timeout(Number(body.__ms) || 30_000) } : {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(method === 'getUpdates' ? 65_000 : 15_000),
     });
     const j = (await res.json().catch(() => ({}))) as { ok?: boolean; result?: unknown; description?: string; error_code?: number };
@@ -622,6 +623,41 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
   };
   setTimeout(() => void announce().catch(() => {}), 120_000);
   setInterval(() => void announce().catch(() => {}), 10 * 60_000).unref?.();
+  // Kunlik zaxira: 03:00 (Toshkent) dan keyin shifrlangan baza nusxasi faqat birinchi admin chatiga boradi.
+  let saving = false;
+  let retryAt = 0;
+  let warned = '';
+  const backup = async () => {
+    const password = backupPassword();
+    const chat = adminChats()[0];
+    if (saving || !password || !chat || Date.now() < retryAt) return;
+    const day = backupDue();
+    if (!day) return;
+    saving = true;
+    try {
+      const r = await sendBackup(day, password, (name, data, caption) => {
+        const form = new FormData();
+        form.set('chat_id', chat);
+        form.set('caption', caption);
+        form.set('disable_notification', 'true');
+        form.set('document', new Blob([data], { type: 'application/octet-stream' }), name);
+        return tg('sendDocument', { __form: form, __ms: 180_000 });
+      });
+      console.log(`Zaxira yuborildi: ${day}, ${r.parts} fayl, ${r.bytes} bayt`);
+    } catch (e) {
+      retryAt = Date.now() + 3600_000; // bir soatdan keyin qayta urinadi
+      console.error('Zaxira yuborilmadi:', (e as Error).message);
+      if (warned !== day) {
+        warned = day;
+        await tg('sendMessage', { chat_id: chat, text: `⚠️ Bugungi baza zaxirasi (${day}) yuborilmadi. Server har soatda qayta urinadi.` }).catch(() => {});
+      }
+    } finally {
+      saving = false;
+    }
+  };
+  if (!backupPassword()) console.warn("Kunlik zaxira o'chiq: BACKUP_PASSWORD yo'q yoki 16 belgidan qisqa");
+  setTimeout(() => void backup(), 45_000);
+  setInterval(() => void backup(), 10 * 60_000).unref?.();
   console.log('Telegram bot ishga tushdi');
   return b;
 }

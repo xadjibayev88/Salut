@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { Ic } from './Icons';
 import { QuestIcon } from './Badges';
+import { flyCoins } from '../engine/fly';
+import { haptic } from '../engine/haptic';
 import { CoinIcon } from './TopBarIcons';
 import { canRepairStreak, claimQuest, dailyQuests, QUESTS_BONUS, repairStreak, STREAK_REPAIR_COST, todayDaily } from '../engine/game';
 import { playSfx } from '../engine/audio';
@@ -15,11 +17,13 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
   const quests = dailyQuests(d.day, state.dailyGoal);
   const allDone = quests.every((q) => d.claimed.includes(q.id));
 
-  const claim = (id: string) => {
+  const claim = (id: string, from: Element) => {
     const r = claimQuest(state, id);
     if (!r.gems) return;
     update(() => r.state);
     playSfx('chest', state.settings.sound);
+    haptic('success');
+    flyCoins(r.gems, from);
     setToast(`+${r.gems} tanga`);
     setTimeout(() => setToast(null), 1600);
   };
@@ -40,7 +44,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
             <div className="quest-body">
               <span>{q.title}</span>
               <div className="quest-bar">
-                <i style={{ width: `${(v / q.goal) * 100}%` }} />
+                <i style={{ transform: `scaleX(${v / q.goal})` }} />
                 <em>
                   {v} / {q.goal}
                 </em>
@@ -49,7 +53,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
             {claimed ? (
               <span className="quest-ok"><Ic name="check" size={18} /></span>
             ) : (
-              <button type="button" className="quest-claim" disabled={!done} onClick={() => claim(q.id)} aria-label={`Sovg'ani olish: ${q.reward} tanga`}>
+              <button type="button" className="quest-claim" disabled={!done} onClick={(e) => claim(q.id, e.currentTarget)} aria-label={`Sovg'ani olish: ${q.reward} tanga`}>
                 <Ic name="gift" size={15} /> {q.reward}
               </button>
             )}
@@ -57,7 +61,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
         );
       })}
       {!d.claimed.includes('all') && (
-        <button type="button" className="quest-bonus" disabled={!allDone} onClick={() => claim('all')}>
+        <button type="button" className="quest-bonus" disabled={!allDone} onClick={(e) => claim('all', e.currentTarget)}>
           <Ic name="trophy" size={18} />{allDone ? `Hammasi bajarildi — +${QUESTS_BONUS} tanga olish` : `Uchalasini bajarsangiz — +${QUESTS_BONUS} tanga`}
         </button>
       )}

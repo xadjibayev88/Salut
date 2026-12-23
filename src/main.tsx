@@ -5,6 +5,7 @@ import '@fontsource/onest/600.css';
 import '@fontsource/onest/700.css';
 import '@fontsource/unbounded/500.css';
 import '@fontsource/unbounded/700.css';
+import '@fontsource/unbounded/800.css';
 import './design/index.css';
 import { StrictMode } from 'react';
 import { installVisitPing } from './engine/visit';
@@ -15,9 +16,11 @@ import { StoreProvider } from './state/store';
 import { AccountProvider } from './state/account';
 import { AppLockGate } from './components/AppLockGate';
 import { IconDefs } from './components/Icons';
+import { installSheetExit } from './engine/sheetExit';
+import { installKeyboardFlag } from './engine/keyboard';
+import { initTelegramChrome } from './engine/telegram';
 import { installSheetDrag } from './engine/sheetDrag';
 import { installLiveTick } from './engine/liveTick';
-// Safar AI dizayn tizimi (Aurora) — egasi 2026-12-13: ranglar va harakat Safar'dan, tugmalar joylashuvi o'zgarmaydi.
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
@@ -30,11 +33,14 @@ initMotionPref();
 
 initTheme();
 installSheetDrag();
+installSheetExit();
+installKeyboardFlag();
 installLiveTick();
 installVisitPing();
 
 // Qurilma darajasi: lite (blur va og'ir soyalar yo'q), weak (3D o'rniga rasm, faqat xiralashish).
 initPerf();
+initTelegramChrome();
 
 // Interfeys tili: o'zbekchadan boshqa bo'lsa — lug'at yuklangach chiziladi (o'zbekcha matn «miltillamasin»).
 void initI18n()
@@ -80,7 +86,7 @@ if (import.meta.env.PROD) {
       if (v.build && v.build !== __BUILD__) {
         // Dars yoki suhbat o'rtasida bo'lmasa — darhol yangilaymiz.
         // PIN ekrani ochiq bo'lsa ham kutamiz — aks holda qulf ekrani ikki marta chiqadi.
-        const busy = document.querySelector('.call, .session, .lock-screen');
+        const busy = document.querySelector('.call, .session, .pk');
         if (!busy) {
           const reg = await navigator.serviceWorker?.getRegistration();
           await reg?.update().catch(() => undefined);

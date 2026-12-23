@@ -1,5 +1,6 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
-import { AchIcon, LeagueBadge } from '../components/Badges';
+import { AchIcon } from '../components/Badges';
+import { LeagueBadge } from '../components/LeagueBadge';
 import { LevelMap } from '../components/LevelMap';
 import { VideoShelf } from '../components/VideoShelf';
 import { Ic } from '../components/Icons';
@@ -42,7 +43,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
   const weekXp = state.league.weeklyXp; // dushanbadan beri (turnir haftasi bilan bir xil)
 
   return (
-    <div className="page">
+    <div className="page ui-stagger">
       {/* Profil kartasi: avatar, ism, chiplar; pastida ixcham hisob qatori */}
       <section
         className={`pf-hero ${accOpen ? 'acc-open' : ''}`}

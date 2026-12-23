@@ -1,7 +1,7 @@
 /* Dars jarayoni, natija sahnalari, lug'at. */
 .session { background: var(--bg); color: var(--text); }
 .session::before, .session::after { display: none; }
-.session-top { display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 14px 8px; background: none; border: 0; box-shadow: none; }
+.session-top { display: flex; align-items: center; gap: 12px; padding: calc(10px + var(--sat)) 14px 8px; background: none; border: 0; box-shadow: none; }
 .session-top .icon-btn { background: none; }
 .progress { position: relative; flex: 1; height: 14px; border: 0; border-radius: 99px; background: var(--track); overflow: hidden; box-shadow: none; }
 .progress-fill { height: 100%; border-radius: inherit; background: var(--fill); box-shadow: none; }
@@ -45,7 +45,7 @@
 .accent-key { min-width: 44px; min-height: 44px; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--text); font: 600 18px/1 var(--font); box-shadow: none; }
 .fr-chip { border: 0; background: var(--primary-tint); color: var(--primary); box-shadow: none; font-weight: 700; }
 .fr-pop { border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-2); }
-.session-foot { position: relative; left: 0; right: 0; bottom: 0; width: 100%; max-width: none; margin: 0; box-sizing: border-box; border: 0; background: var(--surface); box-shadow: none; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; transition: background-color 0.3s; }
+.session-foot { position: relative; left: 0; right: 0; bottom: 0; width: 100%; max-width: none; margin: 0; box-sizing: border-box; border: 0; background: var(--surface); box-shadow: none; padding: 14px 16px calc(14px + var(--sab)); border-radius: 30px 30px 0 0; transition: background-color 0.3s; }
 .session-foot::before, .session-foot::after { content: none; }
 .session-foot.ok { background: var(--success-tint); }
 .session-foot.bad { background: var(--danger-tint); }

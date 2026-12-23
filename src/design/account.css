@@ -40,19 +40,6 @@
 .ga-social-btn, .btn-social { min-height: 52px; border: 1.5px solid var(--line-strong); border-radius: 99px; background: var(--surface); color: var(--text); font: 600 16px/1 var(--font); box-shadow: none; }
 
 /* ---------- PIN ---------- */
-.lock-screen { background: linear-gradient(170deg, var(--hero-a), var(--bg) 60%); color: var(--text); }
-.lock-aurora { display: none; }
-.pin-card { background: none; border: 0; box-shadow: none; color: var(--text); }
-.pin-title { font: 700 23px/1.25 var(--font); color: var(--text); }
-.pin-sub { font: 500 16px/1.4 var(--font); color: var(--muted); }
-.pin-box { border: 2px solid var(--line-strong); border-radius: 20px; background: var(--surface); box-shadow: none; }
-.pin-box.active { border-color: var(--primary); }
-.pin-core { background: var(--primary); box-shadow: none; }
-.pin-foot .btn-text, .pin-links button, .pin-close { color: var(--primary); opacity: 1; }
-.lock-screen { background-image: linear-gradient(170deg, var(--hero-a), var(--bg) 60%); }
-.pin-key { border: 0; border-radius: 26px; background: var(--surface); color: var(--text); font: 600 26px/1 var(--font); box-shadow: none; }
-.pin-key.hit { background: var(--primary-tint); }
-.pin-secure { color: var(--muted); font: 500 14px/1.4 var(--font); }
 
 /* ---------- Hisob ---------- */
 .acc-line-ico { background: var(--primary-tint); color: var(--primary); }
