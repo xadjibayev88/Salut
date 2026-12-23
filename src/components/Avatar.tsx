@@ -1,4 +1,5 @@
 // Avatar: emoji yoki rasm (galereyadan yuklangan yoki Google profil rasmi).
+import { poster } from '../mascot3d/posters';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -6,6 +7,8 @@ export const isImageAvatar = (v?: string | null) => !!v && /^(data:image\/|https
 
 export function Avatar({ value, size = 40, className = '' }: { value?: string | null; size?: number; className?: string }) {
   const v = value || '🐱';
+  // Standart avatar — Vivi'ning o'zi (eski mushuk belgisi o'rniga).
+  if (v === '🐱') return <img className={`avatar-img ${className}`} src={poster('smiling', true)} alt="" width={size} height={size} />;
   if (isImageAvatar(v)) return <img className={`avatar-img ${className}`} src={v} alt="" width={size} height={size} referrerPolicy="no-referrer" />;
   return (
     <span className={`avatar-emoji ${className}`} style={{ fontSize: Math.round(size * 0.72) }}>
@@ -50,7 +53,7 @@ export function AvatarPicker({ value, googlePhoto, onPick, onClose }: { value?: 
         <h3>Avatarni tanlang</h3>
         <div className="avatar-actions">
           <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()}>
-            📷 Galereyadan rasm
+            Galereyadan rasm
           </button>
           {googlePhoto && (
             <button type="button" className="btn btn-ghost" onClick={() => pick(googlePhoto)}>

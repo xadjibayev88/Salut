@@ -50,7 +50,7 @@ export function Shop() {
             color2: '#38bdf8',
             canBuy: !premium && !state.unlimitedHearts && state.hearts < MAX_HEARTS && state.gems >= HEART_REFILL_COST,
             whyNot: premium || state.unlimitedHearts || state.hearts >= MAX_HEARTS ? "Akvarium to'la" : 'Tanga yetmaydi',
-            buy: () => buy(buyHeartRefill, "Akvarium to'ldi! Vivi xursand 🐟"),
+            buy: () => buy(buyHeartRefill, "Akvarium to'ldi! Vivi xursand"),
           },
           {
             id: 'xp',
@@ -64,7 +64,7 @@ export function Shop() {
             color2: '#fde047',
             canBuy: state.gems >= XP_BOOST_COST,
             whyNot: 'Tanga yetmaydi',
-            buy: () => buy((s) => buyXpBoost(s), '2x XP yoqildi! ⚡'),
+            buy: () => buy((s) => buyXpBoost(s), '2x XP yoqildi!'),
           },
           {
             id: 'freeze',

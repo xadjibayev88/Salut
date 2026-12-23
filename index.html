@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0d24" />
+    <meta name="theme-color" content="#f5f3ff" />
     <script>
       // Kunduzgi/tungi rejim — sahifa chizilishidan oldin (oq-qora miltillash bo'lmasin).
       try {
@@ -11,13 +11,14 @@
         if (t === 'auto') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         else if (t !== 'light' && t !== 'dark') t = 'light';
         document.documentElement.dataset.theme = t;
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0d0923';
       } catch (e) {}
     </script>
     <meta name="description" content="Voilà! — fransuz tilini o'zbek tilida o'rganing. Qisqa darslar, streak, ligalar va yutuqlar." />
     <title>Voilà! — Fransuz tili o'zbekcha</title>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
 
 
 <script>
@@ -46,7 +47,20 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Ochilish ekrani: ilova yuklangach React almashtiradi. Matnsiz, chunki til hali noma'lum. -->
+      <style>
+        .splash { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; background: #f5f3ff; }
+        html[data-theme='dark'] .splash { background: #0d0923; }
+        .splash img { width: 132px; height: 132px; border-radius: 34px; animation: splash-in .5s cubic-bezier(.16, 1, .3, 1) both; }
+        .splash i { width: 132px; height: 6px; border-radius: 6px; overflow: hidden; background: rgb(110 80 240 / .22); }
+        .splash i::after { content: ''; display: block; height: 100%; border-radius: 6px; background: #5a3ff0; transform-origin: 0 50%; animation: splash-go 6s cubic-bezier(.16, 1, .3, 1) both; }
+        @keyframes splash-in { from { transform: translateY(24px) scale(.9); } }
+        @keyframes splash-go { from { transform: scaleX(.04); } to { transform: scaleX(.92); } }
+        @media (prefers-reduced-motion: reduce) { .splash img, .splash i::after { animation: none; } }
+      </style>
+      <div class="splash" role="status" aria-label="Voilà!"><img src="./icon.svg" alt="" width="132" height="132" /><i></i></div>
+    </div>
     <!-- Liquid Delete uchun «goo» filtri: qizil tomchi va dum bir-biriga suyuqdek yopishadi -->
     <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
       <filter id="goo-filter"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b" /><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter>

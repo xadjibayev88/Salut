@@ -7,7 +7,7 @@ import type { SttReviewReason } from '../../engine/voice/stt';
 import { KruaLive, type LiveState } from '../../components/KruaLive';
 import { ImagePop } from '../../components/ImagePop';
 import { RevengeHud, RevengeOverlay, useRevenge } from '../../components/RevengeGame';
-import { RichText } from '../Tutor';
+import { RichText } from '../../components/RichText';
 import { setImmersive } from '../../engine/ads';
 
 const fmt = (ms: number) => {
@@ -142,7 +142,7 @@ export function VoiceCallScreen({
             ? 'Vivi gapirmoqda…'
             : 'Sizning navbatingiz';
   const hint = game
-    ? "Urish uchun Vivini bosing yoki F · Q — qurollar · gapirish uchun 🎤 yoki Space"
+    ? "Urish uchun Vivini bosing yoki F · Q — qurollar · gapirish uchun mikrofon yoki Space"
     : s.phase === 'speaking'
       ? ptt
         ? "Gapini bo'lish uchun Vivini bosib turing"
@@ -179,7 +179,7 @@ export function VoiceCallScreen({
     <div className={`call phase-${s.phase} ${game ? 'game-mode' : ''}`} ref={rootRef} style={{ ['--ch' as string]: ch.color }}>
       <header className="call-top">
         <button type="button" className="icon-btn" aria-label="Tugatish" onClick={() => ctrl.end('user')}>
-          ✕
+          <Ic name="close" size={18} />
         </button>
         <div className="call-meta">
           <b>
@@ -193,11 +193,11 @@ export function VoiceCallScreen({
           CC
         </button>
         <button type="button" className="icon-btn" aria-label="Matn" onClick={() => setShowTranscript(true)}>
-          ☰
+          <Ic name="menu" size={18} />
         </button>
       </header>
 
-      {s.tired && <div className="call-tired">😮‍💨 Vivi charchayapti… {fmt(s.limitMs - s.elapsedMs)} qoldi</div>}
+      {s.tired && <div className="call-tired">Vivi charchayapti… {fmt(s.limitMs - s.elapsedMs)} qoldi</div>}
 
       {game && <RevengeHud g={g} />}
 
@@ -341,7 +341,7 @@ export function VoiceCallScreen({
             <div className="guide-head">
               <h3>Suhbat matni</h3>
               <button type="button" className="icon-btn" onClick={() => setShowTranscript(false)} aria-label="Yopish">
-                ✕
+                <Ic name="close" size={18} />
               </button>
             </div>
             <div className="transcript-body">

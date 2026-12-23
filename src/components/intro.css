@@ -92,6 +92,6 @@
 .in-btn:active { transform: scale(.97); }
 @keyframes in-enable { from { background: #C9CED6; } }
 
-.in-quick *, .in-quick { animation-duration: .01s !important; animation-delay: 0s !important; }
+.in-quick *, .in-quick { animation-duration: .01s; animation-delay: 0s; }
 .in-quick .in-orb { display: none; }
 @media (prefers-reduced-motion: reduce) { .in * { animation-duration: .01s !important; animation-delay: 0s !important; } .in-orb { display: none; } }

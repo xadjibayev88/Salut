@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b0d24",
-  "theme_color": "#0b0d24",
+  "background_color": "#0d0923",
+  "theme_color": "#0d0923",
   "lang": "uz",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }

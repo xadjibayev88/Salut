@@ -7,6 +7,8 @@ import { COURSE } from '../data/course';
 import { speak, ttsSupported } from '../engine/audio';
 import { useStore } from '../state/store';
 import { Ic } from '../components/Icons';
+import { Mascot } from '../components/Mascot';
+import { SaveWord } from '../components/SaveWord';
 
 const PAGE = 60;
 /** Telegram ichida yengil tebranish (bo'lmasa — hech narsa). */
@@ -82,7 +84,7 @@ export function Dict() {
     <div className="page dict">
       <section className="dict-head">
         <h1 className="page-title">Lug'at</h1>
-        <p>{all.length} ta so'z · 🇫🇷 Fransuz tili · sizning darajangiz: {from} dan</p>
+        <p>{all.length} ta so'z · Fransuz tili · sizning darajangiz: {from} dan</p>
       </section>
 
       {cur && (
@@ -120,16 +122,17 @@ export function Dict() {
             {ttsSupported() && (
               <button type="button" className="dict-nav dict-say" onClick={() => say(cur.word)} aria-label="Tinglash"><Ic name="speaker" size={20} /></button>
             )}
+            <SaveWord fr={cur.word} uz={cur.uz} />
             <span className="dict-pos">{Math.min(idx, list.length - 1) + 1} / {list.length}</span>
             <span className="dict-ctrl-gap" />
-            <button type="button" className="dict-nav dict-big" onClick={() => go(-1)} aria-label="Oldingi so'z">‹</button>
-            <button type="button" className="dict-nav dict-big dict-next" onClick={() => go(1)} aria-label="Keyingi so'z">›</button>
+            <button type="button" className="dict-nav dict-big" onClick={() => go(-1)} aria-label="Oldingi so'z"><Ic name="back" size={20} /></button>
+            <button type="button" className="dict-nav dict-big dict-next" onClick={() => go(1)} aria-label="Keyingi so'z"><Ic name="arrow" size={20} /></button>
           </div>
         </section>
       )}
 
       <label className="dict-search">
-        <Ic name="book" size={18} />
+        <Ic name="search" size={18} />
         <input type="search" placeholder="So'z qidirish (o'zbekcha yoki chet tilda)" value={q} onChange={(e) => { setQ(e.target.value); reset(); }} />
       </label>
 
@@ -148,7 +151,7 @@ export function Dict() {
         ))}
       </div>
 
-      {list.length === 0 && <p className="dict-empty">Hech narsa topilmadi. Boshqacha yozib ko'ring.</p>}
+      {list.length === 0 && <div className="empty"><Mascot emotion="searching" size={130} /><p>Hech narsa topilmadi. Boshqacha yozib ko'ring.</p></div>}
       <ul className="dict-list">
         {list.slice(0, limit).map((e, i) => (
           <li key={`${e.word}-${i}`}>
@@ -239,10 +242,11 @@ function WordSheet({ list, index, onIndex, onClose, say, topicName }: {
         )}
         <div className="dict-ctrl">
           <button type="button" className="dict-nav dict-say" onClick={() => say(e.word)} aria-label="Tinglash"><Ic name="speaker" size={20} /></button>
+          <SaveWord fr={e.word} uz={e.uz} />
           <span className="dict-pos">{index + 1} / {list.length}</span>
           <span className="dict-ctrl-gap" />
-          <button type="button" className="dict-nav dict-big" onClick={() => go(-1)} aria-label="Oldingi so'z">‹</button>
-          <button type="button" className="dict-nav dict-big dict-next" onClick={() => go(1)} aria-label="Keyingi so'z">›</button>
+          <button type="button" className="dict-nav dict-big" onClick={() => go(-1)} aria-label="Oldingi so'z"><Ic name="back" size={20} /></button>
+          <button type="button" className="dict-nav dict-big dict-next" onClick={() => go(1)} aria-label="Keyingi so'z"><Ic name="arrow" size={20} /></button>
         </div>
       </div>
     </div>,

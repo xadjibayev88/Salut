@@ -7,7 +7,7 @@ import { join, relative } from 'node:path';
 import ts from 'typescript';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const DIRS = ['src/App.tsx', 'src/screens', 'src/components', 'src/state', 'src/engine/game.ts', 'src/engine/ads.ts', 'src/engine/applock.ts'];
+const DIRS = ['src/App.tsx', 'src/screens', 'src/components', 'src/state', 'src/mascot3d/who.ts', 'src/mascot3d/outfits.ts', 'src/shared/ziyo', 'src/engine/game.ts', 'src/engine/ads.ts', 'src/engine/applock.ts'];
 const files = [];
 const walk = (p) => {
   const abs = join(ROOT, p);
@@ -16,7 +16,7 @@ const walk = (p) => {
 };
 DIRS.forEach(walk);
 
-const ATTRS = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label', 'summary', 'subtitle', 'successTitle', 'successNote', 'doneLabel', 'busyLabel', 'note', 'text', 'message']);
+const ATTRS = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label', 'summary', 'subtitle', 'successTitle', 'successNote', 'doneLabel', 'busyLabel', 'note', 'text', 'message', 'tagline', 'cta', 'question', 'name']);
 // Foydalanuvchiga ko'rinmaydigan identifikatorlar (CSS klass, kalit, URL, kod).
 const looksCode = (s) => /^[a-z0-9_.:/#?=&%-]+$/.test(s) || /^(https?:|data:|\.\/|\/)/.test(s) || /[{}<>;]|=>|\bvar\(|px\b|rgba?\(/.test(s) || /^[A-Z_0-9]+$/.test(s);
 const hasWords = (s) => /\p{L}{2,}/u.test(s);
@@ -80,6 +80,9 @@ for (const u of COURSE) {
   for (const l of u.lessons) add(l.title, 'course');
   for (const g of u.guide ?? []) add(g.title, 'course');
 }
+
+// Serverdan keladigan qisqa matnlar (tarif nomlari, narx taqqoslash) va vaqt birliklari.
+for (const v of ['1 hafta', '1 oy', '3 oy', '{0} kun {1} soat', '{0} soat', '{0} kun', 'Repetitor bilan bir oy', '{0} soniya', '{0} daqiqa']) if (!out.has(v)) out.set(v, 'server');
 
 mkdirSync(join(ROOT, 'src/i18n'), { recursive: true });
 const list = [...out.keys()].sort((a, b) => a.localeCompare(b));

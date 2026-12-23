@@ -134,7 +134,7 @@ export function PullToRefresh({ onRefresh, disabled = false }: { onRefresh: () =
       </div>
       {toast > 0 && (
         <div className="ptr-toast" key={toast} role="status">
-          ✨ Yangilandi — progressingiz sinxron
+          Yangilandi — progressingiz sinxron
         </div>
       )}
     </>

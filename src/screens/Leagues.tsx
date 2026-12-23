@@ -1,4 +1,6 @@
 import { createPortal } from 'react-dom';
+import { LeagueGlyph } from '../components/Badges';
+import { Mascot } from '../components/Mascot';
 import { Ic } from '../components/Icons';
 import { Celebrate } from '../components/Celebrate';
 import { AdSlot } from '../components/AdSlot';
@@ -39,7 +41,7 @@ function LeagueShield({ tier, size }: { tier: number; size: number }) {
         <path d="M50 12 L84 23.5 V54 C84 75 70 90 50 99 C30 90 16 75 16 54 V23.5 Z" fill="none" stroke="rgba(255,255,255,.35)" strokeWidth="2" />
         <path d="M14 22 L50 10 L86 22 V36 C64 30 36 30 14 40 Z" fill="#fff" opacity=".22" />
       </svg>
-      <span className="lg-shield-ico" style={{ fontSize: size * 0.4 }}>{l.icon}</span>
+      <span className="lg-shield-ico" style={{ fontSize: size * 0.4 }}><LeagueGlyph tier={tier} size={Math.round(size * 0.42)} /></span>
       <b className="lg-shield-num" style={{ fontSize: Math.max(9, size * 0.14) }}>{tier + 1}</b>
     </span>
   );
@@ -148,7 +150,7 @@ export function Leagues() {
           <small className="lg-level">{lg.tier + 1}-daraja / {LEAGUES.length}</small>
           <h1>{`${LEAGUES[lg.tier].name} liga`}</h1>
           <p>{LEAGUES[lg.tier].motto}</p>
-          <span className="lg-timer"><Ic name="clock" size={15} /> {timeLeft(lg.weekId)} qoldi</span>
+          <span className="lg-timer"><Ic name="clock" size={15} /> {`${timeLeft(lg.weekId)} qoldi`}</span>
         </div>
       </section>
       {/* Ligalar zinapoyasi */}
@@ -166,7 +168,7 @@ export function Leagues() {
         className="quests-folder"
         icon={<Ic name="target" size={22} />}
         title="Kunlik vazifalar"
-        summary={`${quests.done}/${quests.total} bajarildi · hammasiga +${quests.bonus} 🪙`}
+        summary={`${quests.done}/${quests.total} bajarildi · hammasiga +${quests.bonus} tanga`}
       >
         <QuestsCard compact />
       </Folder>
@@ -184,7 +186,7 @@ export function Leagues() {
           <small>{lg.tier + 1 < LEAGUES.length ? `${LEAGUES[lg.tier + 1].name} ligaga` : 'Afsonada qoling'}</small>
         </div>
       </div>
-      <GroupBubbles rows={rows} total={rows.reduce((a, r) => a + r.xp, 0)} />
+      {rows.length > 2 && <GroupBubbles rows={rows} total={rows.reduce((a, r) => a + r.xp, 0)} />}
       <details className="league-how">
         <summary><Ic name="help" size={18} /> Turnir qanday ishlaydi?</summary>
         <ul>
@@ -196,10 +198,10 @@ export function Leagues() {
             Hafta oxirida <b>1–{PROMOTE}-o'rinlar</b> keyingi ligaga ko'tariladi, <b>{PROMOTE + 1}–{LEAGUE_SIZE - DEMOTE}-o'rinlar</b> shu ligada qoladi, <b>oxirgi {DEMOTE} kishi</b> pastga tushadi.
           </li>
           <li>
-            Ligalar: {LEAGUES.map((l) => `${l.icon} ${l.name}`).join(' → ')}. Eng yuqorisi — Afsona.
+            Ligalar: {LEAGUES.map((l) => l.name).join(', ')}. Eng yuqorisi — Afsona.
           </li>
           <li>
-            Mukofot: 🥇 +{LEAGUE_PRIZE_XP[1]} XP, 🥈 +{LEAGUE_PRIZE_XP[2]} XP, 🥉 +{LEAGUE_PRIZE_XP[3]} XP.
+            Mukofot: 1-o'rin +{LEAGUE_PRIZE_XP[1]} XP, 2-o'rin +{LEAGUE_PRIZE_XP[2]} XP, 3-o'rin +{LEAGUE_PRIZE_XP[3]} XP.
           </li>
         </ul>
       </details>
@@ -207,10 +209,10 @@ export function Leagues() {
       {lg.weeklyXp === 0 && <div className="league-hint">Bitta dars tugatib turnirga qo'shiling — XP to'plang!</div>}
       <div className="seg board-view" role="tablist" aria-label="Ko'rinish">
         <button type="button" role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => switchView('list')}>
-          ☰ Ro'yxat
+          <Ic name="menu" size={18} /> Ro'yxat
         </button>
         <button type="button" role="tab" aria-selected={view === 'cards'} className={view === 'cards' ? 'on' : ''} onClick={() => switchView('cards')}>
-          ▦ Kartalar
+          <Ic name="card" size={18} /> Kartalar
         </button>
       </div>
       <ol className={`board lg-board v-${view}`} ref={board}>
@@ -219,10 +221,10 @@ export function Leagues() {
           const zone = rank <= PROMOTE ? 'up' : rank > LEAGUE_SIZE - DEMOTE ? 'down' : 'stay';
           return (
             <li key={r.id} data-id={r.id} className={`brow ${r.isMe ? 'me' : ''} ${zone}`}>
-              {rank === 1 && <div className="zone-line up">▲ KO'TARILISH ZONASI · 1–{PROMOTE}</div>}
-              {rank === PROMOTE + 1 && <div className="zone-line stay">■ QOLISH ZONASI · {PROMOTE + 1}–{LEAGUE_SIZE - DEMOTE}</div>}
+              {rank === 1 && <div className="zone-line up">Ko'tarilish zonasi · 1–{PROMOTE}</div>}
+              {rank === PROMOTE + 1 && <div className="zone-line stay">Qolish zonasi · {PROMOTE + 1}–{LEAGUE_SIZE - DEMOTE}</div>}
               {rank === LEAGUE_SIZE - DEMOTE + 1 && (
-                <div className="zone-line down">▼ TUSHISH ZONASI · {LEAGUE_SIZE - DEMOTE + 1}–{LEAGUE_SIZE}{lg.tier === 0 ? ' (bu ligada tushish yo\'q)' : ''}</div>
+                <div className="zone-line down">Tushish zonasi · {LEAGUE_SIZE - DEMOTE + 1}–{LEAGUE_SIZE}{lg.tier === 0 ? ' (bu ligada tushish yo\'q)' : ''}</div>
               )}
               <span className={`brank r${rank}`}>{rank <= 3 ? <Ic name="medal" size={24} className={`medal-${rank}`} /> : rank}</span>
               <span className="bavatar"><Avatar value={r.avatar} size={30} /></span>
@@ -232,15 +234,13 @@ export function Leagues() {
           );
         })}
       </ol>
-      {res && createPortal(
+      {res && res.toTier <= res.fromTier && createPortal(
         <div className="modal-back">
           <div className="sheet">
-            <div className="big-emoji">{res.toTier > res.fromTier ? '🎉' : res.toTier < res.fromTier ? '😔' : '💪'}</div>
+            <Mascot emotion={res.toTier < res.fromTier ? 'encouraging' : 'confident'} size={130} />
             <h3>O'tgan hafta: {res.rank}-o'rin</h3>
             <p className="muted">
-              {res.toTier > res.fromTier
-                ? `Tabriklaymiz! Siz ${LEAGUES[res.toTier].name} ligaga ko'tarildingiz. Chemodanni yig'ing!${res.rank <= 3 ? ` Mukofot: +${LEAGUE_PRIZE_XP[res.rank]} XP.` : ''}`
-                : res.toTier < res.fromTier
+              {res.toTier < res.fromTier
                   ? `Siz ${LEAGUES[res.toTier].name} ligaga tushdingiz. Bu hafta qaytib chiqing!`
                   : `${LEAGUES[res.toTier].name} ligada qoldingiz.`}
             </p>

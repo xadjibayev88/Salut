@@ -15,15 +15,15 @@ Instagram: @voila_ai.uz.
 Premium, iliq.
 
 ## Assets
-Ranglar (ilova kodidan, `src/styles.css`):
-- Fon: tungi `#0B0D24` (2-qatlam `#12153A`), kunduzgi `#F3F1FB` (2-qatlam `#E9E6F8`)
-- Asosiy binafsha: tungi `#B49CFF`, kunduzgi `#7B5CF0`
-- Urg'u pushti: tungi `#FF8FD0`, kunduzgi `#E0479E`
-- Oltin (XP, mukofot): tungi `#FFD23F`, kunduzgi `#E0A100`
-- Matn: tungi `#EEF0FF`, kunduzgi `#1A1640`
+Ranglar (`src/design/tokens.css`):
+- Fon: tungi `#0D0923` (karta `#1A133D`), kunduzgi `#F5F3FF` (karta `#FFFFFF`)
+- Asosiy binafsha: tungi `#A594FF`, kunduzgi `#5A3FF0`
+- Elektr ko'k: tungi `#7BA2FF`, kunduzgi `#1F5EFF`
+- Panja pushtisi `#FF9EC4`, oltin (XP, mukofot) `#FFC53D`
+- Matn: tungi `#F4F1FF`, kunduzgi `#1A1240`
 
 Shriftlar: Unbounded (sarlavha), Onest (matn).
-Logo: `public/icon.svg`, `public/icon-512.png`. Maskot: Vivi mushugi.
+Logo: `public/icon.svg`, `public/icon-512.png`. Maskot: 3D Vivi (`src/mascot3d`), rasmlari `src/mascot3d/posters/`.
 Ovoz effektlari: `media/sfx/`.
 Namuna kadrlar: `media/motion-examples/`.
 

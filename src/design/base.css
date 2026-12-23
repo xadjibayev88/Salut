@@ -1,0 +1,87 @@
+/* Sahifa asosi, tugma, karta, oyna, maydon. */
+html, body { background: var(--bg); }
+html::before, html::after, body::before, body::after { display: none; }
+body { font-family: var(--font); color: var(--text); letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--primary-tint); color: var(--text); }
+h1, h2, h3, h4 { font-family: var(--font); font-weight: 700; letter-spacing: -0.012em; line-height: 1.2; text-wrap: balance; color: inherit; }
+h1, .page-title { font-family: var(--font-display); letter-spacing: -0.02em; }
+p { text-wrap: pretty; }
+.muted { color: var(--muted); }
+b, strong { font-weight: 700; }
+a { color: var(--primary); }
+button, input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.ic { flex: none; }
+
+.page { width: 100%; max-width: 620px; margin-inline: auto; padding: 8px 16px 40px; display: flex; flex-direction: column; gap: 16px; align-items: stretch; box-sizing: border-box; }
+.page > * { width: 100%; box-sizing: border-box; margin-block: 0; }
+.page > .page-title { font-size: 26px; line-height: 1.15; margin: 8px 0 2px; }
+.section-title { font: 700 19px/1.25 var(--font); letter-spacing: -0.012em; text-transform: none; color: var(--text); margin: 14px 0 -4px; }
+
+/* ---------- Tugmalar ---------- */
+.btn, .cb-cta, .authx-submit {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 12px 22px; box-sizing: border-box;
+  border: 0; border-radius: 999px; font: 700 16px/1.2 var(--font); letter-spacing: 0; text-transform: none; text-decoration: none; text-align: center;
+  cursor: pointer; box-shadow: none; text-shadow: none; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) var(--ease), background-color 0.2s, color 0.2s, opacity 0.2s;
+}
+.btn::before, .btn::after { content: none; }
+.btn:active, .cb-cta:active, .authx-submit:active { transform: scale(0.97); }
+.btn-lg, .authx-submit, .cb-cta { min-height: 56px; width: 100%; font-size: 17px; }
+.btn.small { min-height: 44px; padding: 9px 16px; font-size: 15px; width: auto; }
+.btn-primary, .btn-success, .authx-submit, .cb-cta { background: var(--fill); color: #fff; }
+.btn-danger { background: #c4284a; color: #fff; }
+.btn-ghost { background: var(--surface); color: var(--text); border: 1.5px solid var(--line-strong); }
+.btn-text { background: none; color: var(--primary); border: 0; }
+.btn.danger, .btn-text.danger { color: var(--danger); }
+.btn:disabled, .btn[disabled], .authx-submit:disabled { background: var(--track); color: var(--muted); border-color: transparent; cursor: not-allowed; opacity: 1; transform: none; }
+.btn .ic, .btn svg { color: inherit; }
+.btn-primary .ic :is(path, circle, rect), .btn-success .ic :is(path, circle, rect), .hero-go .ic path { stroke: currentColor; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--text);
+  cursor: pointer; box-shadow: none; transition: transform var(--t-press) var(--ease), background-color 0.2s;
+}
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn.on { background: var(--primary-tint); color: var(--primary); }
+.icon-btn:disabled { opacity: 0.45; }
+
+/* ---------- Karta va maydon ---------- */
+.panel, .pcard, .folder, .word-list, .about-card, .league-stats > div, .league-how, .fb-card, .plan-card, .setting, .settings > *, .pf-hero, .pf-week, .lvm, .quests, .shop-item, .streak-repair, .gem-balance, .empty, .rest-card, .vocab, .guide-card, .legal-card, .today, .dict-row, .ach {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: none; color: var(--text); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.empty { display: grid; justify-items: center; gap: 8px; padding: 22px 20px; text-align: center; color: var(--muted); }
+.text-input, .authx-input, .dict-search, .custom-role textarea, .vh-field select, .rv-form textarea {
+  width: 100%; min-height: 52px; padding: 12px 16px; box-sizing: border-box; border: 1.5px solid var(--line-strong); border-radius: var(--r-item);
+  background: var(--surface); color: var(--text); font: 500 17px/1.35 var(--font); box-shadow: none; transition: border-color 0.2s;
+}
+:is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+.text-input:focus, .authx-input:focus-within, .dict-search:focus-within, .composer:focus-within { border-color: var(--primary); outline: 0; }
+.bar { display: block; height: 10px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: inherit; background: var(--fill); transform-origin: 0 50%; transition: transform 0.7s var(--ease); }
+
+/* ---------- Oynalar ---------- */
+.modal-back { position: fixed; inset: 0; z-index: 900; display: flex; align-items: flex-end; justify-content: center; padding: 0; background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sheet {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 560px; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
+  padding: 26px 20px calc(22px + env(safe-area-inset-bottom)); border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--surface); color: var(--text); text-align: center; box-shadow: var(--shadow-2);
+}
+.sheet h3 { font-size: 22px; margin: 4px 0 0; }
+.sheet p { margin: 0; line-height: 1.5; }
+@media (min-width: 700px) {
+  .modal-back { align-items: center; padding: 24px; }
+  .sheet { border-radius: var(--r-sheet); }
+}
+.toast, .xp-toast { background: var(--pop-bg); color: var(--pop-text); border: 0; border-radius: 99px; font: 700 15px/1.2 var(--font); box-shadow: var(--shadow-2); }
+
+/* ---------- Segment ---------- */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border: 0; border-radius: 99px; background: var(--track); box-shadow: none; }
+.seg button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 99px; background: none; color: var(--muted); font: 600 15px/1 var(--font); box-shadow: none; transition: background-color 0.25s, color 0.25s; }
+.seg button.on { background: var(--surface); color: var(--text); }
+
+/* Aylantirish chizig'i */
+@media (hover: hover) {
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .btn-ghost:hover, .icon-btn:hover { background: var(--primary-tint); }
+}
+[hidden] { display: none !important; }
+html.lite *, html.weak * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

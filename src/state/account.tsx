@@ -1,5 +1,6 @@
 // Hisob holati: foydalanuvchi, obuna (Super), Google sozlamasi va progressni server bilan sinxronlash.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { mascot } from '../mascot3d';
 import { tgInitData, tgWebApp } from '../engine/telegram';
 import { initialState, type GameState } from '../engine/game';
 import { useStore } from './store';
@@ -30,9 +31,11 @@ interface Me {
   plan: 'free' | PlanId;
   /** Ilova egasi / sinovchi (ADMIN_EMAILS). */
   admin?: boolean;
+  /** Parol bilan ochilgan hisob (parolni almashtirish mumkin). */
+  hasPassword?: boolean;
   expiresAt: number | null;
   googleClientId: string | null;
-  auth?: { appleClientId: string | null; facebookAppId: string | null; telegramBot: string | null; telegramBotId?: number | null };
+  auth?: { appleClientId: string | null; facebookAppId: string | null; telegramBot: string | null; telegramBotId?: number | null; passwordReset?: boolean };
   billing: BillingInfo;
 }
 
@@ -171,6 +174,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const afterAuth = async (r: { ok: boolean; status: number; body: { message?: string } }) => {
     if (!r.ok) return r.body.message ?? (r.status === 0 ? "Internetga ulanib bo'lmadi" : 'Xatolik yuz berdi');
     await refresh();
+    mascot.emit('loggedIn');
     return null;
   };
 
@@ -196,6 +200,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       /* e'tiborsiz */
     }
     await refresh();
+    mascot.emit('loggedOut');
   }, [refresh]);
   const deleteAccount = useCallback(async () => {
     const r = await api('account', { method: 'DELETE' });

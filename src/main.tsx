@@ -1,34 +1,27 @@
 // Shriftlar ilovaning o'zidan beriladi (GDPR: foydalanuvchi IP'si Google'ga ketmaydi).
-import '@fontsource/plus-jakarta-sans/400.css';
-import '@fontsource/plus-jakarta-sans/500.css';
-import '@fontsource/plus-jakarta-sans/600.css';
-import '@fontsource/plus-jakarta-sans/700.css';
-import '@fontsource/plus-jakarta-sans/800.css';
+import '@fontsource/onest/400.css';
+import '@fontsource/onest/500.css';
+import '@fontsource/onest/600.css';
+import '@fontsource/onest/700.css';
+import '@fontsource/unbounded/500.css';
+import '@fontsource/unbounded/700.css';
+import './design/index.css';
 import { StrictMode } from 'react';
 import { installVisitPing } from './engine/visit';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { AppError } from './components/AppError';
 import { StoreProvider } from './state/store';
 import { AccountProvider } from './state/account';
 import { AppLockGate } from './components/AppLockGate';
 import { IconDefs } from './components/Icons';
 import { installSheetDrag } from './engine/sheetDrag';
 import { installLiveTick } from './engine/liveTick';
-import './styles.css';
 // Safar AI dizayn tizimi (Aurora) — egasi 2026-12-13: ranglar va harakat Safar'dan, tugmalar joylashuvi o'zgarmaydi.
-import './theme-aurora.css';
-import './redesign-aurora.css';
-import './motion-play.css';
-import './mascot-motion.css';
-import './fx-port.css';
-import './fx-60.css';
-import './reduce-motion.css';
-import './taste-pass.css';
-import './spells.css';
-import './press.css';
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
+import { initPerf } from './engine/perf';
 import { initMotionPref } from './engine/reduce-motion';
 
 installPress();
@@ -40,19 +33,8 @@ installSheetDrag();
 installLiveTick();
 installVisitPing();
 
-// Yengil rejim: sekin qurilmalarda (kam xotira/protsessor) shisha blur o'chiriladi — ilova qotmaydi.
-try {
-  const saved = localStorage.getItem('salut.lite');
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  const weak = (nav.deviceMemory ?? 8) <= 3 || (navigator.hardwareConcurrency ?? 8) <= 3;
-  // Android ilova (WebView) ichida doim yengil rejim: WebView blur va cheksiz animatsiyalarni sekin chizadi.
-  const w = window as Window & { AndroidAuth?: unknown; AndroidAdMob?: unknown };
-  const inApp = !!w.AndroidAuth || !!w.AndroidAdMob || /; wv\)/.test(navigator.userAgent);
-  if (inApp) document.documentElement.classList.add('app');
-  if (inApp || saved === '1' || (saved !== '0' && weak)) document.documentElement.classList.add('lite');
-} catch {
-  /* e'tiborsiz */
-}
+// Qurilma darajasi: lite (blur va og'ir soyalar yo'q), weak (3D o'rniga rasm, faqat xiralashish).
+initPerf();
 
 // Interfeys tili: o'zbekchadan boshqa bo'lsa — lug'at yuklangach chiziladi (o'zbekcha matn «miltillamasin»).
 void initI18n()
@@ -60,6 +42,7 @@ void initI18n()
   .then(() =>
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
+        <AppError>
         <StoreProvider>
           <AccountProvider>
             <IconDefs />
@@ -68,6 +51,7 @@ void initI18n()
             </AppLockGate>
           </AccountProvider>
         </StoreProvider>
+        </AppError>
       </StrictMode>,
     ),
   );

@@ -165,7 +165,7 @@ export function FeedbackView({ record, lang, onBack, onAgain, onExam }: { record
       )}
 
       <button type="button" className="exam-nudge" onClick={onExam}>
-        🎓 Aniq bahoni bilmoqchimisiz? DELF A1 og'zaki mashqini sinab ko'ring →
+        Aniq bahoni bilmoqchimisiz? DELF A1 og'zaki mashqini sinab ko'ring →
       </button>
       <div className="fb-actions">
         <button type="button" className="btn btn-primary btn-lg" onClick={onAgain}>

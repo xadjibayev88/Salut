@@ -2,6 +2,8 @@ import { createPortal } from 'react-dom';
 // Profil: hisob kartasi (kirish holati, Super, chiqish, hisobni o'chirish).
 import { useState } from 'react';
 import { Ic } from './Icons';
+import { AccountSecurity } from './AccountSecurity';
+import { currentLang } from '../i18n';
 import { HoldButton } from './Micro';
 import { useAccount } from '../state/account';
 import { AuthScreen } from '../screens/Auth';
@@ -13,6 +15,8 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
   const u = me.user;
 
   const [menu, setMenu] = useState(false);
+  const [security, setSecurity] = useState(false);
+  const until = premium && me.expiresAt ? new Intl.DateTimeFormat(currentLang(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(me.expiresAt)) : null;
   return (
     <>
       {u ? (
@@ -47,6 +51,10 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
               {u.name || 'Foydalanuvchi'} {premium && <span className="super-chip">SUPER</span>}
             </h3>
             <p className="muted">{u.email}</p>
+            {until && <p className="muted">{`Super obuna: ${until} gacha`}</p>}
+            <button type="button" className="btn btn-ghost btn-lg" onClick={() => { setMenu(false); setSecurity(true); }}>
+              <Ic name="shield" size={20} /> Xavfsizlik va ma'lumotlar
+            </button>
             <button type="button" className="btn btn-ghost btn-lg" onClick={() => { setMenu(false); void signOut(); }}>
               Hisobdan chiqish
             </button>
@@ -67,6 +75,7 @@ export function AccountCard({ onManageAiConsent }: { onManageAiConsent?: () => v
       )
       )}
 
+      {security && <AccountSecurity onClose={() => setSecurity(false)} />}
       {auth && (
         <AuthScreen initial="register" onDone={() => setAuth(false)} onSkip={() => setAuth(false)} />
       )}

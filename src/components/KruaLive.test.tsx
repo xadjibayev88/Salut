@@ -8,51 +8,45 @@ import { KruaLive } from './KruaLive.tsx';
 const render = (cue: unknown, level = 0) => renderToStaticMarkup(createElement(KruaLive, { cue: cue as ViviCue, level, size: 200 }));
 
 describe('Vivi semantic mascot renderer', () => {
-  it('renders validated semantic face, state, action, and ornament cues on the original cat', () => {
+  it('renders the validated state and maps the cue to one 3D emotion', () => {
     const html = render({ state: 'listening', face: 'curious', action: 'ear_perk', ornament: 'thought_dots' });
     expect(html).toContain('vivi-cue-state-listening');
-    expect(html).toContain('vivi-cue-face-curious');
-    expect(html).toContain('vivi-cue-action-ear_perk');
-    expect(html).toContain('vivi-cue-ornament-thought_dots');
-    expect(html).toContain('vivi-tail');
-    expect(html).toContain('vivi-ear-l');
+    expect(html).toContain('data-emotion="listening"');
     expect(html).not.toContain('krua-morph');
     expect(html).not.toContain('vivi-flip');
     expect(html).not.toContain('krua-flame');
   });
 
-  it('maps malformed or unsafe cue data to a neutral, non-animated cat', () => {
+  it('maps malformed or unsafe cue data to the resting mascot', () => {
     const html = render({ state: 'speaking', face: 'angry', action: 'flip', shape: 'heart', soundEffect: 'slap' });
     expect(html).toContain('vivi-cue-state-idle');
-    expect(html).toContain('vivi-cue-face-neutral');
-    expect(html).not.toContain('vivi-cue-action-flip');
-    expect(html).not.toContain('vivi-cue-ornament-');
+    expect(html).toContain('data-emotion="idle"');
+    expect(html).not.toContain('flip');
+    expect(html).not.toContain('slap');
   });
 
   it.each([
-    ['happy', 'hop'],
-    ['proud', 'hop'],
-    ['amused', 'giggle'],
-    ['supportive', 'tail_wag'],
-  ])('maps the %s face to its subtle approved motion', (face, action) => {
-    const html = render({ state: 'idle', face });
-    expect(html).toContain(`vivi-cue-action-${action}`);
+    ['happy', 'happy'],
+    ['proud', 'proud'],
+    ['amused', 'laughing'],
+    ['supportive', 'encouraging'],
+  ])('maps the %s face to its approved emotion', (face, emotion) => {
+    expect(render({ state: 'idle', face })).toContain(`data-emotion="${emotion}"`);
   });
 
-  it('opens the speaking mouth with the clamped audio level', () => {
-    const loud = render({ state: 'speaking', face: 'happy' }, 5);
-    expect(loud).toContain('class="vivi-cue-mouth-speaking"');
-    expect(loud).toContain('rx="7.3" ry="12"');
-    const half = render({ state: 'speaking', face: 'happy' }, 0.2);
-    expect(half).toContain('ry="4.4"');
+  it('clamps the audio level that drives the speaking mouth', () => {
+    expect(render({ state: 'speaking', face: 'happy' }, 5)).toContain('--vivi-level:1;');
+    expect(render({ state: 'speaking', face: 'happy' }, 0.2)).toContain('--vivi-level:0.2;');
+    expect(render({ state: 'speaking', face: 'happy' }, Number.NaN)).toContain('--vivi-level:0;');
   });
 
   it('closes the mouth during silence instead of flapping on a timer', () => {
     const silent = render({ state: 'speaking', face: 'happy' }, 0);
-    expect(silent).toContain('vivi-mouth-closed');
-    expect(silent).not.toContain('vivi-cue-mouth-speaking');
-    const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
-    expect(css).not.toContain('vivi-cue-speech');
+    expect(silent).toContain('data-emotion="speaking"');
+    expect(silent).toContain('--vivi-level:0;');
+    // Og'iz ochilishi klipdan emas, ovoz balandligidan olinadi.
+    const engine = readFileSync(new URL('../mascot3d/engine.ts', import.meta.url), 'utf8');
+    expect(engine).toContain('if (p.level !== null) for (const j of this.jaws) j.list[j.i] = p.level;');
   });
 
   it('keeps the animated cue layer still when reduced motion is requested', () => {

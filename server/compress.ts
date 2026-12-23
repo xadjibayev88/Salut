@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 const br = promisify(brotliCompress);
 const gz = promisify(gzip);
 
-const TEXT = new Set(['.js', '.mjs', '.css', '.html', '.svg', '.json', '.webmanifest', '.txt', '.xml', '.ico', '.wasm']);
+const TEXT = new Set(['.js', '.mjs', '.css', '.html', '.svg', '.json', '.webmanifest', '.txt', '.xml', '.ico', '.wasm', '.glb']);
 const MAX_ENTRIES = 600;
 
 interface Packed {

@@ -20,6 +20,7 @@ import { useStore } from '../state/store';
 import { useAccount } from '../state/account';
 import { BuildView, ChooseView, MatchView, PickView, TypeView } from '../components/exercises';
 import { Mascot } from '../components/Mascot';
+import { mascot } from '../mascot3d';
 import { Result } from './Result';
 
 export type SessionConfig =
@@ -53,7 +54,7 @@ function generate(cfg: SessionConfig, state: ReturnType<typeof useStore>['state'
   // Amaliyot: faqat o'tilgan darslar materialidan.
   const done = ALL_LESSONS.filter((l) => state.lessonsDone[l.id]);
   const lessons = done.length ? done : ALL_LESSONS.slice(0, 1);
-  const custom = state.customWords.map((w) => ({ fr: w.fr, uz: w.uz, emoji: '📝' }));
+  const custom = state.customWords.map((w) => ({ fr: w.fr, uz: w.uz, emoji: undefined }));
   const vocab = [...lessons.flatMap((l) => l.words), ...custom];
   const sents = lessons.flatMap((l) => l.sentences);
   const now = Date.now();
@@ -160,12 +161,14 @@ export function Session({ config, onExit }: { config: SessionConfig; onExit: (co
         st.bestCombo = Math.max(st.bestCombo, c);
         setSolved((n) => n + 1);
         setPraise(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
+        mascot.emit(c >= 3 && c % 3 === 0 ? 'combo' : 'correct', { quiet: true });
         if (ex.kind !== 'match') playSfx('correct', state.settings.sound);
       } else {
         st.mistakes++;
         st.mistakeRefs.add(ex.ref);
         st.fixed.delete(ex.ref);
         setCombo(0);
+        mascot.emit('wrong', { quiet: true });
         playSfx('wrong', state.settings.sound);
         vibrate(120);
         if (config.kind === 'jump') {
@@ -188,6 +191,7 @@ export function Session({ config, onExit }: { config: SessionConfig; onExit: (co
     if (!evaluation) return;
     if (usesHearts && state.hearts <= 0) {
       setOutOfHearts(true);
+      mascot.emit('heartsEmpty');
       return;
     }
     setEvaluation(null);
@@ -245,7 +249,7 @@ export function Session({ config, onExit }: { config: SessionConfig; onExit: (co
       </header>
 
       <main className="session-body" key={ex.id}>
-        {ex.retry && <div className="retry-tag">↺ Oldingi xato</div>}
+        {ex.retry && <div className="retry-tag"><Ic name="refresh" size={16} /> Oldingi xato</div>}
         {ex.kind === 'pick' && <PickView ex={ex} locked={!!evaluation} onAnswer={setAnswer} />}
         {(ex.kind === 'build' || ex.kind === 'listen') && <BuildView ex={ex as never} locked={!!evaluation} onAnswer={setAnswer} />}
         {ex.kind === 'choose' && <ChooseView ex={ex} locked={!!evaluation} onAnswer={setAnswer} />}
@@ -254,16 +258,9 @@ export function Session({ config, onExit }: { config: SessionConfig; onExit: (co
       </main>
 
       <footer className={`session-foot ${evaluation ? (evaluation.correct ? 'ok' : 'bad') : ''}`}>
-        {evaluation?.correct && (
-          // Vivi sehr ko'rsatadi: har to'g'ri javobda «Voilà !»
-          <div className="voila-burst" key={`v-${pos}-${solved}`} aria-hidden="true">
-            <Mascot mood="cheer" size={72} />
-            <b>Voilà !</b>
-            <i className="spark s1">✦</i>
-            <i className="spark s2">✧</i>
-            <i className="spark s3">✦</i>
-            <i className="spark s4">✧</i>
-            <i className="spark s5">✦</i>
+        {evaluation && (
+          <div className="foot-vivi" key={`v-${pos}-${solved}`} aria-hidden="true">
+            <Mascot emotion={evaluation.correct ? (combo >= 3 ? 'excited' : 'thumbsUp') : 'encouraging'} size={92} />
           </div>
         )}
         <div className="foot-inner">
@@ -336,7 +333,7 @@ export function Session({ config, onExit }: { config: SessionConfig; onExit: (co
       {outOfHearts && (
         <div className="modal-back">
           <div className="sheet">
-            <div className="big-emoji">💔</div>
+            <Mascot emotion="sad" size={130} />
             <h3>Baliqchalar tugadi!</h3>
             <p className="muted">Har 30 daqiqada bitta baliqcha qaytadi. Yoki mashq qilib baliqcha ishlab oling — Vivi och qolmasin!</p>
             <button

@@ -8,7 +8,7 @@ export type IconName =
   | 'warning' | 'info' | 'star' | 'trophy' | 'wheel' | 'arrow' | 'back' | 'gift' | 'target' | 'brain' | 'globe'
   | 'sparkle' | 'crown' | 'medal' | 'calendar' | 'logout' | 'user' | 'card' | 'receipt' | 'palette' | 'sun'
   | 'moon' | 'headphones' | 'pencil' | 'refresh' | 'mute' | 'history' | 'bolt' | 'heart' | 'flame' | 'puzzle'
-  | 'shield' | 'bell' | 'clock' | 'film' | 'leaf' | 'compass' | 'letters';
+  | 'shield' | 'bell' | 'clock' | 'film' | 'leaf' | 'compass' | 'letters' | 'search' | 'plus' | 'copy' | 'stop' | 'send' | 'thumbUp' | 'thumbDown' | 'download' | 'hanger' | 'chart' | 'menu' | 'share' | 'mail';
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 const C = 'url(#ic-candy)';
@@ -16,6 +16,19 @@ const W = 'url(#ic-sunset)';
 const G = 'url(#ic-gold)';
 
 const P: Record<IconName, ReactNode> = {
+  search: (<><circle cx="10.5" cy="10.5" r="6" fill={C} stroke="currentColor" strokeWidth={2} /><path d="M15.2 15.2l4.6 4.6" {...S} strokeWidth={2.4} /></>),
+  plus: <path d="M12 5.5v13M5.5 12h13" {...S} strokeWidth={2.4} />,
+  copy: (<><rect x="8.5" y="8.5" width="11" height="11" rx="3" fill={C} stroke="currentColor" strokeWidth={1.8} /><path d="M15.5 5.5A2 2 0 0 0 13.5 4H6.5A2.5 2.5 0 0 0 4 6.5v7a2 2 0 0 0 1.5 2" {...S} /></>),
+  stop: <rect x="6.5" y="6.5" width="11" height="11" rx="3" fill="currentColor" />,
+  send: <path d="M12 19V5.5M6 11.2l6-6 6 6" {...S} strokeWidth={2.4} />,
+  thumbUp: <path d="M7.5 11v8.5H5A1.5 1.5 0 0 1 3.5 18v-5.500A1.5 1.5 0 0 1 5 11zm0 0l3.600-7a2.300 2.300 0 0 1 2.400 2.800L13 10h5a2 2 0 0 1 2 2.400l-1.200 5.500a2 2 0 0 1-2 1.600H7.500" fill={C} stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" />,
+  thumbDown: <path d="M16.500 13V4.500H19A1.500 1.500 0 0 1 20.500 6v5.500A1.500 1.500 0 0 1 19 13zm0 0l-3.600 7a2.300 2.300 0 0 1-2.400-2.800L11 14H6a2 2 0 0 1-2-2.400l1.200-5.500a2 2 0 0 1 2-1.600h9.300" fill={C} stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" />,
+  download: <path d="M12 4.500v10M7.500 10.500L12 15l4.500-4.500M5 19.500h14" {...S} />,
+  hanger: <path d="M12 9.500V8.700a2 2 0 1 0-2-2M12 9.500l8 5.500a1.700 1.700 0 0 1-1 3H5a1.700 1.700 0 0 1-1-3z" fill={C} stroke="currentColor" strokeWidth={1.800} strokeLinejoin="round" strokeLinecap="round" />,
+  chart: <path d="M5 19.500v-6M12 19.500v-15M19 19.500v-10" {...S} strokeWidth={3} />,
+  menu: <path d="M5 7.500h14M5 12h14M5 16.500h9" {...S} strokeWidth={2.200} />,
+  share: <path d="M12 14.500V4M8 7.500L12 3.500l4 4M6 11.500v6.500a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6.500" {...S} />,
+  mail: (<><rect x="3.500" y="5.500" width="17" height="13" rx="3" fill={C} stroke="currentColor" strokeWidth={1.800} /><path d="M4.500 8l7.500 5.500L19.500 8" {...S} /></>),
   close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" {...S} strokeWidth={2.4} />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" {...S} strokeWidth={2.6} />,
   lock: (

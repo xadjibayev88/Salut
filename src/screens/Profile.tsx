@@ -1,10 +1,10 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
+import { AchIcon, LeagueBadge } from '../components/Badges';
 import { LevelMap } from '../components/LevelMap';
 import { VideoShelf } from '../components/VideoShelf';
 import { Ic } from '../components/Icons';
 import { HoldButton } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
-import { DrawLine } from '../components/StripeFx';
 import { ReviewForm } from '../components/SocialProof';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
@@ -17,6 +17,7 @@ import { addDays, dayKey } from '../engine/time';
 import { useStore } from '../state/store';
 import { WeekStrip } from './Result';
 import { AccountCard } from '../components/AccountCard';
+import { Mascot } from '../components/Mascot';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { useAccount } from '../state/account';
 import { MotionSetting } from '../components/MotionSetting';
@@ -54,14 +55,14 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <div className="pf-top">
           <button type="button" className="avatar-big pf-avatar" onClick={() => setPicking(true)} aria-label="Avatarni o'zgartirish">
             <Avatar value={state.avatar} size={76} />
-            <span className="avatar-edit">✎</span>
+            <span className="avatar-edit"><Ic name="pencil" size={14} /></span>
           </button>
           <div className="pf-id">
             <input className="name-input" value={name} placeholder="Ismingiz" onChange={(e) => setName(e.target.value)} onBlur={() => update((s) => ({ ...s, name: name.trim() }))} />
-            <p className="muted">{sinceLabel} · 🇺🇿 → 🇫🇷</p>
+            <p className="muted">{sinceLabel}</p>
             <div className="pf-chips">
               {premium && <span className="pf-chip super"><Ic name="crown" size={14} /> SUPER</span>}
-              <span className="pf-chip">{`${LEAGUES[state.league.tier].icon} ${LEAGUES[state.league.tier].name} liga`}</span>
+              <span className="pf-chip"><LeagueBadge tier={state.league.tier} size={18} /> {`${LEAGUES[state.league.tier].name} liga`}</span>
               <span className="pf-chip"><Ic name="star" size={14} /> {`${state.xp} XP`}</span>
             </div>
           </div>
@@ -80,7 +81,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
 
       {me.admin && (
         <a className="btn btn-ghost admin-link" href="#/admin">
-          🧾 Admin: to'lov cheklari
+          Admin: to'lov cheklari
         </a>
       )}
 
@@ -92,7 +93,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
           [<Ic name="book" size={22} />, words, "O'rganilgan so'z", '#6366f1'],
           [<Ic name="medal" size={22} />, state.longestStreak, 'Eng uzun seriya', '#f97316'],
           [<Ic name="shield" size={22} />, state.perfectLessons, 'Xatosiz dars', '#ef4444'],
-          [LEAGUES[state.league.tier].icon, LEAGUES[state.league.tier].name, 'Turnir ligasi', '#22c55e'],
+          [<LeagueBadge tier={state.league.tier} size={26} />, LEAGUES[state.league.tier].name, 'Turnir ligasi', '#22c55e'],
         ].map(([ico, val, label, c]) => (
           <div key={String(label)} className="pf-stat" style={{ ['--c' as string]: String(c) }}>
             <span className="pf-stat-ico">{ico}</span>
@@ -123,7 +124,6 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
               </div>
             );
           })}
-          <DrawLine values={days.map((d) => state.xpByDay[d] ?? 0)} max={max} />
           <div className="xp-goal" style={{ bottom: `${(state.dailyGoal / max) * 100}%` }}>
             <span>{`maqsad ${state.dailyGoal}`}</span>
           </div>
@@ -147,7 +147,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
           const done = !!state.achievements[a.id];
           return (
             <div key={a.id} className={`ach ${done ? 'done' : ''}`}>
-              <div className="ach-icon">{a.icon}</div>
+              <div className="ach-icon"><AchIcon id={a.id} /></div>
               <div className="ach-body">
                 <b>{a.title}</b>
                 <small>{a.desc}</small>
@@ -162,6 +162,12 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
           );
         })}
       </Folder>
+
+      <a className="wardrobe-link" href="#/wardrobe">
+        <Mascot emotion="confident" size={84} />
+        <span><b>Vivi garderobi</b><small>Yutuqlaringiz ochgan liboslarni kiydiring</small></span>
+        <Ic name="arrow" size={20} />
+      </a>
 
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">
@@ -207,7 +213,7 @@ function LanguageSetting() {
         <button key={l.id} type="button" role="radio" aria-checked={lang === l.id} className={`lang-chip ${lang === l.id ? 'on' : ''}`} onClick={() => void chooseLanguage(l.id)} data-no-i18n>
           <span className="lang-flag">{l.flag}</span>
           <b>{l.name}</b>
-          {lang === l.id && <span className="lang-tick">✓</span>}
+          {lang === l.id && <span className="lang-tick"><Ic name="check" size={16} /></span>}
         </button>
       ))}
     </Folder>

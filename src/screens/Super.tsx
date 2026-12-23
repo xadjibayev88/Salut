@@ -1,5 +1,6 @@
 import { PurchaseToast, Reviews, StatsLine, SupportRow, useSocial } from '../components/SocialProof';
 import { Ic } from '../components/Icons';
+import { Mascot } from '../components/Mascot';
 import { FishIcon } from '../components/TopBarIcons';
 // Voilà Super: obuna sahifasi — taqqoslash narxi, tariflar (chegirma bilan), to'lov usullari:
 // Payme / Click (avtomatik) va karta orqali o'tkazma (chek yuklanadi, admin tasdiqlaydi).
@@ -168,16 +169,6 @@ function CardPay({ plan, amount, kind = 'card', onDone, onClose }: { plan: PlanI
   );
 }
 
-/** Gradient → flow: sarlavha ortida sekin oqib yuruvchi rang lentalari (faqat transform). */
-function SuperFlow() {
-  return (
-    <div className="super-flow" aria-hidden="true">
-      <i className="sf1" />
-      <i className="sf2" />
-      <i className="sf3" />
-    </div>
-  );
-}
 
 export function SuperPage({ onClose }: { onClose?: () => void }) {
   const { me, premium, refresh } = useAccount();
@@ -258,8 +249,8 @@ export function SuperPage({ onClose }: { onClose?: () => void }) {
 
   if (premium) {
     return (
-      <div className="super super-active">
-        <SuperFlow />
+      <div className="super super-active" data-mascot-hero="">
+        <Mascot emotion="proud" size={190} />
         <div className="super-badge">SUPER</div>
         {celebrate ? <BurstCheck label="Tabriklaymiz! Siz endi Super a'zosisiz" /> : <h2>Siz Super a'zosisiz</h2>}
         <p className="muted">
@@ -271,7 +262,7 @@ export function SuperPage({ onClose }: { onClose?: () => void }) {
             <li key={t}>
               <span>{i}</span>
               <b>{t}</b>
-              <em>✓</em>
+              <em><Ic name="check" size={16} /></em>
             </li>
           ))}
         </ul>
@@ -286,7 +277,8 @@ export function SuperPage({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="super">
-      <SuperFlow />
+      <i className="super-top" data-mascot-hero="" aria-hidden="true" />
+      <Mascot emotion="proud" size={190} />
       <div className="super-badge">SUPER</div>
       <KineticTitle lines={['Fransuzchani', 'tezroq —', 'cheklovsiz.']} />
       <StatsLine data={social} />

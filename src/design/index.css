@@ -1,0 +1,28 @@
+/* Dizayn tizimi: «Vivi metrosi». Tartib muhim.
+   Eski uslublar past qatlamda (layer) turadi: tuzilish o'sha yerdan, ko'rinish esa shu papkadan olinadi. */
+@layer eski.asos, eski.mavzu;
+@import '../styles.css' layer(eski.asos);
+@import '../theme-aurora.css' layer(eski.mavzu);
+@import '../redesign-aurora.css' layer(eski.mavzu);
+@import '../motion-play.css' layer(eski.mavzu);
+@import '../mascot-motion.css' layer(eski.mavzu);
+@import '../fx-port.css' layer(eski.mavzu);
+@import '../fx-60.css' layer(eski.mavzu);
+@import '../taste-pass.css' layer(eski.mavzu);
+@import '../spells.css' layer(eski.mavzu);
+@import '../press.css' layer(eski.mavzu);
+@import '../components/celebrate.css' layer(eski.mavzu);
+@import '../components/intro.css' layer(eski.mavzu);
+@import '../shared/ziyo/ziyo.css' layer(eski.mavzu);
+@import './tokens.css';
+@import './base.css';
+@import './shell.css';
+@import './home.css';
+@import './study.css';
+@import './screens.css';
+@import './chat.css';
+@import './account.css';
+@import './scenes.css';
+@import './mascot.css';
+@import './motion.css';
+@import '../reduce-motion.css';

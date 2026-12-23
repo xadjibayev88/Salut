@@ -1,0 +1,23 @@
+/* Maskot va gap pufakchasi. Kirish 380 ms, chiqish 260 ms, eksponensial tugash (MOTION.md). */
+.m3 { position: relative; display: inline-block; flex: none; line-height: 0; vertical-align: middle; user-select: none; -webkit-user-select: none; }
+.m3-still, .m3-cv { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.m3-cv { visibility: hidden; }
+.m3.is-live .m3-cv { visibility: visible; }
+.m3.is-live .m3-still { visibility: hidden; }
+.m3-ground::before { content: ''; position: absolute; left: 32%; bottom: 10%; width: 46%; height: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgb(24 12 82 / .34), rgb(24 12 82 / .1) 62%, transparent); }
+[data-theme='dark'] .m3-ground::before { background: radial-gradient(closest-side, rgb(2 1 16 / .7), rgb(2 1 16 / .25) 62%, transparent); }
+.m3-tap { position: absolute; inset: 6% 12%; padding: 0; border: 0; background: none; border-radius: 36%; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.m3-tap:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.m3-say { position: absolute; z-index: 5; width: max-content; max-width: min(230px, 62vw); transform: translateX(var(--dx, 0)); pointer-events: none; }
+.m3-say > span { position: relative; display: block; padding: 10px 14px; border-radius: 20px; background: var(--pop-bg); color: var(--pop-text); font: 600 14px/1.35 var(--font); text-align: left; text-wrap: pretty; box-shadow: 0 14px 34px rgb(24 12 82 / .28); animation: m3-say 380ms cubic-bezier(.16, 1, .3, 1) backwards; }
+.m3-say.out > span { animation: m3-say-out 260ms ease-in forwards; }
+.m3-say-top { left: 0; bottom: calc(100% + 4px); }
+.m3-say-top > span { border-bottom-left-radius: 6px; transform-origin: 0 100%; }
+.m3-say-left { right: calc(100% - 14px); bottom: 46%; }
+.m3-say-left > span { border-bottom-right-radius: 6px; transform-origin: 100% 100%; }
+.m3-say-right { left: calc(100% - 14px); bottom: 46%; }
+.m3-say-right > span { border-bottom-left-radius: 6px; transform-origin: 0 100%; }
+@keyframes m3-say { from { transform: scale(.7); opacity: 0; } }
+@keyframes m3-say-out { to { transform: scale(.88); opacity: 0; } }
+:root[data-motion='reduce'] .m3-say > span { animation: m3-dim 160ms linear backwards; }
+@keyframes m3-dim { from { opacity: 0; } }

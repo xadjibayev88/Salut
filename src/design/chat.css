@@ -1,0 +1,110 @@
+/* AI repetitor: matnli chat, ovozli bo'lim va qo'ng'iroq, yordamchi. */
+.tutor-chat { display: flex; flex-direction: column; height: calc(100dvh - 220px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-width: 640px; width: 100%; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+.tutor-head { display: flex; align-items: center; gap: 10px; padding: 6px 0 10px; }
+.tutor-live { flex: none; display: grid; place-items: center; }
+.tutor-title { flex: 1; min-width: 0; }
+.tutor-title :is(b, h1, h2) { display: block; margin: 0; font: 700 18px/1.25 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tutor-title :is(small, p) { margin: 2px 0 0; font: 500 14px/1.3 var(--font); color: var(--muted); }
+.scenario-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 8px; padding: 2px 16px; }
+.scenario { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--line-strong); border-radius: 99px; background: var(--surface); color: var(--text); font: 600 15px/1 var(--font); }
+.scenario.on, .scenario.selected { background: var(--fill-solid); border-color: transparent; color: #fff; }
+.chat { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 10px 0 18px; }
+.msg { display: flex; gap: 8px; align-items: flex-end; max-width: 100%; }
+.msg.msg-user { align-self: flex-end; }
+.msg-avatar { background: none; box-shadow: none; }
+.msg-col { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.msg.msg-user .msg-col { align-items: flex-end; }
+.msg-bubble { padding: 13px 16px; border: 0; border-radius: 24px 24px 24px 8px; background: var(--surface); color: var(--text); font: 500 17px/1.5 var(--font); overflow-wrap: anywhere; white-space: normal; box-shadow: none; }
+.msg.msg-user .msg-bubble { border-radius: 24px 24px 8px 24px; background: var(--fill-solid); color: #fff; }
+.msg-bubble > :first-child, .rich > :first-child { margin-top: 0; }
+.msg-bubble > :last-child, .rich > :last-child { margin-bottom: 0; }
+.rich p { margin: 0 0 8px; }
+.rich :is(ul, ol) { margin: 0 0 8px; padding-left: 22px; }
+.rich li { margin: 3px 0; }
+.rich :is(h3, h4) { margin: 10px 0 6px; font-size: 17px; }
+.msg-tools { display: flex; align-items: center; color: var(--muted); }
+.msg-tools button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; }
+.msg-tools button.on { color: var(--primary); background: var(--primary-tint); }
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 10px; }
+.suggestions { justify-content: flex-start; margin: 0; }
+.suggestion { min-height: 44px; padding: 9px 15px; border: 0; border-radius: 99px; background: var(--primary-tint); color: var(--text); font: 600 15px/1.25 var(--font); text-align: left; box-shadow: none; }
+.composer { display: flex; align-items: flex-end; gap: 6px; padding: 6px; border: 1.5px solid var(--line-strong); border-radius: 30px; background: var(--surface); box-shadow: none; }
+.composer textarea, .composer input { flex: 1; min-width: 0; min-height: 44px; max-height: 132px; padding: 10px 6px 10px 14px; box-sizing: border-box; border: 0; background: none; color: var(--text); font: 500 17px/1.4 var(--font); resize: none; outline: 0; box-shadow: none; }
+.composer .mic, .composer .send { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; flex: none; border: 0; border-radius: 50%; box-shadow: none; }
+.composer .mic { background: var(--surface-2); color: var(--text); }
+.composer .mic:is(.on, .live) { background: var(--danger); color: var(--surface); }
+.composer .send { background: var(--fill); color: #fff; }
+.composer .send:disabled { background: var(--track); color: var(--muted); }
+.composer .send.stop { background: var(--text); color: var(--bg); }
+.mic-group { display: flex; align-items: center; }
+.mic-error { color: var(--danger); font: 600 15px/1.4 var(--font); }
+.tutor-note { margin: 0; padding: 8px 0 0; font: 500 14px/1.45 var(--font); color: var(--muted); text-align: center; }
+.tutor-mode-toggle { width: min(320px, calc(100% - 32px)); margin: 6px auto 0; }
+.tutor-wrap { padding: 0; gap: 8px; }
+.tutor-mode .content { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+
+.sheet.chats { align-items: stretch; text-align: left; }
+.chats-head { display: flex; align-items: center; gap: 10px; }
+.chats-head h3 { flex: 1; margin: 0; }
+.chats ul { list-style: none; margin: 0; padding: 0; }
+.chats li { display: flex; align-items: center; gap: 2px; min-height: 60px; border-bottom: 1px solid var(--line); }
+.chats li.on .chats-open b { color: var(--primary); }
+.chats-open { flex: 1; min-width: 0; display: grid; gap: 3px; min-height: 60px; align-content: center; padding: 6px 2px; border: 0; background: none; color: var(--text); text-align: left; }
+.chats-open b { font: 600 16px/1.3 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chats-open small { font: 500 14px/1.3 var(--font); color: var(--muted); }
+.chats li .icon-btn { background: none; color: var(--muted); }
+.chats li input { flex: 1; min-width: 0; }
+.chats-none { padding: 24px 0; text-align: center; color: var(--muted); }
+
+/* ---------- Ovozli bo'lim ---------- */
+.voice-intro, .voice-hub { width: 100%; max-width: 620px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; background: none; }
+.voice-hub > * { min-width: 0; }
+.vh2-hero { padding: 16px; }
+.vh2-avatar { width: 104px; height: 104px; border: 0; background: none; box-shadow: none; }
+.vh2-char > .m3 { margin: -4px auto -2px; }
+.intro-hero, .vh2-hero { border: 0; border-radius: 32px; background: radial-gradient(90% 60% at 50% 100%, var(--hero-c), transparent 70%), linear-gradient(170deg, var(--hero-a), var(--hero-b)); color: var(--hero-ink); box-shadow: none; }
+.intro-hero::before, .intro-hero::after, .vh2-hero::before, .vh2-hero::after { content: none; }
+.intro-hero h2, .intro-hero h1 { font: 700 25px/1.2 var(--font-display); color: inherit; }
+.krua-glow { display: none; }
+.krua-live, .krua-mascot { filter: none; }
+.krua-live::before, .krua-live::after { content: none; }
+.krua-orb { background: none; box-shadow: none; }
+.intro-beats li, .intro-beats span { border: 0; border-radius: 99px; background: var(--surface); color: var(--text); font: 600 15px/1.25 var(--font); box-shadow: none; }
+.vh2-badge { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 99px; border: 0; background: var(--surface); color: var(--text); font: 600 14px/1 var(--font); box-shadow: none; }
+.vh2-icon .ic :is(path, circle, rect, line) { stroke: currentColor; }
+.vh2-icon { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); box-shadow: none; }
+.vh2-who :is(h2, b) { color: inherit; font: 700 24px/1.2 var(--font-display); }
+.vh2-who :is(p, small, span) { color: var(--hero-muted); font: 500 15px/1.35 var(--font); }
+.vh2-sample { min-height: 44px; border: 0; border-radius: 99px; background: var(--surface); color: var(--text); font: 600 15px/1 var(--font); box-shadow: none; }
+.vh2-char { border: 2px solid transparent; border-radius: 22px; background: var(--surface); color: var(--text); font: 600 14px/1.2 var(--font); box-shadow: none; opacity: 1; filter: none; transform: none; }
+.vh2-char.on { border-color: var(--primary); }
+.vh2-card, .vh2-live, .vh2-mini { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--text); box-shadow: none; }
+.vh2-live.on { border-color: var(--primary); background: var(--primary-tint); }
+.vh2-live-ic { background: var(--primary-tint); color: var(--primary); border-radius: 16px; box-shadow: none; }
+.vh2-live-t b, .vh2-row-h b { font: 700 17px/1.25 var(--font); color: var(--text); }
+.vh2-live-t small { font: 500 14px/1.35 var(--font); color: var(--muted); }
+.vh2-role { min-height: 44px; border: 1.5px solid var(--line-strong); border-radius: 99px; background: var(--surface); color: var(--text); font: 600 15px/1.2 var(--font); box-shadow: none; }
+.vh2-role.on { background: var(--fill-solid); border-color: transparent; color: #fff; }
+.vh-start { background: none; border: 0; box-shadow: none; }
+.start-sub { color: #ece8ff; font: 500 14px/1.2 var(--font); }
+.recent { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.recent-icon { background: var(--primary-tint); color: var(--primary); border-radius: 14px; }
+.sw { box-shadow: none; }
+
+/* ---------- Qo'ng'iroq ---------- */
+.call { background: linear-gradient(172deg, #1d1052, #13205f); color: #fff; }
+.call::before, .call::after { display: none; }
+.call .icon-btn { background: rgb(255 255 255 / 0.13); color: #fff; }
+.call .muted, .call-label small { color: #cfcaf2; }
+.call-label { font: 600 18px/1.35 var(--font); color: #fff; }
+.call-meta :is(b, span) { color: #fff; font-family: var(--font); }
+.call-meta small { color: #cfcaf2; }
+.call-subs { border: 0; border-radius: 24px; background: rgb(255 255 255 / 0.1); color: #fff; box-shadow: none; }
+.sub-tutor { font: 600 18px/1.45 var(--font); color: #fff; }
+.sub-user { font: 500 16px/1.4 var(--font); color: #cfcaf2; }
+.ptt-btn, .rv-talk { background: var(--fill); color: #fff; box-shadow: none; }
+.round-btn { background: rgb(255 255 255 / 0.13); color: #fff; border: 0; box-shadow: none; }
+.round-btn.end { background: #d3314f; }
+
+/* ---------- Yordamchi ---------- */
+.zy-sheet, .zy-panel { background: var(--surface); color: var(--text); border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--shadow-2); }

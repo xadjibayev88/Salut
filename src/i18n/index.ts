@@ -63,7 +63,7 @@ export function compile(dict: Record<string, string>): { exact: Map<string, stri
       const body = parts.map((p) => {
         const m = /^\{(\d+)\}$/.exec(p);
         if (m) { order.push(Number(m[1])); return '(.+?)'; }
-        return esc(p).replace(/ /g, '\\s*');
+        return esc(p).replace(/ /g, '\\s+'); // bo'sh joy shart: «{0} {1} liga» «Kurtak liga»ni bo'lib yubormasin
       }).join('');
       // guruh raqamlari shablondagi {n} tartibiga moslanadi
       const re = new RegExp(`^${body}$`, 's');
@@ -90,7 +90,7 @@ export function translateText(text: string, tables = { exact, patterns }): strin
     if (!m) continue;
     const out = p.out.replace(/\u0000(\d+)\u0000/g, (_, i) => {
       const v = m[Number(i) + 1] ?? '';
-      return tables.exact.get(norm(v)) ?? v; // ichki qism ham tarjima bo'lishi mumkin (masalan liga nomi)
+      return translateText(v, tables)?.trim() ?? v; // ichki qism ham tarjima bo'lishi mumkin (liga nomi, qolgan vaqt)
     });
     return lead + out.trim() + trail;
   }
