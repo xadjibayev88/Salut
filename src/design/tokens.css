@@ -120,6 +120,11 @@ html[data-theme] {
   --night-error-2: #ffb3c0;
   --night-sky: radial-gradient(90% 50% at 50% 26%, var(--night-a), transparent 72%), radial-gradient(70% 36% at 92% 4%, var(--night-b), transparent 72%), var(--night);
 
+  /* Oltin: qirra, yorug' tomon va ustidagi matn (yulduz, olov, mukofot). */
+  --gold-rim: #c98a12;
+  --gold-hi: #ffd977;
+  --gold-ink: #6b3a00;
+
   --r-xs: 12px;
   --r-item: 18px;
   --r-card: 26px;

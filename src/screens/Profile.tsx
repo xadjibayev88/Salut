@@ -24,6 +24,7 @@ import { Mascot } from '../components/Mascot';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { useAccount } from '../state/account';
 import { MotionSetting } from '../components/MotionSetting';
+import { SettingRow, SoundSetting, Switch } from '../components/Setting';
 
 export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }) {
   const { state, update, reset } = useStore();
@@ -36,7 +37,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
   const c = new Date(state.createdAt);
   // Sana ilova tilida: o'zbekcha — qo'lda, boshqalar — brauzer Intl formati.
   const since = currentLang() === 'uz' ? `${c.getFullYear()}-yil ${MONTHS[c.getMonth()]}` : new Intl.DateTimeFormat(currentLang(), { year: 'numeric', month: 'long' }).format(c);
-  const sinceLabel = `${since} dan beri`;
+  const sinceLabel = currentLang() === 'uz' ? `${since}dan beri` : `${since} dan beri`;
 
   // So'nggi 14 kun XP grafigi
   const today = dayKey();
@@ -64,7 +65,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
             <input className="name-input" value={name} placeholder="Ismingiz" onChange={(e) => setName(e.target.value)} onBlur={() => update((s) => ({ ...s, name: name.trim() }))} />
             <p className="muted">{sinceLabel}</p>
             <div className="pf-chips">
-              {premium && <span className="pf-chip super"><Ic name="crown" size={14} /> SUPER</span>}
+              {premium && <span className="pf-chip plus"><Ic name="crown" size={14} /> SUPER</span>}
               <span className="pf-chip"><LeagueBadge tier={state.league.tier} size={18} /> {`${LEAGUES[state.league.tier].name} liga`}</span>
               <span className="pf-chip"><Ic name="star" size={14} /> {`${state.xp} XP`}</span>
             </div>
@@ -177,6 +178,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       <div className="settings">
         <LanguageSetting />
         <ThemeSetting />
+        <SoundSetting />
         <MotionSetting />
         <PinSetting />
       </div>
@@ -237,20 +239,22 @@ function ThemeSetting() {
     window.setTimeout(() => html.classList.remove('theme-anim'), 700);
   };
   return (
-    <div className="setting theme-setting">
-      <span><Ic name="palette" size={18} /> Ko'rinish</span>
-      <button type="button" className={`lgt ${dark ? 'is-dark' : 'is-light'}`} role="switch" aria-checked={dark} aria-label={dark ? 'Tungi rejim — kunduzgiga o‘tish' : 'Kunduzgi rejim — tungiga o‘tish'} onClick={toggle}>
+    <SettingRow
+      icon={<Ic name="palette" size={22} />}
+      tone="gold"
+      title="Ko'rinish"
+      note={dark ? 'Tungi rejim' : 'Kunduzgi rejim'}
+      control={<button type="button" className={`lgt ${dark ? 'is-dark' : 'is-light'}`} role="switch" aria-checked={dark} aria-label={dark ? 'Tungi rejim — kunduzgiga o‘tish' : 'Kunduzgi rejim — tungiga o‘tish'} onClick={toggle}>
         <span className="lgt-track" aria-hidden="true">
           <span key={moved} className="lgt-knob">
             <svg className="lgt-sun" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="4.4" fill="currentColor" /><g stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" /></g></svg>
             <svg className="lgt-moon" viewBox="0 0 24 24" width="14" height="14"><path d="M19.6 14.8A8 8 0 0 1 9.2 4.4a8 8 0 1 0 10.4 10.4z" fill="currentColor" /></svg>
           </span>
         </span>
-      </button>
-    </div>
+      </button>}
+    />
   );
 }
-
 
 const APP_NAME = 'Voilà';
 
@@ -264,20 +268,18 @@ function PinSetting() {
   };
   return (
     <>
-    <div className="setting pin-setting">
-      <span>
-        <Ic name="lock" size={18} /> Kirish paroli (PIN)
-        <br />
-        <small className="muted">{on ? 'Yoqilgan — ilova ochilganda PIN so‘raladi.' : 'O‘chiq. Shaxsiy 4 xonali PIN qo‘ying.'}</small>
-      </span>
-      {on ? (
-        <span className="pin-actions">
+    <SettingRow
+      icon={<Ic name="lock" size={22} />}
+      tone="blue"
+      title="Kirish paroli (PIN)"
+      note={on ? 'Yoqilgan — ilova ochilganda PIN so‘raladi.' : 'O‘chiq. Shaxsiy 4 xonali PIN qo‘ying.'}
+      below={!on ? <button type="button" className="btn btn-primary small" onClick={() => setSheet('set')}>PIN qo'yish</button> : (
+        <>
           <button type="button" className="btn btn-ghost small" onClick={() => setSheet('change')}>O'zgartirish</button>
-          <button type="button" className="btn btn-text small" onClick={() => setSheet('off')}>O'chirish</button>
-        </span>
-      ) : (
-        <button type="button" className="btn btn-primary small" onClick={() => setSheet('set')}>PIN qo'yish</button>
+          <button type="button" className="btn btn-ghost small danger" onClick={() => setSheet('off')}>O'chirish</button>
+        </>
       )}
+    />
       {sheet && (
         <PinSetupSheet
           mode={sheet}
@@ -293,7 +295,6 @@ function PinSetting() {
           }}
         />
       )}
-    </div>
     {on && <BioSetting />}
     </>
   );
@@ -321,15 +322,11 @@ function BioSetting() {
     else setMsg(r);
   };
   return (
-    <div className="setting pin-setting">
-      <span>
-        <FingerIcon size={18} /> {label} bilan ochish
-        <br />
-        <small className="muted">{msg || (bio ? 'Yoqilgan — ilova ochilganda bir tegishda ochiladi.' : 'PIN o‘rniga barmoq izi yoki yuz bilan oching.')}</small>
-      </span>
-      <button type="button" className={`btn small ${bio ? 'btn-text' : 'btn-primary'}`} onClick={() => void toggle()}>
-        {bio ? "O'chirish" : 'Yoqish'}
-      </button>
-    </div>
+    <SettingRow
+      icon={<FingerIcon size={22} />}
+      title={`${label} bilan ochish`}
+      note={msg || (bio ? 'Yoqilgan — ilova ochilganda bir tegishda ochiladi.' : 'PIN o‘rniga barmoq izi yoki yuz bilan oching.')}
+      control={<Switch on={bio} label={`${label} bilan ochish`} onChange={() => void toggle()} />}
+    />
   );
 }

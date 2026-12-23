@@ -1,10 +1,13 @@
-// PIN ekrani: tungi sahnada qulf shari. Har raqamda halqa choragi to'ladi, to'g'ri PINda qulf ochiladi va to'lqin yoyiladi,
-// xatoda shar qizarib yengil silkinadi. Kirish ham, profildagi PIN o'rnatish oynasi ham shu bitta ko'rinishda. Uslub: design/pin.css.
+// PIN ekrani: tungi sahnada maskot kutib oladi. Har raqamda halqa choragi to'ladi, to'g'ri PINda qulf ochiladi va to'lqin yoyiladi,
+// xatoda halqa qizarib yengil silkinadi. Maskotning yuzi faqat haqiqiy holatga qarab o'zgaradi. Kirish ham, profildagi PIN o'rnatish oynasi ham shu bitta ko'rinishda. Uslub: design/pin.css.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PIN_LENGTH } from '../engine/applock';
 import { motionAllowed } from '../engine/motion';
 import { haptic } from '../engine/haptic';
+import { uiSound } from '../engine/uisound';
+import { poster } from '../mascot3d/posters';
+import type { Emotion } from '../mascot3d';
 
 type Stage = 'input' | 'check' | 'error' | 'open';
 
@@ -50,6 +53,7 @@ export function PinPad({ title, subtitle, successTitle, onSubmit, onSuccess, foo
         setMessage(res);
         setStage('error');
         haptic('error');
+        uiSound('wrong');
         at(live ? 1300 : 700, () => {
           setPin('');
           setStage('input');
@@ -58,6 +62,7 @@ export function PinPad({ title, subtitle, successTitle, onSubmit, onSuccess, foo
         return;
       }
       haptic('success');
+      uiSound('correct');
       if (instant) return onSuccess();
       setStage('open');
       at((live ? 420 : 0) + (successTitle ? 700 : 0), onSuccess);
@@ -114,24 +119,28 @@ export function PinPad({ title, subtitle, successTitle, onSubmit, onSuccess, foo
 
 interface BioKey { label: string; busy: boolean; run: () => void }
 
-/** Qulf shari: har raqamda halqa choragi to'ladi, to'g'ri PINda qulf ochiladi. */
+const FACES = { empty: 'smiling', typing: 'winking', check: 'winking', error: 'concerned', open: 'happy' } as const satisfies Record<string, Emotion>;
+
+/** Maskot va qulf: har raqamda halqa choragi to'ladi, to'g'ri PINda qulf ochiladi. */
 function LockOrb({ stage, filled }: { stage: Stage; filled: number }) {
+  const face = FACES[stage === 'input' ? (filled ? 'typing' : 'empty') : stage];
+  // Yuzlar oldindan yuklanadi: birinchi raqamda bo'sh joy ko'rinib qolmaydi.
+  useEffect(() => { for (const e of new Set(Object.values(FACES))) new Image().src = poster(e, true); }, []);
   return (
     <div className="pk-orb" aria-hidden="true">
       <span className="pk-halo" />
-      <span className="pk-orbit" />
+      <span className="pk-wave" />
+      <span className="pk-ball"><img key={face} src={poster(face, true)} alt="" draggable={false} /></span>
       <svg className="pk-ring" viewBox="0 0 132 132">
-        <circle cx="66" cy="66" r="61" />
-        <circle cx="66" cy="66" r="61" className="fg" pathLength={100} style={{ strokeDashoffset: 100 - (stage === 'error' ? 100 : (filled / PIN_LENGTH) * 100) }} />
+        <circle cx="66" cy="66" r="62" />
+        <circle cx="66" cy="66" r="62" className="fg" pathLength={100} style={{ strokeDashoffset: 100 - (stage === 'error' ? 100 : (filled / PIN_LENGTH) * 100) }} />
       </svg>
-      <span className="pk-ball">
-        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <span className="pk-lock">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
           <path className="pk-shackle" d="M8 11V8a4 4 0 0 1 8 0v3" />
           <rect x="5" y="11" width="14" height="9.5" rx="2.6" />
-          <path d="M12 14.6v2.2" />
         </svg>
       </span>
-      <span className="pk-wave" />
     </div>
   );
 }

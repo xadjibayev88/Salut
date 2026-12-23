@@ -1,29 +1,17 @@
-import { Seg } from './ui';
 import { useState } from 'react';
 import { Ic } from './Icons';
-import { getMotionPref, setMotionPref, type MotionPref } from '../engine/reduce-motion';
+import { SettingRow, Switch } from './Setting';
+import { getMotionPref, setMotionPref } from '../engine/reduce-motion';
 
 /** Profil → «Harakat»: odatiy yoki kamaytirilgan (siljish va sakrashlarsiz). */
 export function MotionSetting() {
-  const [pref, setPref] = useState<MotionPref>(getMotionPref());
-  const pick = (p: MotionPref) => {
-    setPref(p);
-    setMotionPref(p);
-  };
+  const [on, setOn] = useState(getMotionPref() !== 'reduce');
   return (
-    <div className="setting theme-setting motion-setting">
-      <span>
-        <Ic name="sparkle" size={18} /> Harakat
-        <br />
-        <small className="muted">{pref === 'reduce' ? "Kamaytirilgan — siljish va sakrashlarsiz" : "Odatiy — telefon sozlamasiga qarab"}</small>
-      </span>
-      <Seg at={pref === 'reduce' ? 1 : 0} className="theme-seg" role="radiogroup" aria-label="Harakat">
-        {([['system', 'Odatiy'], ['reduce', 'Kam']] as const).map(([id, label]) => (
-          <button key={id} type="button" role="radio" aria-checked={pref === id} className={pref === id ? 'on' : ''} onClick={() => pick(id)}>
-            {label}
-          </button>
-        ))}
-      </Seg>
-    </div>
+    <SettingRow
+      icon={<Ic name="sparkle" size={22} />}
+      title="Harakat"
+      note={on ? 'Odatiy — telefon sozlamasiga qarab' : 'Kamaytirilgan — siljish va sakrashlarsiz'}
+      control={<Switch on={on} label="Harakat" onChange={(v) => { setOn(v); setMotionPref(v ? 'system' : 'reduce'); }} />}
+    />
   );
 }
