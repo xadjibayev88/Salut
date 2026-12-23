@@ -10,7 +10,10 @@ import { weekdayLabels } from '../screens/Result';
 import { useStore } from '../state/store';
 import { cbSound } from './Celebrate';
 import { CountUp } from './CountUp';
-import { Bar, Chevron } from './ui';
+import { Bar, Chevron, Seg } from './ui';
+import { FriendsPanel } from './Friends';
+import { ClubCard, StreakRepair } from './StreakScenes';
+import { useFriends } from '../engine/friends';
 import { Mascot3D } from '../mascot3d';
 import { CoinIcon } from './TopBarIcons';
 import { YearCard } from './YearStory';
@@ -103,12 +106,25 @@ function GoalCard() {
   );
 }
 
-export function StreakSheet({ onClose }: { onClose: () => void }) {
+export function StreakSheet({ onClose, start = 'me', onStudy }: { onClose: () => void; start?: 'me' | 'friends'; onStudy?: () => void }) {
   const { state } = useStore();
   const active = streakActiveToday(state);
+  const [view, setView] = useState(start);
+  const { data } = useFriends();
+  const news = (data?.gifts.length ?? 0) + (data?.calls.length ?? 0);
+  const study = () => {
+    onClose();
+    if (onStudy) onStudy();
+    else location.hash = '#/learn';
+  };
   return createPortal(
     <div className="modal-back" onClick={onClose}>
       <div className="sheet st-sheet" role="dialog" aria-modal="true" aria-label="Kunlik seriya" onClick={(e) => e.stopPropagation()}>
+        <Seg className="st-tabs" role="tablist" aria-label="Kunlik seriya" at={view === 'me' ? 0 : 1}>
+          <button type="button" role="tab" aria-selected={view === 'me'} className={view === 'me' ? 'on' : ''} onClick={() => setView('me')}>Seriyam</button>
+          <button type="button" role="tab" aria-selected={view === 'friends'} className={view === 'friends' ? 'on' : ''} onClick={() => setView('friends')}><span>Do'stlar</span>{news > 0 && <em>{news}</em>}</button>
+        </Seg>
+        {view === 'friends' ? <FriendsPanel onStudy={study} /> : <>
         <div className={`st-hero ${active ? 'lit' : ''}`}>
           <div>
             <strong><CountUp value={state.streak} from={0} /></strong>
@@ -121,10 +137,13 @@ export function StreakSheet({ onClose }: { onClose: () => void }) {
           <span><Item3D name="flame" size={36} /><b>{state.longestStreak}</b><small>eng uzun seriya</small></span>
           <span><Item3D name="umbrella" size={36} /><b>{state.streakFreezes}</b><small>soyabon bor</small></span>
         </div>
+        <StreakRepair onStudy={study} />
         <YearCard />
         <GoalCard />
+        <ClubCard />
         <MonthGrid />
-        <button type="button" className="btn btn-primary btn-lg" onClick={onClose}>Davom etish</button>
+        </>}
+        <button type="button" className={`btn ${view === 'me' ? 'btn-primary' : 'btn-ghost'} btn-lg`} onClick={onClose}>{view === 'me' ? 'Davom etish' : 'Yopish'}</button>
       </div>
     </div>,
     document.body,

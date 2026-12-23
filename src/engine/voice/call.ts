@@ -3,6 +3,7 @@
 // Qotmaslik uchun: hamma narsa asinxron va bekor qilinadigan; birinchi gap tayyor bo'lishi bilan ovoz;
 // keyingi gap ovozi oldindan yuklanadi; tarmoq uzilsa bir marta avtomatik qayta urinadi.
 import { ROLES, type CharacterId, type ExplainLang, type RoleId } from '../../data/characters';
+import { greetIn } from '../../data/greet';
 import { answerLang, displayText, SentenceSplitter, talkStats } from './markers';
 import { Mic, type MicError } from './mic';
 import { cloudSttSupported, CloudStt, type ReviewedStt, type SttError, type SttResult } from './stt';
@@ -216,7 +217,7 @@ export class VoiceCall {
     // A saved-memory greeting stays local and silent; only a confirmed learner turn may call the tutor.
     const memory = (this.o.context() as { memory?: string })?.memory;
     const role = ROLES.find((r) => r.id === this.o.role) ?? ROLES[0];
-    const greet = role.voiceGreet(this.o.name);
+    const greet = greetIn(this.o.lang, role.id, this.o.name, role.voiceGreet(this.o.name));
     this.addTurn('tutor', greet);
     if (memory && memory.trim()) {
       this.set({ phase: 'ready', live: '', cue: { ...NEUTRAL_VIVI_CUE } });

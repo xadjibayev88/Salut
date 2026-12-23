@@ -310,7 +310,7 @@ export function SuperPage({ onClose }: { onClose?: () => void }) {
                 <span className="plan-price">
                   <RollNumber value={p.uzs} format={fmt} /> <small>so'm</small>
                 </span>
-                <small className="muted">kuniga ~{fmt(perDay)} so'm</small>
+                <small className="muted">{`kuniga ~${fmt(perDay)} so'm`}</small>
               </button>
             );
           })}

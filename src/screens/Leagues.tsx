@@ -19,7 +19,8 @@ import { useClimb } from '../engine/climb';
 import { ClimbChip } from '../components/YearStory';
 import { useStore } from '../state/store';
 import { Folder } from '../components/Folder';
-import { QuestsCard, StreakRepair, useQuestSummary } from '../components/Quests';
+import { QuestsCard, useQuestSummary } from '../components/Quests';
+import { StreakRepair } from '../components/StreakScenes';
 
 function timeLeft(wid: string): string {
   const end = weekStart(wid).getTime() + 7 * 86_400_000;
@@ -146,7 +147,7 @@ export function Leagues() {
         ))}
       </div>
       {/* Darslar sahifasidan ko'chirildi: uzilgan seriya va kunlik vazifalar — ixcham ko'rinishda. */}
-      <StreakRepair compact />
+      <StreakRepair onStudy={() => { location.hash = '#/learn'; }} />
       <Folder
         className="quests-folder"
         icon={<Item3D name="target" size={42} />}

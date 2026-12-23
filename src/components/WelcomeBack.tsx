@@ -6,8 +6,10 @@ import type { ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
 const GAP_MS = 20 * 3600 * 1000;
 
 type Lost = { value: number; day: string } | null | undefined;
+/** Uzoq tanaffusdan keyingi birinchi dars sovg'asi (engine/game.ts → comebackReady). */
+type Gift = { days: number; gems: number } | null;
 
-export function WelcomeBack({ app, variant, hidden, title, sub, lost, muted }: { app: string; variant: ZiyoVariant; hidden?: boolean; title?: string; sub?: (days: number) => string; lost?: Lost; muted?: boolean }) {
+export function WelcomeBack({ app, variant, hidden, title, sub, lost, muted, earn, gift, skip }: { app: string; variant: ZiyoVariant; hidden?: boolean; title?: string; sub?: (days: number) => string; lost?: Lost; muted?: boolean; /** Uzilgan seriya bugungi mashqlar bilan bepul qaytadimi. */ earn?: boolean; gift?: Gift; /** Boshqa xabar chiqadi — oddiy «qaytdingiz» sahnasi kerak emas. */ skip?: boolean }) {
   const [away, setAway] = useState(0);
   useEffect(() => { setCelebrateMuted(!!muted); }, [muted]);
   useEffect(() => { const t = window.setTimeout(() => void preloadCelebrateSounds(), 2500); return () => clearTimeout(t); }, []);
@@ -31,10 +33,10 @@ export function WelcomeBack({ app, variant, hidden, title, sub, lost, muted }: {
       last = Number(localStorage.getItem(key) || 0);
       localStorage.setItem(key, String(now));
     } catch { /* yo'q */ }
-    if (last && now - last > GAP_MS) setAway(Math.max(1, Math.round((now - last) / 86_400_000)));
+    if (!skip && last && now - last > GAP_MS) setAway(Math.max(1, Math.round((now - last) / 86_400_000)));
     const t = window.setInterval(() => { try { localStorage.setItem(key, String(Date.now())); } catch { /* yo'q */ } }, 60_000);
     return () => clearInterval(t);
-  }, [app]);
+  }, [app]); // eslint-disable-line react-hooks/exhaustive-deps
   if (hidden) return null;
   if (lostShow) {
     return (
@@ -43,8 +45,8 @@ export function WelcomeBack({ app, variant, hidden, title, sub, lost, muted }: {
         variant={variant}
         badge=""
         title={`${lostShow.value} kunlik seriya uzildi`}
-        sub="Hech qisi yo‘q, hamma bilan bo‘ladi. 2 kun ichida seriyani «Turnir» sahifasida tiklash mumkin. Yoki bugun yangisini boshlaymiz."
-        stats={[{ label: 'Seriya', value: `${lostShow.value} kun`, color: '#FB923C' }, { label: 'Tiklash', value: '2 kun', color: '#60A5FA' }]}
+        sub={earn ? 'Hech qisi yo‘q, hamma bilan bo‘ladi. Bugun 2 ta dars yoki mashq qilsangiz, seriyangiz bepul qaytadi.' : 'Hech qisi yo‘q, hamma bilan bo‘ladi. Bugun yangi seriyani boshlaymiz.'}
+        stats={earn ? [{ label: 'Seriya', value: `${lostShow.value} kun`, color: '#FFC53D' }, { label: 'Qaytarish uchun', value: '2 ta dars', color: '#A594FF' }] : [{ label: 'Seriya', value: `${lostShow.value} kun`, color: '#FFC53D' }]}
         cta="Bugun davom etaman"
         onClose={() => { setLostShow(null); setAway(0); }}
       />
@@ -57,7 +59,8 @@ export function WelcomeBack({ app, variant, hidden, title, sub, lost, muted }: {
       variant={variant}
       badge=""
       title={title ?? "Qaytdingizmi?! Sizni kutgan edim!"}
-      sub={sub ? sub(away) : away > 1 ? `${away} kun ko‘rishmadik. Kichik qadamdan boshlaymiz — bugun 5 daqiqa yetadi.` : 'Kecha ko‘rishmadik. Bugun 5 daqiqa ajratsangiz, odatingiz uzilmaydi.'}
+      stats={gift ? [{ label: 'Birinchi dars uchun', value: `+${gift.gems}`, color: '#FFC53D' }, { label: 'Soyabon', value: '+1', color: '#A594FF' }] : undefined}
+      sub={gift ? `${gift.days} kun ko‘rishmadik. Bugun bitta dars qiling, sizni sovg‘a kutyapti.` : sub ? sub(away) : away > 1 ? `${away} kun ko‘rishmadik. Kichik qadamdan boshlaymiz — bugun 5 daqiqa yetadi.` : 'Kecha ko‘rishmadik. Bugun 5 daqiqa ajratsangiz, odatingiz uzilmaydi.'}
       cta="Boshladik!"
       onClose={() => setAway(0)}
     />

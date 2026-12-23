@@ -34,7 +34,8 @@
 .in-mascot { top: 54%; animation: in-rise 0.7s var(--ease) 0.1s backwards; }
 @keyframes in-rise { from { transform: translate(-50%, -20%) scale(0.8); opacity: 0; } }
 .in-bob { animation: none; filter: none; }
-.in-bubble { max-width: 280px; }
+.in-bubble { max-width: 280px; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.in-bubble::after { content: none; }
 .in-bubble > span { padding: 13px 18px; border: 0; border-radius: 24px; background: #fff; color: #1a1240; font: 700 17px/1.3 var(--font); box-shadow: none; }
 .in-copy h1 { font: 700 28px/1.18 var(--font-display); letter-spacing: -0.02em; color: #fff; text-wrap: balance; animation: scene-text 0.5s var(--ease) 0.3s backwards; }
 .in-copy p { font: 500 17px/1.5 var(--font); color: #dcd8ff; animation: scene-text 0.5s var(--ease) 0.4s backwards; }

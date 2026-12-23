@@ -34,7 +34,8 @@ export function Result({ reward, config, onDone }: { reward: Reward; config: Ses
       } });
     }
     if (reward.goalReachedNow) list.push({ t: 'show', p: { kind: 'win', badge: 'MAQSAD!', title: 'Kunlik maqsad bajarildi!', sub: 'Bugungi rejangiz to‘liq bajarildi. Ertaga ham shu sur’atda davom etamiz.', stats: [{ label: 'Bugun', value: `${state.dailyGoal} ball`, color: '#FFC53D' }] } });
-    if (reward.streakExtended) list.push({ t: 'reward', p: { kind: 'streak', days: state.streak, week: <WeekStrip /> } });
+    if (reward.streakBack) list.push({ t: 'reward', p: { kind: 'back', days: reward.streakBack } });
+    else if (reward.streakExtended) list.push({ t: 'reward', p: { kind: 'streak', days: state.streak, week: <WeekStrip /> } });
     const level = pendingLevel(state);
     if (level) list.push({ t: 'reward', p: { kind: 'level', level } });
     // Ko'p yutuq birga ochilsa — bitta oynada: ketma-ket oynalar charchatadi.

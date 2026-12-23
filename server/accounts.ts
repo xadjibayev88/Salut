@@ -354,6 +354,9 @@ export function getProgress(userId: string): { state: unknown; updatedAt: number
   return r ? { state: JSON.parse(r.state), updatedAt: r.updated_at } : null;
 }
 
+/** Foydalanuvchining hamma progress yozuvlari (bu ilovada bitta kurs — bitta yozuv). */
+export const progressStates = (userId: string): unknown[] => [getProgress(userId)?.state];
+
 /** Oxirgi yozuv yutadi: mijoz yuborgan updatedAt serverdagidan eski bo'lsa — rad etiladi (409). */
 export function putProgress(userId: string, state: unknown, updatedAt: unknown): { ok: true; updatedAt: number } | { ok: false; status: number; message: string; server?: unknown } {
   if (typeof state !== 'object' || state === null || Array.isArray(state)) return { ok: false, status: 400, message: "Progress noto'g'ri" };

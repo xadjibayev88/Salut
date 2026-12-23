@@ -5,7 +5,9 @@ import { createPortal } from 'react-dom';
 
 export const isImageAvatar = (v?: string | null) => !!v && /^(data:image\/|https:\/\/)/.test(v);
 
-export function Avatar({ value, size = 40, className = '' }: { value?: string | null; size?: number; className?: string }) {
+/** `club` — «Olov klubi» bosqichi (1–4): avatar atrofida oltin halqa. */
+export function Avatar({ value, size = 40, className = '', club = 0 }: { value?: string | null; size?: number; className?: string; club?: number }) {
+  if (club > 0) return <span className={`av-club c${club}`} style={{ width: size, height: size }}><Avatar value={value} size={size} className={className} /></span>;
   const v = value || '🐱';
   // Standart avatar — Vivi'ning o'zi (eski mushuk belgisi o'rniga).
   if (v === '🐱') return <img className={`avatar-img ${className}`} src={poster('smiling', true)} alt="" width={size} height={size} />;

@@ -56,8 +56,12 @@ export interface GameState {
   daily: DailyCounters;
   /** Ikki barobar ball tugaydigan vaqt (ms). */
   xpBoostUntil: number;
-  /** Uzilgan seriya — 2 kun ichida tiklash mumkin. */
-  lostStreak: { value: number; day: string } | null;
+  /** Uzilgan seriya — 2 kun ichida tiklash mumkin. `from` — uzilishdan oldingi oxirgi dars kuni. */
+  lostStreak: { value: number; day: string; from?: string } | null;
+  /** Soyabon seriyani saqlab qoldi — ilova ochilganda bir marta aytiladi. */
+  freezeUsed?: { days: number; streak: number };
+  /** Uzoq tanaffusdan keyingi birinchi dars sovg'asi — bir marta ko'rsatiladi. */
+  comeback?: { days: number; gems: number; freeze: boolean };
   /** Super: bepul soyabon oxirgi marta berilgan oy (YYYY-MM). */
   superFreezeMonth: string | null;
   lessonsDone: Record<string, number>;
@@ -143,6 +147,34 @@ export function loseHeart(s: GameState, now = Date.now()): GameState {
 
 // ---------- Streak ----------
 
+/** «Olov klubi»: eng uzun seriya bo'yicha bosqichlar. Bir marta erishilgan bosqich qaytib olinmaydi. */
+export const CLUB_TIERS = [7, 30, 100, 365] as const;
+/** Nechta bosqich ochilgan (0 — hali klubda emas). */
+export const clubTierOf = (days: number): number => CLUB_TIERS.filter((d) => days >= d).length;
+export const clubTier = (s: Pick<GameState, 'longestStreak'>): number => clubTierOf(s.longestStreak);
+/** Klub a'zosiga uchinchi soyabon o'rni ochiladi. */
+export const freezeSlots = (s: Pick<GameState, 'longestStreak'>): number => MAX_FREEZES + (clubTier(s) > 0 ? 1 : 0);
+
+const clubKey = (days: number) => `club-${days}`;
+/** Hali nishonlanmagan eng yuqori bosqich kuni yoki null. */
+export function pendingClub(s: GameState): number | null {
+  const top = CLUB_TIERS[clubTier(s) - 1];
+  return top && !s.once?.[clubKey(top)] ? top : null;
+}
+/** Klub bosqichi: soyabonlar to'ldiriladi. Har bosqich faqat bir marta beradi. */
+export function joinClub(s: GameState, now = Date.now()): GameState {
+  if (pendingClub(s) === null) return s;
+  const seen = Object.fromEntries(CLUB_TIERS.slice(0, clubTier(s)).map((d) => [clubKey(d), now]));
+  return { ...s, streakFreezes: Math.max(s.streakFreezes, freezeSlots(s)), once: { ...s.once, ...seen } };
+}
+
+/** Uzoq tanaffusdan keyin qaytganlarga: shuncha kundan boshlab sovg'a beriladi. */
+export const COMEBACK_DAYS = 7;
+export const COMEBACK_GEMS = 100;
+/** Oxirgi darsdan beri necha kun o'tgan (0 — bugun o'qigan yoki hali boshlamagan). */
+export const daysAway = (s: GameState, now = new Date()): number => (s.lastActiveDay ? Math.max(0, daysBetween(s.lastActiveDay, dayKey(now))) : 0);
+export const comebackReady = (s: GameState, now = new Date()): boolean => daysAway(s, now) >= COMEBACK_DAYS;
+
 /** Ilova ochilganda: o'tkazib yuborilgan kunlarni muzlatish yoki streakni nolga tushirish. */
 export function reconcileStreak(s: GameState, now = new Date()): GameState {
   if (!s.lastActiveDay || s.streak === 0) return s;
@@ -158,9 +190,10 @@ export function reconcileStreak(s: GameState, now = new Date()): GameState {
       streakFreezes: s.streakFreezes - missed,
       frozenDays: [...s.frozenDays, ...frozen].slice(-60),
       lastActiveDay: addDays(today, -1),
+      freezeUsed: { days: missed, streak: s.streak },
     };
   }
-  return { ...s, streak: 0, lostStreak: s.streak >= 2 ? { value: s.streak, day: today } : s.lostStreak };
+  return { ...s, streak: 0, lostStreak: s.streak >= 2 ? { value: s.streak, day: today, from: s.lastActiveDay } : s.lostStreak };
 }
 
 function touchStreak(s: GameState, now: Date): GameState {
@@ -168,6 +201,11 @@ function touchStreak(s: GameState, now: Date): GameState {
   if (s.lastActiveDay === today) return s;
   const continues = s.lastActiveDay && daysBetween(s.lastActiveDay, today) === 1;
   const streak = continues ? s.streak + 1 : 1;
+  if (comebackReady(s, now)) {
+    const freeze = s.streakFreezes < freezeSlots(s);
+    const days = daysAway(s, now);
+    s = { ...s, gems: s.gems + COMEBACK_GEMS, streakFreezes: s.streakFreezes + (freeze ? 1 : 0), comeback: { days, gems: COMEBACK_GEMS, freeze } };
+  }
   return { ...s, streak, longestStreak: Math.max(s.longestStreak, streak), lastActiveDay: today };
 }
 
@@ -306,6 +344,8 @@ export interface Reward {
   newAchievements: string[];
   goalReachedNow: boolean;
   heartBack: boolean;
+  /** Shu dars bilan uzilgan seriya bepul qaytdi: yangi qiymati. */
+  streakBack?: number;
 }
 
 export function computeReward(r: SessionResult): Omit<Reward, 'streakExtended' | 'newAchievements' | 'goalReachedNow' | 'heartBack'> {
@@ -364,6 +404,8 @@ export function applySession(s: GameState, r: SessionResult, now = new Date()): 
     practice: r.kind !== 'lesson' ? 1 : 0,
     combo: r.bestCombo,
   });
+  const earned = canEarnBack(next, now) && lessonsToday(next, now) >= EARN_BACK_LESSONS ? repairStreak(next, true, now) : null;
+  if (earned) next = earned;
   const unlocked = evaluateAchievements(next, ts);
   next = { ...next, achievements: { ...next.achievements, ...Object.fromEntries(unlocked.map((a) => [a, ts])) } };
   return {
@@ -374,6 +416,7 @@ export function applySession(s: GameState, r: SessionResult, now = new Date()): 
       newAchievements: unlocked,
       goalReachedNow: beforeToday < next.dailyGoal && beforeToday + base.xp >= next.dailyGoal,
       heartBack,
+      ...(earned ? { streakBack: earned.streak } : {}),
     },
   };
 }
@@ -521,11 +564,11 @@ export function spinWheel(s: GameState, id: string, roll: number, now = Date.now
   if (s.chests.includes(id)) return { state: s, index, prize };
   let next: GameState = { ...s, chests: [...s.chests, id] };
   // Soyabonlar to'la bo'lsa — o'rniga tanga (mukofot bekor ketmasin).
-  if (prize.kind === 'freeze' && s.streakFreezes >= MAX_FREEZES) prize = { kind: 'gems', amount: chestReward(id) };
+  if (prize.kind === 'freeze' && s.streakFreezes >= freezeSlots(s)) prize = { kind: 'gems', amount: chestReward(id) };
   if (prize.kind === 'gems') next = { ...next, gems: s.gems + prize.amount };
   else if (prize.kind === 'fish') next = { ...next, hearts: Math.min(MAX_HEARTS, s.hearts + prize.amount) };
   else if (prize.kind === 'boost') next = { ...next, xpBoostUntil: Math.max(now, s.xpBoostUntil) + prize.minutes * 60_000 };
-  else next = { ...next, streakFreezes: Math.min(MAX_FREEZES, s.streakFreezes + prize.amount) };
+  else next = { ...next, streakFreezes: Math.min(freezeSlots(s), s.streakFreezes + prize.amount) };
   return { state: next, index, prize };
 }
 
@@ -544,7 +587,7 @@ export function buyHeartRefill(s: GameState, now = Date.now()): GameState | null
 }
 
 export function buyFreeze(s: GameState): GameState | null {
-  if (s.gems < FREEZE_COST || s.streakFreezes >= MAX_FREEZES) return null;
+  if (s.gems < FREEZE_COST || s.streakFreezes >= freezeSlots(s)) return null;
   return { ...s, gems: s.gems - FREEZE_COST, streakFreezes: s.streakFreezes + 1 };
 }
 
@@ -671,6 +714,32 @@ export function canRepairStreak(s: GameState, now = new Date()): boolean {
   return !!s.lostStreak && daysBetween(s.lostStreak.day, dayKey(now)) <= 2;
 }
 
+/** Seriyani mehnat bilan qaytarish: shu kuni nechta dars yoki mashq kerak. */
+export const EARN_BACK_LESSONS = 2;
+/** Uzog'i bilan shuncha kun o'tkazib yuborilgan bo'lsa bepul qaytadi. */
+const EARN_BACK_MISSED = 3;
+export const lessonsToday = (s: GameState, now = new Date()): number => {
+  const d = todayDaily(s, now);
+  return d.lessons + d.practice;
+};
+/** Darslar bilan qaytarish mumkinmi: seriya yaqinda uzilgan (eski, haftalab oldingi seriya emas). */
+export function canEarnBack(s: GameState, now = new Date()): boolean {
+  if (!s.lostStreak || !canRepairStreak(s, now)) return false;
+  const { from, day } = s.lostStreak;
+  return !from || daysBetween(from, day) - 1 <= EARN_BACK_MISSED;
+}
+
+/** O'tkazib yuborilgan kunlar taqvimda soyabon bo'lib ko'rinadi. */
+const missedDays = (l: { day: string; from?: string }): string[] =>
+  l.from ? Array.from({ length: Math.max(0, daysBetween(l.from, l.day) - 1) }, (_, i) => addDays(l.from!, i + 1)) : [];
+
+/** Do'st sovg'a qilgan soyabon: seriya endigina uzilgan bo'lsa — darhol qaytaradi, aks holda zaxiraga qo'shiladi. */
+export function acceptGift(s: GameState, now = new Date()): { state: GameState; saved: number } {
+  const back = canEarnBack(s, now) ? repairStreak(s, true, now) : null;
+  if (back) return { state: back, saved: back.streak };
+  return { state: { ...s, streakFreezes: Math.max(s.streakFreezes, Math.min(freezeSlots(s), s.streakFreezes + 1)) }, saved: 0 };
+}
+
 export function repairStreak(s: GameState, free: boolean, now = new Date()): GameState | null {
   if (!canRepairStreak(s, now) || (!free && s.gems < STREAK_REPAIR_COST)) return null;
   const value = s.lostStreak!.value + s.streak;
@@ -680,6 +749,7 @@ export function repairStreak(s: GameState, free: boolean, now = new Date()): Gam
     streak: value,
     longestStreak: Math.max(s.longestStreak, value),
     lastActiveDay: s.lastActiveDay === dayKey(now) ? s.lastActiveDay : addDays(dayKey(now), -1),
+    frozenDays: [...s.frozenDays, ...missedDays(s.lostStreak!)].slice(-60),
     lostStreak: null,
   };
 }
@@ -688,7 +758,7 @@ export function repairStreak(s: GameState, free: boolean, now = new Date()): Gam
 export function grantSuperFreeze(s: GameState, now = new Date()): GameState {
   const month = dayKey(now).slice(0, 7);
   if (s.superFreezeMonth === month) return s;
-  return { ...s, superFreezeMonth: month, streakFreezes: Math.min(MAX_FREEZES, s.streakFreezes + 1) };
+  return { ...s, superFreezeMonth: month, streakFreezes: Math.max(s.streakFreezes, Math.min(freezeSlots(s), s.streakFreezes + 1)) };
 }
 
 /** Reklama (video) ko'rgani uchun XP — kunlik maqsad, seriya va turnirga ham hisoblanadi. */

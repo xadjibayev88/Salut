@@ -36,7 +36,7 @@ const GOALS = [
 ];
 
 const REASONS: readonly { icon: IconName; title: string }[] = [
-  { icon: 'compass', title: 'Sayohat' }, { icon: 'book', title: "O'qish" }, { icon: 'card', title: 'Ish' },
+  { icon: 'compass', title: 'Sayohat' }, { icon: 'book', title: "Ta'lim" }, { icon: 'card', title: 'Ish' },
   { icon: 'film', title: 'Madaniyat' }, { icon: 'brain', title: 'Miya mashqi' }, { icon: 'sparkle', title: 'Shunchaki qiziq' },
 ];
 

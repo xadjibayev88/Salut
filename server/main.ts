@@ -15,6 +15,8 @@ import { startTgLogin, takeTgLogin, tgLoginStatus } from './tglogin.ts';
 import { clearCookie, createSessionToken, currentAiSubject, currentUserId, deleteUser, getProgress, leagueBoard, getUser, login, putProgress, register, sessionCookie, upsertGoogleUser, verifyGoogleIdToken, upsertSocialUser, verifyAppleIdToken, verifyFacebookToken, verifyTelegramLogin, verifyTelegramWebApp } from './accounts.ts';
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
 import { adminChats, bot, botUsername, createLinkCode, startBot } from './bot.ts';
+import { friendRoutes } from './friend-routes.ts';
+import { reminderState, setReminders } from './retention.ts';
 import { decideReview, myReview, pendingReviews, publicReviews, recentPurchases, stats, submitReview } from './social.ts';
 import { aiConfigProblems, loadAiRuntimeConfig } from './ai-config.ts';
 import { AI_CONSENT_POLICY_VERSION, AI_PROVIDER_MODE, aiConsentRequirements, deleteAiMemory, getAiConsent, grantAiConsent, hasAiConsent, revokeAiConsent, sanitizeTutorBodyForMemoryConsent } from './ai-consent.ts';
@@ -75,6 +77,7 @@ const BUCKETS: Record<string, Bucket> = {
   visit: { perMinute: 6, perDay: 600 },
   ludo: { perMinute: 12, perDay: 300 },
   billing: { perMinute: 10, perDay: 100 },
+  friends: { perMinute: 20, perDay: 600 },
   rate: { perMinute: 20, perDay: 300 },
   live: { perMinute: 4, perDay: num('LIVE_TOKENS_PER_DAY', 40) },
 };
@@ -907,7 +910,15 @@ const liveTokenRoute = createLiveTokenRoute({
   voice: GOOGLE_TTS_VOICE,
   respond: json,
 });
-const routes = Object.freeze({ ...routeHandlers, ...consentRouteHandlers, ...gatedAiRoutes });
+const social = friendRoutes({
+  json, readBody, originOk,
+  userOf: currentUserId,
+  limited: (req) => take('friends', clientIp(req)),
+  botName: botUsername,
+  notifyCall: (to, from) => void bot()?.notifyCall(to, from),
+  reminders: { get: reminderState, set: setReminders },
+});
+const routes = Object.freeze({ ...routeHandlers, ...social, ...consentRouteHandlers, ...gatedAiRoutes });
 
 // ---------- Statik fayllar ----------
 async function serveStatic(req: IncomingMessage, res: ServerResponse) {
