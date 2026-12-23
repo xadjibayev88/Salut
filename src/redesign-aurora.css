@@ -20,9 +20,9 @@
 .lnode-btn:active { transform: scale(0.92); }
 
 /* ---------- Kalitlar: prujinali tutqich ---------- */
-input[type='checkbox']::before { transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s !important; }
-input[type='checkbox'] { transition: background-color 0.25s ease !important; }
-input[type='checkbox']:active::before { width: 26px !important; }
+input[type='checkbox']::before { transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s; }
+input[type='checkbox'] { transition: background-color 0.25s ease; }
+input[type='checkbox']:active::before { width: 26px; }
 
 /* ---------- Javoblar: tanlanganda «sakrash», to'g'ri — porlash, xato — silkinish ---------- */
 :is(.choice, .option).selected { animation: pick 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -108,20 +108,20 @@ input[type='checkbox']:active::before { width: 26px !important; }
 }
 .flip-stat .fs-front .pf-stat-ico { margin-bottom: auto; }
 .flip-stat .fs-back { transform: rotateY(180deg); background: var(--c-main); color: var(--c-on); justify-content: center; }
-.flip-stat .fs-back small { color: inherit !important; font-size: 12px; line-height: 1.35; }
+.flip-stat .fs-back small { color: inherit; font-size: 12px; line-height: 1.35; }
 .flip-stat.is-flipped .fs-front { transform: rotateY(-180deg); }
 .flip-stat.is-flipped .fs-back { transform: rotateY(0deg); }
 .flip-stat b { font-size: 24px; }
 
 /* ---------- So'zlar sahifasi: plitkalar va kuch halqasi ---------- */
-.pr-tile, html[data-theme] .pr-tile { background: var(--surface) !important; border: 1px solid var(--line) !important; color: var(--text) !important; box-shadow: none !important; }
-.pr-tile .pr-tile-icon { background: var(--primary-tint) !important; color: var(--c-main) !important; border-radius: 14px; }
-.pr-main, html[data-theme] .pr-main { background: var(--c-main) !important; color: var(--c-on) !important; box-shadow: none !important; }
-.pr-main .pr-main-icon, .pr-main .pr-main-go { background: color-mix(in srgb, var(--c-on) 14%, transparent) !important; color: var(--c-on) !important; }
-.pr-ring-fg { stroke: var(--c-main) !important; transition: stroke-dashoffset 1s cubic-bezier(0.2, 0.7, 0.2, 1); animation: ring 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.pr-tile, html[data-theme] .pr-tile { background: var(--surface); border: 1px solid var(--line); color: var(--text); box-shadow: none; }
+.pr-tile .pr-tile-icon { background: var(--primary-tint); color: var(--c-main); border-radius: 14px; }
+.pr-main, html[data-theme] .pr-main { background: var(--c-main); color: var(--c-on); box-shadow: none; }
+.pr-main .pr-main-icon, .pr-main .pr-main-go { background: color-mix(in srgb, var(--c-on) 14%, transparent); color: var(--c-on); }
+.pr-ring-fg { stroke: var(--c-main); transition: stroke-dashoffset 1s cubic-bezier(0.2, 0.7, 0.2, 1); animation: ring 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes ring { from { stroke-dashoffset: 100; } }
 .word-row { transition: background-color 0.2s; }
-.word-row:active { background: var(--primary-tint) !important; }
+.word-row:active { background: var(--primary-tint); }
 
 /* ---------- Darslar: bo'lim progressi to'lib boradi, keyingi dars «nafas oladi» ---------- */
 .lunit-progress span { animation: grow 0.9s 0.15s both cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -131,7 +131,7 @@ input[type='checkbox']:active::before { width: 26px !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
-html.lite *, html.lite *::before, html.lite *::after { animation: none !important; }
+html.lite *, html.lite *::before, html.lite *::after { animation: none; }
 
 /* ---------- Dars javobi: pastki panel to'g'ri bo'lsa ko'tariladi, xato bo'lsa silkinadi ---------- */
 .session-foot.ok { animation: footup 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -149,15 +149,15 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 @keyframes msgin { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 .msg.msg-user { transform-origin: bottom right; }
 .suggestions .suggestion {
-  border-radius: 999px !important; border: 1px solid color-mix(in srgb, var(--c-main) 40%, var(--line)) !important;
-  background: var(--surface) !important; color: var(--text) !important; font-weight: 600;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c-main) 40%, var(--line));
+  background: var(--surface); color: var(--text); font-weight: 600;
   animation: rise 0.3s both; transition: transform 0.16s cubic-bezier(0.3, 0.7, 0.4, 1.4), background-color 0.2s;
 }
 .suggestions .suggestion:nth-child(2) { animation-delay: 0.05s; }
 .suggestions .suggestion:nth-child(3) { animation-delay: 0.1s; }
 .suggestions .suggestion:nth-child(4) { animation-delay: 0.15s; }
-.suggestions .suggestion:active { transform: scale(0.95); background: var(--primary-tint) !important; }
-.composer:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-main) 28%, transparent) !important; border-color: var(--c-main) !important; }
+.suggestions .suggestion:active { transform: scale(0.95); background: var(--primary-tint); }
+.composer:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-main) 28%, transparent); border-color: var(--c-main); }
 
 /* ---------- Pastdan chiqadigan oynalar: prujinali ko'tarilish ---------- */
 .sheet { animation: sheetup 0.42s cubic-bezier(0.32, 1.25, 0.5, 1) both; }

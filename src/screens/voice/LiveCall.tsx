@@ -45,11 +45,11 @@ export function LiveCallScreen({ options, subtitles, onEnded }: { options: LiveO
     <div className={`call live-call phase-${s.phase === 'speaking' ? 'speaking' : 'ready'}`} style={{ ['--ch' as string]: ch.color }}>
       <header className="call-top">
         <button type="button" className="icon-btn" aria-label="Tugatish" onClick={() => session.end('user')}>
-          ✕
+          <Ic name="close" size={18} />
         </button>
         <div className="call-meta">
           <b>
-            ⚡ {ch.name} · Jonli
+            {ch.name} · Jonli
           </b>
           <span aria-label="Suhbat vaqti">
             {fmt(s.elapsedMs)} / {fmt(s.limitMs)}
@@ -97,7 +97,7 @@ export function LiveCallScreen({ options, subtitles, onEnded }: { options: LiveO
             </button>
           )}
           <button type="button" className="round-btn end" onClick={() => session.end('user')} aria-label="Tugatish">
-            ✕
+            <Ic name="close" size={18} />
           </button>
         </div>
       </footer>

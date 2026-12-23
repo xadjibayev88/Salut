@@ -1,5 +1,7 @@
 import { SuperBanner, SuperOfferModal } from '../../components/SuperOffer';
-import { Ic } from '../../components/Icons';
+import { Ic, type IconName } from '../../components/Icons';
+import { Mascot } from '../../components/Mascot';
+import { Mascot3D, type Emotion } from '../../mascot3d';
 import { RangeValue } from '../../components/Micro';
 // Vivi ovozli suhbati: tanishuv → xarakter va rol tanlash → qo'ng'iroq → tahlil.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -45,6 +47,10 @@ const fmtLeft = (ms: number) => {
 };
 
 type View = { kind: 'hub' } | { kind: 'call'; key: number } | { kind: 'live'; key: number } | { kind: 'feedback'; record: SessionRecord };
+
+/** Har xarakterning Vivi yuzi va har mavzuning belgisi. */
+const CHAR_FACE: Record<string, Emotion> = { classic: 'smiling', strict: 'teaching', kind: 'heart', witty: 'winking', adult: 'confident' };
+const ROLE_ICON: Record<string, IconName> = { free: 'chat', cafe: 'heart', meet: 'user', shop: 'gift', hotel: 'bell', custom: 'pencil' };
 
 export function VoiceHub() {
   const { state, update } = useStore();
@@ -256,12 +262,12 @@ export function VoiceHub() {
           <h1>Yangi Vivi bilan tanishing</h1>
           <KruaLive cue={{ state: 'idle', face: 'happy', action: 'wave' }} size={220} />
           <ul className="intro-beats">
-            <li>🤝 Do'stona</li>
-            <li>🧘 Sabrli</li>
-            <li>🎯 Kerak bo'lsa — talabchan</li>
-            <li>📣 Doim siz tomonda</li>
-            <li>🎉 Yutuqlaringizni nishonlaydi</li>
-            <li>😏 …va biroz sho'x</li>
+            <li>Do'stona</li>
+            <li>Sabrli</li>
+            <li>Kerak bo'lsa — talabchan</li>
+            <li>Doim siz tomonda</li>
+            <li>Yutuqlaringizni nishonlaydi</li>
+            <li>Biroz sho'x</li>
           </ul>
         </div>
         <div className="intro-cta">
@@ -287,7 +293,7 @@ export function VoiceHub() {
 
       <section className="vh2-hero" style={{ ['--ch' as string]: ch.color }}>
         <div className="vh2-top">
-          <span className="vh2-badge">✦ Vivi AI</span>
+          <span className="vh2-badge"><Ic name="sparkle" size={16} /> Vivi AI</span>
           <button type="button" className="vh2-icon" aria-label="Qanday gaplashish kerak" onClick={() => setShowHelp(true)}>
             <Ic name="help" size={20} />
           </button>
@@ -296,7 +302,7 @@ export function VoiceHub() {
           </button>
         </div>
         <div className="vh2-stage">
-          <span className="vh2-avatar">{ch.icon}</span>
+          <span className="vh2-avatar"><Mascot emotion={CHAR_FACE[ch.id] ?? 'smiling'} size={118} /></span>
           <div className="vh2-who">
             <b>{ch.name}</b>
             <small>{ch.tagline}</small>
@@ -322,7 +328,7 @@ export function VoiceHub() {
         <div className="vh2-chars" role="list" aria-label="Xarakterni tanlang">
           {CHARACTERS.map((c) => (
             <button key={c.id} type="button" role="listitem" className={`vh2-char ${c.id === prefs.character ? 'on' : ''}`} style={{ ['--ch' as string]: c.color }} onClick={() => pickChar(c)} aria-pressed={c.id === prefs.character}>
-              <span>{c.icon}</span>
+              <Mascot3D emotion={CHAR_FACE[c.id] ?? 'smiling'} size={54} frame="bust" live={false} />
               <small>{c.name.replace(/ Vivi$/, '')}</small>
             </button>
           ))}
@@ -350,7 +356,7 @@ export function VoiceHub() {
         <div className="vh2-roles">
           {ROLES.map((r) => (
             <button key={r.id} type="button" className={`vh2-role ${r.id === prefs.role ? 'on' : ''}`} onClick={() => setPrefs({ role: r.id })}>
-              <span>{r.icon}</span> {r.title}
+              <Ic name={ROLE_ICON[r.id] ?? 'chat'} size={18} /> {r.title}
             </button>
           ))}
         </div>
@@ -385,7 +391,7 @@ export function VoiceHub() {
 
       {config && config.messagesLeft != null && (
         <p className="vh-quota">
-          {`🎁 Bugun ${config.messagesLeft} / ${config.messagesPerDay} ta bepul xabar va ${config.sessionMinutes} daqiqalik ovozli suhbat.`}{' '}
+          {`Bugun ${config.messagesLeft} / ${config.messagesPerDay} ta bepul xabar va ${config.sessionMinutes} daqiqalik ovozli suhbat.`}{' '}
           <a href="#/shop">Super — cheksiz va Dilzoda ovozi</a>
         </p>
       )}
@@ -398,7 +404,7 @@ export function VoiceHub() {
               <b>Bugungi jonli suhbat tugadi</b>
               <p className="muted">Kuniga {10} daqiqa jonli suhbat bepul. Ertaga yana — yoki Super bilan cheklovsiz gaplashing.</p>
               <button type="button" className="btn btn-primary" onClick={() => setOffer('limit')}>
-                ⭐ Hoziroq davom etish — Super
+                Hoziroq davom etish — Super
               </button>
               <RewardedButton
                 kind="vivi"
@@ -420,7 +426,7 @@ export function VoiceHub() {
               <p className="muted">Yaxshi suhbatlashdingiz! Keyingi suhbatdan oldin Viviga dam kerak. Yana tayyor bo'lishiga {fmtLeft(rest - now)} qoldi.</p>
               {isFree && (
                 <button type="button" className="btn btn-primary" onClick={() => setOffer('limit')}>
-                  ⭐ Hoziroq davom etish — Super
+                  Hoziroq davom etish — Super
                 </button>
               )}
               <RewardedButton
@@ -523,7 +529,7 @@ export function VoiceHub() {
             <div className="vh2-sheet-h">
               <h3>Sozlamalar</h3>
               <button type="button" className="icon-btn" onClick={() => setShowAdvanced(false)} aria-label="Yopish">
-                ✕
+                <Ic name="close" size={18} />
               </button>
             </div>
             <section className="vh-section two">
@@ -588,7 +594,7 @@ export function VoiceHub() {
                   <input type="checkbox" checked={prefs.fullscreen} onChange={(e) => setPrefs({ fullscreen: e.target.checked })} /> Suhbat paytida to'liq ekran
                 </label>
                 <label className="vh-check explicit-check">
-                  <input type="checkbox" checked={prefs.game} onChange={(e) => setPrefs({ game: e.target.checked })} /> 💥 Qasos rejimi <span className="badge-new">Yangi</span>
+                  <input type="checkbox" checked={prefs.game} onChange={(e) => setPrefs({ game: e.target.checked })} /> Qasos rejimi <span className="badge-new">Yangi</span>
                   <small>Kechki ko'chada Vivi, qurollar g'ildiragi va sog'liq chizig'i. Aytgan hamma gaplari uchun o'ch oling (multfilm uslubida).</small>
                 </label>
                 <label className="vh-check explicit-check">
@@ -597,7 +603,7 @@ export function VoiceHub() {
                     checked={prefs.explicit && prefs.adultConfirmed}
                     onChange={(e) => (e.target.checked && !prefs.adultConfirmed ? setConsentFor('explicit') : setPrefs({ explicit: e.target.checked }))}
                   />{' '}
-                  🔞 Senzurasiz rejim (18+)
+                  Senzurasiz rejim (18+)
                   <small>Har qanday xarakter keskinroq, filtrlanmagan iboralar bilan gapiradi. 18 yoshga to'lgan bo'lishingiz kerak.</small>
                 </label>
               </section>
@@ -610,7 +616,7 @@ export function VoiceHub() {
       {(consentFor === 'adult' || consentFor === 'explicit') && (
         <div className="modal-back" onClick={() => setConsentFor(null)}>
           <div className="sheet adult-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="big-emoji">🔞</div>
+            <Mascot emotion="warning" size={150} />
             <h3>{consentFor === 'explicit' ? 'Senzurasiz rejim — faqat 18 yoshdan kattalar uchun' : 'Bezori Vivi — faqat 18 yoshdan kattalar uchun'}</h3>
             <p className="muted">
               Bu xarakter so'kinadi, qo'pol hazil qiladi, sizni «qovuradi» va kattalar mavzularida (tanishuv, bar, ziyofat, ko'cha jargoni) gaplashadi.
@@ -636,11 +642,11 @@ export function VoiceHub() {
       {consentFor && consentFor !== 'adult' && consentFor !== 'explicit' && (
         <div className="modal-back" onClick={() => setConsentFor(null)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="big-emoji">🎩</div>
+            <Mascot emotion="teaching" size={150} />
             <h3>Boshlashdan oldin bilib qo'ying</h3>
             <p className="muted">Professor Vivi qattiqqo'l: bo'sh maqtov yo'q, javobni qayta-qayta talab qiladi. Bu haqorat emas — talabchan mashq. Agar sizga to'g'ri kelmasa, boshqa xarakterni tanlang.</p>
             <label className="vh-check explicit-check">
-              <input type="checkbox" checked={prefs.explicit && prefs.adultConfirmed} onChange={(e) => setPrefs({ explicit: e.target.checked, adultConfirmed: e.target.checked || prefs.adultConfirmed })} /> 🔞 Senzurasiz rejim (18+)
+              <input type="checkbox" checked={prefs.explicit && prefs.adultConfirmed} onChange={(e) => setPrefs({ explicit: e.target.checked, adultConfirmed: e.target.checked || prefs.adultConfirmed })} /> Senzurasiz rejim (18+)
               <small>Keskinroq, filtrlanmagan iboralarga ruxsat beradi. 18 yoshga to'lgan bo'lishingiz kerak.</small>
             </label>
             <button

@@ -1,3 +1,4 @@
+import { Ic } from './Icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ViviPeek } from './ViviPeek';
 import { COURSE, type Word } from '../data/course';
@@ -86,7 +87,7 @@ function SpeakerButton({ text, slow = false, big = false }: { text: string; slow
       aria-label={slow ? 'Sekin tinglash' : 'Tinglash'}
       onClick={() => speak(text, slow ? 0.55 : state.settings.ttsRate)}
     >
-      {slow ? '🐢' : '🔊'}
+      <Ic name={slow ? 'clock' : 'speaker'} size={big ? 40 : 24} />
     </button>
   );
 }
@@ -114,14 +115,14 @@ export function PickView({ ex, locked, onAnswer }: ViewProps<'pick'>) {
   });
   return (
     <div className="ex">
-      <div className="ex-badge">✨ Yangi so'z</div>
+      <div className="ex-badge"><Ic name="sparkle" size={16} /> Yangi so'z</div>
       <h2 className="ex-title">
         Qaysi biri <span className="accent">«{ex.word.uz}»</span>?
       </h2>
       <div className="pick-grid">
         {ex.options.map((w, i) => (
           <button key={w.fr} type="button" className={`pick-card ${sel === w.fr ? 'selected' : ''}`} onClick={() => choose(w)} disabled={locked}>
-            <span className="pick-emoji">{w.emoji ?? '🔤'}</span>
+            <span className="pick-emoji">{w.emoji ?? <Ic name="letters" size={48} />}</span>
             <span className="pick-fr">{w.fr}</span>
             <span className="kbd">{i + 1}</span>
           </button>

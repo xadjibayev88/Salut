@@ -7,28 +7,18 @@
 //  loss:       maskot karta ortidan cho'chib chiqadi, titraydi, keyin tinchlantiruvchi gap.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ZiyoMascot, type ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
-import { Pal, type PalKind } from './pal/Pal';
+import type { ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
+import { Pal } from './pal/Pal';
 import type { PalMood } from './pal/pal-store';
-import './celebrate.css';
 import { reducedMotion } from '../engine/reduce-motion';
 
-// Sahnadagi maskot: egasining maskoti bo'lsa (mushukcha, tomchi, uchuvchi, beretli) — har bosqichda
-// o'z hissiyoti bilan (yulduz ko'z, qah-qah, faxr, jahl-qat'iyat, uyqu, cho'chish...).
-const PAL_OF: Partial<Record<string, PalKind>> = { gotopic: 'cat', apex: 'blob', safar: 'pilot', voila: 'beret' };
-export function SceneMascot({ variant, size, face, fallback = 'happy' }: { variant: ZiyoVariant; size: number; face: PalMood; fallback?: 'idle' | 'happy' | 'oops' }) {
-  const k = PAL_OF[variant as string];
-  if (k) return <Pal kind={k} size={size} mood={face} />;
-  return <ZiyoMascot size={size} mood={fallback} variant={variant} />;
+// Sahnadagi maskot har bosqichda o'z hissiyoti bilan (hayajon, kulgi, faxr, uyqu, cho'chish).
+export function SceneMascot({ size, face }: { size: number; face: PalMood }) {
+  return <Pal size={size} mood={face} />;
 }
 const START: Record<string, PalMood> = { lesson: 'star', win: 'star', league: 'angry', welcome: 'sleep', loss: 'shock' };
-const STAGE_FACES: Record<string, PalMood[]> = {
-  loss: ['nervous', 'shy', 'think'],
-  welcome: ['love', 'laugh', 'wink', 'cheer'],
-  league: ['star', 'cheer', 'proud', 'laugh'],
-  lesson: ['proud', 'cheer', 'love', 'laugh', 'wink'],
-  win: ['proud', 'cool', 'cheer', 'laugh'],
-};
+/** Sahna oxiridagi emotsiya: bir marta o'ynaydi va tinchlanadi. */
+const STAGE_FACE: Record<string, PalMood> = { loss: 'shy', welcome: 'love', league: 'proud', lesson: 'cheer', win: 'star' };
 
 export type CelebrateKind = 'lesson' | 'league' | 'win' | 'loss' | 'welcome';
 export type CelebrateStat = { label: string; value: string; color: string };
@@ -210,13 +200,8 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
 
   useEffect(() => {
     if (phase !== 'stage') return;
-    const list = STAGE_FACES[kind] ?? STAGE_FACES.lesson;
-    let i = 0;
-    setFace(list[0]);
-    if (quick) return;
-    const id = window.setInterval(() => { i = (i + 1) % list.length; setFace(list[i]); }, 2300);
-    return () => clearInterval(id);
-  }, [phase, kind, quick]);
+    setFace(STAGE_FACE[kind] ?? 'cheer');
+  }, [phase, kind]);
 
   useEffect(() => {
     if (phase !== 'stage' || quick) return;
@@ -238,12 +223,11 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
     setPhase('stage');
   };
 
-  const mood = kind === 'loss' ? 'oops' : 'happy';
   return createPortal(
     <div className={`cb cb-${kind} cb-${phase} cb-v-${variant}`} role="dialog" aria-modal="true" aria-label={title} onClick={skip}>
       {kind !== 'league' && kind !== 'welcome' && phase === 'intro' && (
         <div className="cb-band">
-          <div className="cb-band-mascot"><SceneMascot size={230} face={face} variant={variant} /></div>
+          <div className="cb-band-mascot"><SceneMascot size={230} face={face} /></div>
           <div className="cb-band-word">{badge}</div>
           {Array.from({ length: 10 }, (_, i) => <i key={i} className="cb-chip" style={{ '--i': i } as CSSProperties} />)}
         </div>
@@ -253,27 +237,24 @@ export function Celebrate({ kind, variant, badge, title, sub, stats = [], cta = 
           <div className="cb-rays" />
           <svg className="cb-bolt cb-bolt-a" viewBox="0 0 40 120" aria-hidden="true"><path d="M26 0 6 64h14L10 120l26-76H22L30 0z" /></svg>
           <svg className="cb-bolt cb-bolt-b" viewBox="0 0 40 120" aria-hidden="true"><path d="M26 0 6 64h14L10 120l26-76H22L30 0z" /></svg>
-          <div className="cb-burst-mascot"><SceneMascot size={190} face={face} variant={variant} /></div>
+          <div className="cb-burst-mascot"><SceneMascot size={190} face={face} /></div>
         </div>
       )}
       {(kind === 'league' || kind === 'welcome') && phase === 'intro' && (
         <div className="cb-jump">
           {kind === 'welcome' && <span className="cb-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>}
-          <div className="cb-jump-m"><SceneMascot size={170} face={face} fallback={kind === 'welcome' ? 'idle' : 'happy'} variant={variant} /></div>
+          <div className="cb-jump-m"><SceneMascot size={230} face={face} /></div>
           <span className="cb-jump-shadow" />
         </div>
       )}
       {phase === 'stage' && (
         <div className="cb-stage" onClick={(e) => e.stopPropagation()}>
           <div className="cb-hero">
-            {kind === 'loss' && <div className="cb-wall" />}
-            <div className="cb-hero-m"><SceneMascot size={kind === 'loss' ? 150 : 168} face={face} fallback={mood} variant={variant} /></div>
+            <div className="cb-hero-m"><SceneMascot size={kind === 'loss' ? 230 : 270} face={face} /></div>
             {kind !== 'loss' && Array.from({ length: 8 }, (_, i) => <i key={i} className="cb-spark" style={{ '--i': i, '--x': `${Math.round(Math.cos(i * 0.785) * 130)}px`, '--y': `${Math.round(Math.sin(i * 0.785) * 110)}px` } as CSSProperties} />)}
           </div>
           <div className="cb-titlebox">
-            {kind !== 'loss' && <svg className="cb-zap cb-zap-l" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h8l-3 8 10-12h-8l3-8z" /></svg>}
             <h2 className="cb-title">{title}</h2>
-            {kind !== 'loss' && <svg className="cb-zap cb-zap-r" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h8l-3 8 10-12h-8l3-8z" /></svg>}
           </div>
           {sub && <p className="cb-sub">{sub}</p>}
           {stats.length > 0 && (

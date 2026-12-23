@@ -5,6 +5,7 @@ import { useAccount } from '../state/account';
 import { SocialLogin } from '../components/SocialLogin';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { createPortal } from 'react-dom';
+import { ResetPassword } from '../components/ResetPassword';
 import { KruaLive } from '../components/KruaLive';
 import { Ic } from '../components/Icons';
 import type { ViviCue } from '../shared/vivi-cue';
@@ -75,6 +76,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
   agreeRef.current = agree;
   const modeRef = useRef(initial);
   modeRef.current = mode;
+  const [resetting, setResetting] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -113,6 +115,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     if (switching) return;
     const next = login ? 'register' : 'login';
     setError(null);
+    setResetting(false);
     if (!motionAllowed()) {
       setMode(next);
       setPanelDown(next === 'login');
@@ -222,8 +225,8 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
 
       <section className="authx-form">
         <div className="authx-inner" key={mode}>
-          <h1>{login ? 'Kirish' : title ?? 'Profil yarating'}</h1>
-          {hasSocial && (
+          <h1>{resetting ? 'Parolni tiklash' : login ? 'Kirish' : title ?? 'Profil yarating'}</h1>
+          {hasSocial && !resetting && (
             <div className={`authx-social ${locked ? 'ga-locked' : ''}`} aria-disabled={locked}>
               {clientId &&
                 (native ? (
@@ -236,9 +239,9 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
               <SocialLogin onDone={finish} onError={setError} />
             </div>
           )}
-          {hasSocial && <div className="authx-or"><span>yoki email bilan</span></div>}
+          {hasSocial && !resetting && <div className="authx-or"><span>yoki email bilan</span></div>}
 
-          <form onSubmit={submit} className="authx-fields">
+          {resetting ? <ResetPassword email={email} onDone={finish} onBack={() => setResetting(false)} /> : <form onSubmit={submit} className="authx-fields">
             {!login && (
               <label className="authx-input">
                 {Icon.user}
@@ -280,7 +283,8 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
             <button type="submit" className="authx-submit" disabled={busy || locked}>
               {busy ? 'Kuting…' : login ? 'Kirish' : 'Profil yaratish'} {!busy && Icon.arrow}
             </button>
-          </form>
+            {login && me.auth?.passwordReset && <button type="button" className="btn btn-text" onClick={() => setResetting(true)}>Parolni unutdingizmi?</button>}
+          </form>}
 
           <p className="authx-legal">
             <a href="./terms.html" target="_blank" rel="noreferrer">Foydalanish shartlari</a>

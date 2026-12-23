@@ -1,15 +1,16 @@
 // Reklama (video) ko'rib mukofot: 🐟 baliqcha, ⭐ XP yoki 🐱 Vivi bilan qo'shimcha daqiqalar.
 // Android ilovada — AdMob, saytda — AdSense mukofotli video. Super obunachilarga ko'rinmaydi.
+import { Ic, type IconName } from './Icons';
 import { useEffect, useState } from 'react';
 import { AD_XP, grantAdXp, MAX_HEARTS } from '../engine/game';
 import { onAdsChange, rewardedState, showRewarded, type RewardKind } from '../engine/ads';
 import { accountApi } from '../state/account';
 import { useStore } from '../state/store';
 
-const TEXT: Record<RewardKind, { icon: string; title: string; sub: (left: number) => string; done: string }> = {
-  coffee: { icon: '🎬', title: "Reklama ko'rib baliqcha olish", sub: (l) => `Qisqa video — +1 baliqcha · bugun ${l} ta qoldi`, done: '+1 baliqcha kofe ☕' },
-  xp: { icon: '⭐', title: `Video ko'rib +${AD_XP} XP`, sub: (l) => `Turnirda oldinga chiqing · bugun ${l} ta qoldi`, done: `+${AD_XP} XP ⭐` },
-  vivi: { icon: '🐱', title: "Video ko'rib Vivi bilan +2 daqiqa", sub: (l) => `Bepul vaqt tugasa ham gaplashing · bugun ${l} ta qoldi`, done: "Vivi bilan +2 daqiqa qo'shildi 🎉" },
+const TEXT: Record<RewardKind, { icon: IconName; title: string; sub: (left: number) => string; done: string }> = {
+  coffee: { icon: 'film', title: "Reklama ko'rib baliqcha olish", sub: (l) => `Qisqa video — +1 baliqcha · bugun ${l} ta qoldi`, done: '+1 baliqcha' },
+  xp: { icon: 'star', title: `Video ko'rib +${AD_XP} XP`, sub: (l) => `Turnirda oldinga chiqing · bugun ${l} ta qoldi`, done: `+${AD_XP} XP` },
+  vivi: { icon: 'clock', title: "Video ko'rib Vivi bilan +2 daqiqa", sub: (l) => `Bepul vaqt tugasa ham gaplashing · bugun ${l} ta qoldi`, done: "Vivi bilan +2 daqiqa qo'shildi" },
 };
 
 export function RewardedButton({ compact = false, onGranted, kind = 'coffee', viviLeft }: { compact?: boolean; onGranted?: () => void; kind?: RewardKind; viviLeft?: number }) {
@@ -65,7 +66,7 @@ export function RewardedButton({ compact = false, onGranted, kind = 'coffee', vi
 
   return (
     <div className={`shop-item rewarded rw-${kind} ${compact ? 'compact' : ''}`}>
-      <div className="shop-icon">{t.icon}</div>
+      <div className="shop-icon"><Ic name={t.icon} size={24} /></div>
       <div className="shop-body">
         <b>{t.title}</b>
         <small>{msg ?? (full ? "Akvarium to'la — baliqcha kamayganda qayting" : t.sub(left))}</small>

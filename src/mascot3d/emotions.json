@@ -1,0 +1,282 @@
+{
+"idle": [
+4.8,
+1,
+"Tinch"
+],
+"happy": [
+1.8,
+1,
+"Xursand"
+],
+"excited": [
+1.2,
+1,
+"Hayajon"
+],
+"laughing": [
+1.4,
+1,
+"Kulish"
+],
+"smiling": [
+3.6,
+1,
+"Tabassum"
+],
+"winking": [
+1.8,
+0,
+"Ko‘z qisish"
+],
+"proud": [
+3.0,
+1,
+"Faxr"
+],
+"confident": [
+3.0,
+1,
+"Ishonch"
+],
+"curious": [
+3.2,
+1,
+"Qiziqish"
+],
+"thinking": [
+3.6,
+1,
+"O‘ylash"
+],
+"deepThinking": [
+4.4,
+1,
+"Chuqur o‘ylash"
+],
+"confused": [
+3.0,
+1,
+"Chalkashish"
+],
+"surprised": [
+1.8,
+0,
+"Hayrat"
+],
+"shocked": [
+2.0,
+0,
+"Lol qolish"
+],
+"listening": [
+2.8,
+1,
+"Tinglash"
+],
+"speaking": [
+2.4,
+1,
+"Gapirish"
+],
+"explaining": [
+3.2,
+1,
+"Tushuntirish"
+],
+"teaching": [
+3.6,
+1,
+"O‘qitish"
+],
+"encouraging": [
+2.0,
+1,
+"Dalda"
+],
+"motivating": [
+1.6,
+1,
+"Motivatsiya"
+],
+"concerned": [
+3.2,
+1,
+"Xavotir"
+],
+"sad": [
+3.6,
+1,
+"Xafa"
+],
+"disappointed": [
+3.6,
+1,
+"Afsus"
+],
+"embarrassed": [
+2.8,
+1,
+"Uyalish"
+],
+"shy": [
+3.4,
+1,
+"Tortinish"
+],
+"sleepy": [
+4.0,
+1,
+"Uyqusirash"
+],
+"sleeping": [
+4.4,
+1,
+"Uxlash"
+],
+"wakingUp": [
+3.0,
+0,
+"Uyg‘onish"
+],
+"yawning": [
+3.0,
+0,
+"Esnash"
+],
+"stretching": [
+3.0,
+0,
+"Kerishish"
+],
+"greeting": [
+2.6,
+0,
+"Salom"
+],
+"goodbye": [
+2.4,
+0,
+"Xayr"
+],
+"celebrating": [
+1.6,
+1,
+"Bayram"
+],
+"dancing": [
+2.0,
+1,
+"Raqs"
+],
+"jumping": [
+1.3,
+0,
+"Sakrash"
+],
+"clapping": [
+1.2,
+1,
+"Qarsak"
+],
+"thumbsUp": [
+2.2,
+0,
+"Zo‘r!"
+],
+"heart": [
+2.2,
+1,
+"Yurak"
+],
+"victory": [
+1.8,
+1,
+"G‘alaba"
+],
+"levelUp": [
+2.4,
+0,
+"Yangi daraja"
+],
+"reward": [
+2.2,
+1,
+"Mukofot"
+],
+"achievement": [
+2.4,
+1,
+"Yutuq"
+],
+"loading": [
+1.8,
+1,
+"Yuklanmoqda"
+],
+"searching": [
+3.2,
+1,
+"Qidirish"
+],
+"processing": [
+2.4,
+1,
+"Ishlov berish"
+],
+"error": [
+2.4,
+1,
+"Xato"
+],
+"warning": [
+2.4,
+1,
+"Ogohlantirish"
+],
+"success": [
+2.0,
+0,
+"Muvaffaqiyat"
+],
+"sunglasses": [
+3.0,
+1,
+"Ko‘zoynakda"
+],
+"book": [
+3.6,
+1,
+"Kitob"
+],
+"microphone": [
+2.0,
+1,
+"Mikrofon"
+],
+"headphones": [
+2.0,
+1,
+"Quloqchin"
+],
+"trophy": [
+2.2,
+1,
+"Kubok"
+],
+"gift": [
+2.4,
+1,
+"Sovg‘a"
+],
+"seasonal": [
+3.0,
+1,
+"Mavsumiy bayram"
+],
+"love": [
+2.4,
+1,
+"Mehr"
+]
+}

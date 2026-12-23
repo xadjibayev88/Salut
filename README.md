@@ -27,9 +27,8 @@ Nomi, maskoti (Vivi — yoqimtoy parijlik mushukcha), dizayni va kurs mazmuni or
 - **O'yin elementlari:** ball, kunlik maqsad, quyosh seriyasi (soyabon bilan), kofe ☕ (xato qilinsa kamayadi,
   30 daqiqada bitta chashka tayyorlanadi), tangalar 🪙, sovg'a bekatlari, Fransiya shaharlari bo'ylab haftalik turnir
   (Ruandan Parijgacha), 15 ta yutuq.
-- **Dizayn:** GoTopic ranglari (to'q siyoh-ko'k fon, feruza → indigo → binafsha gradient) va "liquid glass"
-  uslubi: shishasimon xira kartalar, yorug' chegaralar, aurora fon. Kuchsiz telefonlar uchun "Yengil rejim"
-  (Profil) — blur o'chadi, animatsiyalar kamayadi, ilova qotmaydi.
+- **Dizayn:** «Vivi metrosi»: binafsha va elektr ko'k, kunduzgi va tungi rejim, dars yo'li metro xaritasidek (`src/design/`).
+- **3D Vivi:** 55 emotsiya, yutuqlar bilan ochiladigan liboslar, voqealarga javob (`src/mascot3d/`, `docs/PREMIUM-VOILA.md`).
 - **Hisoblar:** Google bilan kirish (veb — Google Identity Services, Android — Credential Manager), email + parol,
   yoki mehmon sifatida. Progress serverga sinxronlanadi va istalgan qurilmada davom etadi. Hisobni o'chirish.
 - **Super obunasi:** oylik / yillik, Payme va Click orqali. Cheksiz kofe, reklamasiz, Vivi bilan 30 daqiqalik

@@ -1,4 +1,5 @@
 // Super taklifi: Vivi ustozga kirganda (bepul foydalanuvchilar) va bepul ovozli suhbat tugaganda.
+import { useAccount } from '../state/account';
 import { createPortal } from 'react-dom';
 import { Ic } from './Icons';
 import { FishIcon } from './TopBarIcons';
@@ -25,12 +26,14 @@ export function SuperBanner({ onOpen }: { onOpen: () => void }) {
 }
 
 export function SuperOfferModal({ reason = 'enter', onClose }: { reason?: 'enter' | 'limit'; onClose: () => void }) {
+  const { me } = useAccount();
+  const from = me.billing.plans.length ? Math.min(...me.billing.plans.map((p) => p.uzs)) : 0;
   return createPortal(
     <div className="modal-back" onClick={onClose}>
       <div className="sheet super-offer" onClick={(e) => e.stopPropagation()}>
-        <Mascot mood={reason === 'limit' ? 'sad' : 'cheer'} size={96} />
+        <Mascot emotion={reason === 'limit' ? 'sleepy' : 'motivating'} size={170} />
         <div className="super-badge">SUPER</div>
-        <h3>{reason === 'limit' ? "Bugungi 5 daqiqa tugadi, jonim 😿" : 'Vivi bilan cheklovsiz gaplashing'}</h3>
+        <h3>{reason === 'limit' ? "Bugungi 5 daqiqa tugadi" : 'Vivi bilan cheklovsiz gaplashing'}</h3>
         <p className="muted">
           {reason === 'limit' ? "Suhbatni hoziroq davom ettirmoqchimisiz? Super bilan Vivi siz bilan istalgancha gaplashadi." : 'Tezroq o\'rganing — Super bilan hech qanday limit yo\'q.'}
         </p>
@@ -53,7 +56,7 @@ export function SuperOfferModal({ reason = 'enter', onClose }: { reason?: 'enter
             location.hash = '#/shop';
           }}
         >
-          ⭐ Super olish — 49 000 so'mdan
+          {from ? `Super olish — ${from.toLocaleString('ru-RU')} so'mdan` : 'Super olish'}
         </button>
         <button type="button" className="btn btn-text" onClick={onClose}>
           {reason === 'limit' ? 'Ertaga davom etaman' : 'Keyinroq'}

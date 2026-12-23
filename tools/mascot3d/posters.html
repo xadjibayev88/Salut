@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import { Engine } from '/src/mascot3d/engine.ts';
+import { EMOTIONS, meta } from '/src/mascot3d/emotions.ts';
+const e = await Engine.load(document.createElement('canvas'));
+window.emotions = EMOTIONS;
+window.shot = (clip, u, bust, px, extra = {}) => {
+  const c = document.createElement('canvas'); c.width = c.height = px;
+  e.draw(c.getContext('2d'), { clip, time: meta(clip).seconds * u, prev: null, prevTime: 0, mix: 1, dress: null, bust, yaw: 0, gazeX: 0, gazeY: 0, level: null, ...extra });
+  return c.toDataURL('image/webp', 0.82);
+};
+window.bench = (n) => { const c = document.createElement('canvas'); c.width = c.height = 400; const x = c.getContext('2d'); const a = performance.now(); for (let i = 0; i < n; i++) e.draw(x, { clip: 'happy', time: i / 30 % 1.8, prev: null, prevTime: 0, mix: 1, dress: 'toj', bust: false, yaw: 0, gazeX: 0, gazeY: 0, level: null }); c.getContext('2d').getImageData(0, 0, 1, 1); return (performance.now() - a) / n; };
+window.ready = true;
+</script>

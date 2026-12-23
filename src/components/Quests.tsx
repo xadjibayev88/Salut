@@ -1,6 +1,7 @@
 // Kunlik vazifalar kartasi va uzilgan seriyani tiklash taklifi.
 import { useState } from 'react';
 import { Ic } from './Icons';
+import { QuestIcon } from './Badges';
 import { CoinIcon } from './TopBarIcons';
 import { canRepairStreak, claimQuest, dailyQuests, QUESTS_BONUS, repairStreak, STREAK_REPAIR_COST, todayDaily } from '../engine/game';
 import { playSfx } from '../engine/audio';
@@ -19,7 +20,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
     if (!r.gems) return;
     update(() => r.state);
     playSfx('chest', state.settings.sound);
-    setToast(`+${r.gems} tanga 🪙`);
+    setToast(`+${r.gems} tanga`);
     setTimeout(() => setToast(null), 1600);
   };
 
@@ -35,7 +36,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
         const claimed = d.claimed.includes(q.id);
         return (
           <div key={q.id} className={`quest ${claimed ? 'claimed' : done ? 'done' : ''}`}>
-            <span className="quest-icon">{q.icon}</span>
+            <span className="quest-icon"><QuestIcon id={q.id} /></span>
             <div className="quest-body">
               <span>{q.title}</span>
               <div className="quest-bar">
@@ -46,7 +47,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
               </div>
             </div>
             {claimed ? (
-              <span className="quest-ok">✓</span>
+              <span className="quest-ok"><Ic name="check" size={18} /></span>
             ) : (
               <button type="button" className="quest-claim" disabled={!done} onClick={() => claim(q.id)} aria-label={`Sovg'ani olish: ${q.reward} tanga`}>
                 <Ic name="gift" size={15} /> {q.reward}
@@ -57,7 +58,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
       })}
       {!d.claimed.includes('all') && (
         <button type="button" className="quest-bonus" disabled={!allDone} onClick={() => claim('all')}>
-          {allDone ? `🏆 Hammasi bajarildi — +${QUESTS_BONUS} tanga olish` : `🏆 Uchalasini bajarsangiz — +${QUESTS_BONUS} tanga`}
+          <Ic name="trophy" size={18} />{allDone ? `Hammasi bajarildi — +${QUESTS_BONUS} tanga olish` : `Uchalasini bajarsangiz — +${QUESTS_BONUS} tanga`}
         </button>
       )}
       {toast && <div className="toast">{toast}</div>}

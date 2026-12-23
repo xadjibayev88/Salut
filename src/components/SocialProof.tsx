@@ -1,4 +1,5 @@
 // Ijtimoiy isbot — faqat HAQIQIY ma'lumot: tasdiqlangan izohlar, haqiqiy xaridlar, haqiqiy statistika.
+import { Ic } from './Icons';
 import { useEffect, useState } from 'react';
 import { accountApi, useAccount } from '../state/account';
 
@@ -54,27 +55,27 @@ export function Reviews({ data }: { data: SocialData | null }) {
     <section className="rv-section">
       <div className="rv-head">
         <h3>
-          💬 O'quvchilar izohlari
+          O'quvchilar izohlari
           {data.avg !== null && (
             <>
               {' '}
-              ({data.avg.toFixed(1)}/5 ⭐)
+              ({data.avg.toFixed(1)}/5)
             </>
           )}
         </h3>
         {data.count > 0 && <span className="rv-badge">Haqiqiy foydalanuvchilar</span>}
       </div>
       {data.reviews.length === 0 ? (
-        <p className="muted rv-empty">Hozircha izohlar yo'q — birinchi bo'lib fikringizni qoldiring 👇</p>
+        <p className="muted rv-empty">Hozircha izohlar yo'q — birinchi bo'lib fikringizni qoldiring</p>
       ) : (
         <div className="rv-list">
           {data.reviews.map((r) => (
             <article key={r.id} className={`rv-card ${r.verified ? 'verified' : ''}`}>
               <div className="rv-top">
-                <span className="rv-ava">{r.verified ? '💎' : initials(r.name)}</span>
+                <span className="rv-ava">{r.verified ? <Ic name="crown" size={20} /> : initials(r.name)}</span>
                 <div className="rv-who">
                   <b>{r.name}</b>
-                  {r.verified && <small>✓ Super obunachi</small>}
+                  {r.verified && <small>Super obunachi</small>}
                 </div>
                 <Stars n={r.rating} />
               </div>
@@ -110,7 +111,7 @@ export function ReviewForm() {
   if (state === 'sent' || (state === 'mine' && mine))
     return (
       <div className="rv-thanks">
-        <b>{state === 'sent' || mine?.status === 'pending' ? '🙏 Rahmat! Izohingiz tekshirilmoqda.' : mine?.status === 'approved' ? '✅ Izohingiz saytda ko\'rinmoqda. Rahmat!' : 'Izohingiz chiqarilmadi.'}</b>
+        <b>{state === 'sent' || mine?.status === 'pending' ? 'Rahmat! Izohingiz tekshirilmoqda.' : mine?.status === 'approved' ? 'Izohingiz saytda ko\'rinmoqda. Rahmat!' : 'Izohingiz chiqarilmadi.'}</b>
         <button type="button" className="btn btn-text" onClick={() => { setText(mine?.text ?? text); setRating(mine?.rating ?? rating); setState('idle'); }}>
           Tahrirlash
         </button>
@@ -172,17 +173,17 @@ export function PurchaseToast({ data }: { data: SocialData | null }) {
   const p = list[i % list.length];
   return (
     <div className={`buy-toast ${show ? 'show' : ''}`} role="status">
-      <span className="buy-ico">💎</span>
+      <span className="buy-ico"><Ic name="crown" size={22} /></span>
       <div className="buy-body">
         <div className="buy-top">
-          <b>🔥 YANGI XARID!</b>
+          <b>Yangi xarid</b>
           <small>{ago(p.at)}</small>
         </div>
         <span className="buy-name">{p.name}</span>
         <small className="buy-plan">Voilà Super — {p.plan}</small>
       </div>
       <button type="button" className="buy-x" aria-label="Yopish" onClick={() => setClosed(true)}>
-        ✕
+        <Ic name="close" size={18} />
       </button>
     </div>
   );
@@ -193,7 +194,7 @@ export function SupportRow({ data }: { data: SocialData | null }) {
   if (!data?.support) return null;
   return (
     <p className="support-row">
-      <span>❓ To'lovda muammo bo'lsa:</span>
+      <span>To'lovda muammo bo'lsa:</span>
       <a href={`https://t.me/${data.support}`} target="_blank" rel="noreferrer">
         @{data.support}
       </a>
@@ -207,7 +208,7 @@ export function StatsLine({ data }: { data: SocialData | null }) {
   const round = (n: number) => (n >= 100 ? `${Math.floor(n / 10) * 10}+` : String(n));
   return (
     <p className="stats-line">
-      👥 <b>{round(data.users)}</b> o'quvchi Voilà bilan fransuz tilini o'rganmoqda{data.supers >= 5 ? <> · 💎 <b>{round(data.supers)}</b> Super obunachi</> : null}
+      <b>{round(data.users)}</b> o'quvchi Voilà bilan fransuz tilini o'rganmoqda{data.supers >= 5 ? <> · <b>{round(data.supers)}</b> Super obunachi</> : null}
     </p>
   );
 }

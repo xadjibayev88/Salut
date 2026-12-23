@@ -54,7 +54,7 @@ export function HomeScreenButton({ className = 'btn btn-ghost btn-lg' }: { class
   useEffect(() => {
     if (!tgApp) return;
     const t = tg();
-    t?.onEvent?.('homeScreenAdded', () => t.showAlert?.("Ilova bosh ekranga qo'shildi ✅"));
+    t?.onEvent?.('homeScreenAdded', () => t.showAlert?.("Ilova bosh ekranga qo'shildi"));
   }, [tgApp]);
   const add = () => {
     const t = tg();
@@ -78,7 +78,7 @@ export function HomeScreenButton({ className = 'btn btn-ghost btn-lg' }: { class
           if (done) return;
           done = true;
           clearTimeout(fallback);
-          if (st === 'added') say("Ilova allaqachon bosh ekranda ✅");
+          if (st === 'added') say("Ilova allaqachon bosh ekranda");
           else run();
         });
       } else run();

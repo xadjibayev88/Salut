@@ -82,6 +82,10 @@ function loadTurns(key: string): ZiyoTurn[] {
 
 const motionOk = () => typeof window !== 'undefined' && !reducedMotion();
 
+/** Burchakdagi maskot bosilganda yordamchi oynasini ochadi. */
+export const ASSISTANT_EVENT = 'app:assistant';
+export const openAssistant = (): void => void window.dispatchEvent(new Event(ASSISTANT_EVENT));
+
 export function ZiyoCard(p: Props) {
   const name = p.name ?? 'Ziyo';
   const seenKey = `${p.storageKey ?? 'ziyo'}.seen`;
@@ -98,7 +102,6 @@ export function ZiyoCard(p: Props) {
   const [hop, setHop] = useState(0);
   const [shake, setShake] = useState(0);
   const [mood, setMood] = useState<ZiyoMood>('idle');
-  const [peek, setPeek] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const moodTimer = useRef(0);
@@ -108,20 +111,6 @@ export function ZiyoCard(p: Props) {
     setMood(m);
     moodTimer.current = window.setTimeout(() => setMood('idle'), ms);
   }, []);
-
-  // Birinchi marta: 1.6 s dan keyin maskot yonida «Salom!» pufakchasi 4 s ko'rinadi.
-  useEffect(() => {
-    let seen = false;
-    try {
-      seen = !!localStorage.getItem(seenKey);
-    } catch {
-      /* e'tiborsiz */
-    }
-    if (seen) return;
-    const a = window.setTimeout(() => setPeek(true), 1600);
-    const b = window.setTimeout(() => setPeek(false), 5600);
-    return () => (clearTimeout(a), clearTimeout(b));
-  }, [seenKey]);
 
   useEffect(() => {
     if (!p.ask) return;
@@ -181,6 +170,12 @@ export function ZiyoCard(p: Props) {
     oops,
   };
 
+  const openRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    const on = () => openRef.current();
+    window.addEventListener(ASSISTANT_EVENT, on);
+    return () => window.removeEventListener(ASSISTANT_EVENT, on);
+  }, []);
   const doOpen = () => {
     let seen = false;
     try {
@@ -189,7 +184,6 @@ export function ZiyoCard(p: Props) {
     } catch {
       /* e'tiborsiz */
     }
-    setPeek(false);
     setStage(seen ? 'chat' : 'hello');
     setOpen(true);
     setHop((n) => n + 1);
@@ -318,16 +312,10 @@ export function ZiyoCard(p: Props) {
 
   const liveMood: ZiyoMood = p.listening ? 'listen' : busy ? 'think' : mood !== 'idle' ? mood : text ? 'think' : 'idle';
 
-  if (p.hidden && !open) return null;
+  openRef.current = () => { if (!open && !p.hidden) doOpen(); };
+  if (!open) return null;
   return (
     <div className={`zy-root ${p.theme ?? ''}`}>
-      {!open && (
-        <button type="button" className="zy-launch" onClick={doOpen} aria-label={`${name} — yordamchini ochish`}>
-          <ZiyoMascot size={44} mood="idle" variant={p.variant} hop={hop} />
-          {peek && <span className="zy-peek">Salom! Men {name}</span>}
-        </button>
-      )}
-      {open && (
         <>
           <div className="zy-back" onClick={close} />
           <section className={`zy-card zy-${stage}`} role="dialog" aria-label={`${name} yordamchi`}>
@@ -339,8 +327,8 @@ export function ZiyoCard(p: Props) {
             </button>
             {stage === 'hello' ? (
               <div className="zy-hello">
-                <ZiyoMascot size={96} mood={liveMood} variant={p.variant} hop={hop} shake={shake} className="zy-hero" />
-                <h2>Salom, men {name}</h2>
+                <ZiyoMascot size={150} mood={liveMood} variant={p.variant} hop={hop} shake={shake} className="zy-hero" />
+                <h2>{`Salom, men ${name}`}</h2>
                 <p>{p.tagline}</p>
                 <button
                   type="button"
@@ -358,7 +346,7 @@ export function ZiyoCard(p: Props) {
             ) : (
               <div className="zy-chat">
                 <header className="zy-head">
-                  <ZiyoMascot size={34} mood={liveMood} variant={p.variant} hop={hop} shake={shake} />
+                  <ZiyoMascot size={48} mood={liveMood} variant={p.variant} hop={hop} shake={shake} />
                   <div>
                     <b>{name}</b>
                     <small>{p.ask ? (talking ? 'Suhbatimizni eslab qolaman' : p.tagline) : p.tagline}</small>
@@ -439,7 +427,6 @@ export function ZiyoCard(p: Props) {
             )}
           </section>
         </>
-      )}
     </div>
   );
 }

@@ -1,0 +1,147 @@
+/* Ranglar, shakl, shrift va vaqt. Boshqa fayllarda yangi rang yozilmaydi: hammasi shu yerdan. */
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f3ff;
+  --bg-2: #eae5ff;
+  --surface: #ffffff;
+  --surface-2: #f0ecff;
+  --surface-solid: #ffffff;
+  --text: #1a1240;
+  --muted: #5b5480;
+  --line: #ddd6f7;
+  --line-strong: #c3b8ee;
+  --primary: #5a3ff0;
+  --primary-2: #4429cf;
+  --primary-tint: #e9e4ff;
+  --on-primary: #ffffff;
+  --blue: #1f5eff;
+  --blue-deep: #1740c4;
+  --blue-tint: #e2eaff;
+  --accent: #d42e7e;
+  --paw: #ff9ec4;
+  --paw-tint: #ffe7f1;
+  --success: #0b8a5a;
+  --success-bg: #ddf6ea;
+  --success-tint: #ddf6ea;
+  --success-text: #07603e;
+  --danger: #cf2f4a;
+  --danger-bg: #ffe5ea;
+  --danger-tint: #ffe5ea;
+  --danger-text: #a01a34;
+  --gold: #8f5d00;
+  --gold-fill: #ffc53d;
+  --gold-tint: #fff2cf;
+  --hero-a: #dcd3ff;
+  --hero-b: #cfe0ff;
+  --hero-c: #ffe3f1;
+  --hero-ink: #1a1240;
+  --hero-muted: #4b4374;
+  --shadow-1: 0 1px 2px rgb(45 28 120 / 0.06), 0 6px 18px -8px rgb(45 28 120 / 0.14);
+  --shadow-2: 0 2px 4px rgb(45 28 120 / 0.06), 0 22px 48px -18px rgb(45 28 120 / 0.32);
+  --glass: rgb(255 255 255 / 0.78);
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --scrim: rgb(26 18 64 / 0.46);
+  --track: #e2dcfa;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0923;
+  --bg-2: #150f33;
+  --surface: #1a133d;
+  --surface-2: #251c52;
+  --surface-solid: #1a133d;
+  --text: #f4f1ff;
+  --muted: #b5abdf;
+  --line: #31276a;
+  --line-strong: #4a3d92;
+  --primary: #a594ff;
+  --primary-2: #8d78ff;
+  --primary-tint: #2c2264;
+  --on-primary: #ffffff;
+  --blue: #7ba2ff;
+  --blue-deep: #2f66f5;
+  --blue-tint: #1b2a63;
+  --accent: #ff8fc0;
+  --paw: #ff9ec4;
+  --paw-tint: #43204a;
+  --success: #45d39a;
+  --success-bg: #103a35;
+  --success-tint: #103a35;
+  --success-text: #8becc4;
+  --danger: #ff7f94;
+  --danger-bg: #451a37;
+  --danger-tint: #451a37;
+  --danger-text: #ffb3c0;
+  --gold: #ffd166;
+  --gold-fill: #ffc53d;
+  --gold-tint: #3a2c36;
+  --hero-a: #33237f;
+  --hero-b: #1a3585;
+  --hero-c: #4c2366;
+  --hero-ink: #ffffff;
+  --hero-muted: #d2c9f7;
+  --shadow-1: 0 1px 2px rgb(3 1 14 / 0.4), 0 8px 20px -10px rgb(3 1 14 / 0.6);
+  --shadow-2: 0 26px 56px -18px rgb(3 1 14 / 0.85);
+  --glass: rgb(26 19 61 / 0.8);
+  --glass-edge: rgb(165 148 255 / 0.22);
+  --scrim: rgb(5 2 20 / 0.66);
+  --track: #31276a;
+}
+
+:root,
+html[data-theme] {
+  /* To'ldirilgan tugma: ikkala mavzuda bir xil, ustidagi oq matn 4.6:1 dan yuqori. */
+  --fill: linear-gradient(96deg, #6a45f5, #2a62f2);
+  --fill-solid: #5a3ff0;
+  --fill-edge: #3a22b8;
+  /* Emal ko'cha taxtachasi. */
+  --enamel: #1c4fe0;
+  --enamel-2: #153cae;
+  --enamel-edge: #ffffff;
+
+  --r-xs: 12px;
+  --r-item: 18px;
+  --r-card: 26px;
+  --r-sheet: 34px;
+  --font: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Unbounded', 'Onest', system-ui, sans-serif;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.6, 0, 0.9, 0.35);
+  --t-press: 0.14s;
+  --t-in: 0.42s;
+  --t-out: 0.28s;
+
+  /* Eski nomlar: past qatlamdagi uslublar shulardan foydalanadi. */
+  --teal: var(--blue);
+  --grad: var(--fill-solid);
+  --grad-soft: var(--primary-tint);
+  --coin: var(--gold);
+  --coffee: var(--gold);
+  --sunset: var(--accent);
+  --candy: var(--accent);
+  --mint: var(--blue-tint);
+  --mint-ink: var(--blue);
+  --sun: var(--gold-tint);
+  --sun-ink: var(--gold);
+  --peach: var(--paw-tint);
+  --peach-ink: var(--accent);
+  --lilac: var(--primary-tint);
+  --glass-hi: var(--glass-edge);
+  --pop-bg: #1a1240;
+  --pop-text: #ffffff;
+  --lg-bg: var(--glass);
+  --lg-edge: var(--line);
+  --lg-shadow: var(--shadow-1);
+  --lg-blur: none;
+  --lens-bg: var(--primary-tint);
+  --lens-shadow: none;
+  --tab-ink: var(--muted);
+  --tab-on: var(--primary);
+  --orange: var(--fill-solid);
+  --orange-ink: #ffffff;
+  --lime: var(--gold-fill);
+  --lime-ink: #3a2600;
+}

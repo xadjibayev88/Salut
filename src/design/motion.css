@@ -1,0 +1,12 @@
+/* Harakat: bitta tugash egri chizig'i (--ease), kirish 0.42 s, chiqish 0.28 s. Sakrash va cheksiz aylanish yo'q. */
+.tab-pane:not([hidden]) { animation: pane-in var(--t-in) var(--ease) backwards; }
+@keyframes pane-in { from { opacity: 0; transform: translateY(14px); } }
+.modal-back { animation: dim-in 0.22s linear backwards; }
+.sheet { animation: sheet-in 0.46s var(--ease) backwards; }
+@keyframes dim-in { from { background-color: transparent; } }
+@keyframes sheet-in { from { transform: translateY(46%); } }
+.find { animation: find-in 0.36s var(--ease) backwards; }
+@keyframes find-in { from { opacity: 0; transform: translateY(24px); } }
+html.weak .tab-pane:not([hidden]), html.weak .find { animation: dim-only 0.16s linear backwards; }
+html.weak .sheet { animation-duration: 0.24s; }
+@keyframes dim-only { from { opacity: 0; } }

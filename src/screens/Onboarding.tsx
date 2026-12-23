@@ -11,7 +11,7 @@ import type { Cefr } from '../data/course';
 
 /** Ilova haqida qisqa tanishtiruv kartalari. */
 const FEATURES: { icon: IconName; title: string; text: string; c1: string; c2: string }[] = [
-  { icon: 'compass', title: 'Darslar xaritasi', text: "A1 dan C2 gacha 50 ta liniya — o'yin kabi, pastdan tepaga. Yulduz yig'ing!", c1: '#7FE3FF', c2: '#B49CFF' },
+  { icon: 'compass', title: 'Darslar xaritasi', text: "A1 dan C2 gacha 50 ta liniya: bekatma-bekat o'tib, yulduz yig'asiz.", c1: '#7FE3FF', c2: '#B49CFF' },
   { icon: 'chat', title: 'Vivi AI — jonli ustoz', text: "Ovozli va matnli suhbat, xatolar tahlili. Gemini Live bilan real vaqtda (Super).", c1: '#B49CFF', c2: '#FF8FD0' },
   { icon: 'trophy', title: 'Turnir va seriya', text: "Har hafta 20 kishilik guruh: Kurtak ligasidan Afsonagacha ko'tariling.", c1: '#FFD23F', c2: '#FF6B9A' },
   { icon: 'gift', title: 'Sirli qutilar va baliqchalar', text: "Bekatlardagi qutilarda sovg'alar. Baliqchalar — Vivining «joni», xato qilsangiz kamayadi.", c1: '#FF8FD0', c2: '#9B5CFF' },
@@ -34,14 +34,17 @@ const GOALS = [
   { xp: 50, label: 'Shiddatli', time: '20+ daqiqa / kun' },
 ];
 
-const REASONS = ['✈️ Sayohat', '🎓 O\'qish', '💼 Ish', '🎬 Madaniyat', '🧠 Miya mashqi', '💡 Shunchaki qiziq'];
+const REASONS: readonly { icon: IconName; title: string }[] = [
+  { icon: 'compass', title: 'Sayohat' }, { icon: 'book', title: "O'qish" }, { icon: 'card', title: 'Ish' },
+  { icon: 'film', title: 'Madaniyat' }, { icon: 'brain', title: 'Miya mashqi' }, { icon: 'sparkle', title: 'Shunchaki qiziq' },
+];
 
 /** Birinchi ekrandagi til tanlash (ixcham). */
 function LangPick() {
   const [lang, setL] = useState<Lang>(() => currentLang());
   return (
     <label className="onboard-lang" data-no-i18n>
-      <span aria-hidden="true">🌐</span>
+      <Ic name="globe" size={18} />
       <select
         aria-label="Language"
         value={lang}
@@ -87,7 +90,7 @@ export function Onboarding() {
       <div className="onboard">
         <div className="onboard-top">
           <button type="button" className="icon-btn" onClick={() => setAuth(null)} aria-label="Orqaga">
-            ←
+            <Ic name="back" size={20} />
           </button>
         </div>
         <AuthScreen
@@ -110,7 +113,7 @@ export function Onboarding() {
       {step > 0 && (
         <div className="onboard-top">
           <button type="button" className="icon-btn" onClick={() => setStep(step - 1)} aria-label="Orqaga">
-            ←
+            <Ic name="back" size={20} />
           </button>
           <div className="progress">
             <div className="progress-fill" style={{ width: `${(step / LAST) * 100}%` }} />
@@ -121,7 +124,7 @@ export function Onboarding() {
       {step === 0 && (
         <div className="onboard-hero">
           <LangPick />
-          <Mascot mood="cheer" size={200} className="bounce-in" />
+          <Mascot emotion="greeting" size={250} />
           <h1 className="brand">Voilà!</h1>
           <p className="lead">Fransuz tilini o'zbek tilida — bepul, qiziqarli va samarali.</p>
           <button type="button" className="btn btn-primary btn-lg" onClick={() => { speak('Salut ! Bienvenue !'); setStep(1); }}>
@@ -138,8 +141,8 @@ export function Onboarding() {
       {step === 1 && (
         <div className="onboard-step ob-intro">
           <div className="say">
-            <Mascot mood="happy" size={90} />
-            <div className="bubble">Voilà! da sizni nimalar kutmoqda 👇</div>
+            <Mascot emotion="explaining" size={120} />
+            <div className="bubble">Voilà! da sizni nimalar kutmoqda</div>
           </div>
           <div className="ob-features">
             {FEATURES.map((f, i) => (
@@ -163,7 +166,7 @@ export function Onboarding() {
       {step === 3 && (
         <div className="onboard-step">
           <div className="say">
-            <Mascot mood="think" size={90} />
+            <Mascot emotion="curious" size={120} />
             <div className="bubble">Fransuz tilini qanchalik bilasiz?</div>
           </div>
           <div className="options ob-levels">
@@ -195,13 +198,13 @@ export function Onboarding() {
       {step === 2 && (
         <div className="onboard-step">
           <div className="say">
-            <Mascot mood="think" size={90} />
+            <Mascot emotion="thinking" size={120} />
             <div className="bubble">Nima uchun fransuz tilini o'rganmoqchisiz?</div>
           </div>
           <div className="options">
             {REASONS.map((r) => (
-              <button key={r} type="button" className={`option ${reason === r ? 'selected' : ''}`} onClick={() => setReason(r)}>
-                {r}
+              <button key={r.title} type="button" aria-pressed={reason === r.title} className={`option ob-reason ${reason === r.title ? 'selected' : ''}`} onClick={() => setReason(r.title)}>
+                <Ic name={r.icon} size={26} /> {r.title}
               </button>
             ))}
           </div>
@@ -214,7 +217,7 @@ export function Onboarding() {
       {step === 4 && (
         <div className="onboard-step">
           <div className="say">
-            <Mascot mood="happy" size={90} />
+            <Mascot emotion="motivating" size={120} />
             <div className="bubble">Kunlik maqsadingizni tanlang</div>
           </div>
           <div className="options">
@@ -234,7 +237,7 @@ export function Onboarding() {
       {step === 5 && (
         <div className="onboard-step">
           <div className="say">
-            <Mascot mood="cheer" size={90} />
+            <Mascot emotion="listening" size={120} />
             <div className="bubble">Ismingiz nima? «Je m'appelle ...»</div>
           </div>
           <input className="text-input" autoFocus value={name} maxLength={24} placeholder="Ismingiz" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && (me.user ? finish() : setAuth('register'))} />

@@ -35,7 +35,7 @@ export function Admin() {
 
   return (
     <div className="page admin">
-      <h1 className="page-title">🧾 To'lov cheklari</h1>
+      <h1 className="page-title">To'lov cheklari</h1>
       <div className="seg">
         {(['review', 'paid', 'rejected'] as const).map((s) => (
           <button key={s} type="button" className={status === s ? 'on' : ''} onClick={() => setStatus(s)}>
@@ -50,7 +50,7 @@ export function Admin() {
           <div key={o.id} className="admin-order">
             <a href={`./api/admin/receipt?id=${o.id}`} target="_blank" rel="noreferrer" className="admin-receipt">
               <img src={`./api/admin/receipt?id=${o.id}`} alt={`Chek #${o.id}`} onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
-              <span>📎 Chekni ochish</span>
+              <span>Chekni ochish</span>
             </a>
             <div className="admin-info">
               <b>
@@ -63,7 +63,7 @@ export function Admin() {
               {o.status === 'review' && (
                 <div className="admin-actions">
                   <button type="button" className="btn btn-primary" disabled={busy === o.id} onClick={() => decide(o.id, 'approve')}>
-                    ✓ Tasdiqlash
+                    Tasdiqlash
                   </button>
                   <button type="button" className="btn btn-text danger" disabled={busy === o.id} onClick={() => decide(o.id, 'reject')}>
                     Rad etish
@@ -96,7 +96,7 @@ function AdminReviews() {
   };
   return (
     <section className="admin-reviews">
-      <h2 className="section-title">💬 Yangi izohlar</h2>
+      <h2 className="section-title">Yangi izohlar</h2>
       {list && list.length === 0 && <p className="muted">Tekshiriladigan izoh yo'q.</p>}
       {list?.map((r) => (
         <div key={r.id} className="admin-order">
@@ -107,7 +107,7 @@ function AdminReviews() {
             <p>«{r.text}»</p>
             <div className="admin-actions">
               <button type="button" className="btn btn-primary" onClick={() => decide(r.id, 'approve')}>
-                ✓ Saytga chiqarish
+                Saytga chiqarish
               </button>
               <button type="button" className="btn btn-text danger" onClick={() => decide(r.id, 'reject')}>
                 Rad etish

@@ -47,7 +47,7 @@ export function VoilaAssistant({ hidden }: { hidden?: boolean }) {
   };
   return (
     <ZiyoCard
-      name="Voilà"
+      name="Vivi"
       variant="voila"
       theme="zy-theme-voila"
       storageKey="voila.ziyo"
@@ -55,7 +55,7 @@ export function VoilaAssistant({ hidden }: { hidden?: boolean }) {
       tagline="Fransuz tili bo'yicha yordamchingiz"
       cta="Boshladik"
       question="Bugun nima qilamiz?"
-      placeholder="Voilà'dan istalgan narsani so'rang…"
+      placeholder="Vivi'dan istalgan narsani so'rang…"
       sfx={sfx}
       ask={ask}
       actions={{

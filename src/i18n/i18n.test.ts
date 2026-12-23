@@ -41,3 +41,9 @@ describe('interface translation', () => {
     }
   });
 });
+
+describe('shablonlar so‘zni bo‘lib yubormaydi', () => {
+  const t = compile({ '{0} {1} liga': '{0} {1} лига', '{0} liga': '{0} лига', Kurtak: 'Бутон', '{0} qoldi': 'осталось {0}', '{0} kun {1} soat': '{0} дней {1} часов' });
+  it('liga nomi to‘liq tarjima qilinadi', () => expect(translateText('Kurtak liga', t)).toBe('Бутон лига'));
+  it('ichma-ich shablon', () => expect(translateText('4 kun 16 soat qoldi', t)).toBe('осталось 4 дней 16 часов'));
+});

@@ -5,8 +5,8 @@
    Tugmalar joylashuvi o'zgarmaydi. Faqat transform/opacity (GPU). «Harakatni kamaytirish» yoqilsa hammasi o'chadi. Oxirida yuklanadi. */
 
 /* ---------- 5) Sahifa o'tishi: chuqurlikdan ko'tarilish ---------- */
-html body .content .tab-pane:not([hidden]) { animation: sp-pane-in .42s cubic-bezier(.22, 1, .36, 1) backwards !important; }
-html body .content .tab-pane.page-back:not([hidden]) { animation-name: sp-pane-in-back !important; }
+html body .content .tab-pane:not([hidden]) { animation: sp-pane-in .42s cubic-bezier(.22, 1, .36, 1) backwards; }
+html body .content .tab-pane.page-back:not([hidden]) { animation-name: sp-pane-in-back; }
 @keyframes sp-pane-in { 0% { opacity: 0; transform: translate3d(22px, 14px, 0) scale(.965); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 @keyframes sp-pane-in-back { 0% { opacity: 0; transform: translate3d(-22px, 14px, 0) scale(.965); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 
@@ -67,9 +67,9 @@ html body .modal-back > .sheet { animation: sp-sheet-in .46s cubic-bezier(.22, 1
 }
 
 /* ---------- Harakatni kamaytirish ---------- */
-html[data-motion='reduce'] :is(.krua-orb i, .hold-btn, .hb-burst i, .hb-ring, .tear-page, .modal-back, .modal-back > .sheet) { animation: none !important; }
+html[data-motion='reduce'] :is(.krua-orb i, .hold-btn, .hb-burst i, .hb-ring, .tear-page, .modal-back, .modal-back > .sheet) { animation: none; }
 html[data-motion='reduce'] .tear-page { display: none; }
-html[data-motion='reduce'] .content { transform: none !important; transition: none; }
+html[data-motion='reduce'] .content { transform: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   :is(.krua-orb i, .hold-btn, .hb-burst i, .hb-ring, .tear-page) { animation: none !important; }
   .tear-page { display: none; }

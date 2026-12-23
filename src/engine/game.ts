@@ -314,7 +314,7 @@ export function computeReward(r: SessionResult): Omit<Reward, 'streakExtended' |
 export function applySession(s: GameState, r: SessionResult, now = new Date()): { state: GameState; reward: Reward } {
   const base0 = computeReward(r);
   const boosted = s.xpBoostUntil > now.getTime();
-  const base = boosted ? { ...base0, xp: base0.xp * 2, bonus: [...base0.bonus, { label: 'Ikki barobar ball ⚡', xp: base0.xp }] } : base0;
+  const base = boosted ? { ...base0, xp: base0.xp * 2, bonus: [...base0.bonus, { label: 'Ikki barobar ball', xp: base0.xp }] } : base0;
   const today = dayKey(now);
   const ts = now.getTime();
   let next: GameState = rolloverLeague(s, now);

@@ -1,4 +1,5 @@
 // «Videolar» javoni: kartochkalar gorizontal suriladi; bosilganda to'liq ekranli pleyer (keyingisiga o'zi o'tadi).
+import { Ic } from './Icons';
 import { useEffect, useState } from 'react';
 import { PROMO_VIDEOS } from '../data/videos';
 
@@ -39,7 +40,7 @@ export function VideoShelf({ title = 'Videolar' }: { title?: string }) {
             onEnded={() => setOpen((o) => (o !== null && o < PROMO_VIDEOS.length - 1 ? o + 1 : null))}
           />
           <button type="button" className="vclose" aria-label="Yopish" onClick={() => setOpen(null)}>
-            ✕
+            <Ic name="close" size={18} />
           </button>
         </div>
       )}

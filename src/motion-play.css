@@ -3,19 +3,19 @@
    Maskot va rasmlar ilovaning o'ziniki. «Kamroq harakat» yoqilsa — faqat rang o'zgaradi. */
 .choice, .option, .pick-card, .match-card, .token {
   transform: translateY(0);
-  box-shadow: 0 4px 0 0 color-mix(in srgb, currentColor 14%, transparent) !important;
+  box-shadow: 0 4px 0 0 color-mix(in srgb, currentColor 14%, transparent);
   transition: transform .12s cubic-bezier(.3,.7,.4,1), box-shadow .12s cubic-bezier(.3,.7,.4,1), background-color .15s, border-color .15s;
 }
 .choice:active:not(:disabled), .option:active:not(:disabled), .pick-card:active, .match-card:active, .token:active {
   transform: translateY(4px);
-  box-shadow: 0 0 0 0 transparent !important;
+  box-shadow: 0 0 0 0 transparent;
 }
 .choice.selected, .option.selected { animation: mp-pick .26s cubic-bezier(.34,1.56,.64,1); }
 .session-foot .btn-primary, .session-foot .btn {
-  box-shadow: 0 5px 0 0 color-mix(in srgb, #000 28%, var(--c-main, #4F7CF7)) !important;
+  box-shadow: 0 5px 0 0 color-mix(in srgb, #000 28%, var(--c-main, #4F7CF7));
   transition: transform .1s, box-shadow .1s;
 }
-.session-foot .btn-primary:active, .session-foot .btn:active { transform: translateY(5px); box-shadow: 0 0 0 0 transparent !important; }
+.session-foot .btn-primary:active, .session-foot .btn:active { transform: translateY(5px); box-shadow: 0 0 0 0 transparent; }
 .session-foot.ok .feedback, .session-foot.bad .feedback { animation: mp-rise .32s cubic-bezier(.34,1.56,.64,1) both; }
 .session-foot.ok .fb-icon { animation: mp-pop .45s cubic-bezier(.34,1.8,.5,1) both; }
 .session-foot.ok .fb-title { animation: mp-pop .4s .06s cubic-bezier(.34,1.6,.5,1) both; }

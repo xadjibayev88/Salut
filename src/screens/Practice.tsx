@@ -1,6 +1,7 @@
 import { ALL_LESSONS } from '../data/course';
 import { FlipSheet } from '../components/FlipSheet';
 import { Ic } from '../components/Icons';
+import { FishIcon } from '../components/TopBarIcons';
 import { wordRecall } from '../engine/game';
 import { speak, ttsSupported } from '../engine/audio';
 import { useStore } from '../state/store';
@@ -34,7 +35,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
   const { state, update } = useStore();
   const learned = [
     ...ALL_LESSONS.filter((l) => state.lessonsDone[l.id]).flatMap((l) => l.words),
-    ...state.customWords.map((w) => ({ fr: w.fr, uz: w.uz, emoji: '📝' as string | undefined })),
+    ...state.customWords.map((w) => ({ fr: w.fr, uz: w.uz, emoji: undefined as string | undefined })),
   ];
   const mistakes = Object.keys(state.mistakes).length;
   const now = Date.now();
@@ -86,6 +87,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         <div className="empty">
           <Mascot mood="think" size={120} />
           <p>Mashq qilish uchun avval kamida bitta darsni tugating.</p>
+          <a className="btn btn-primary" href="#/learn">Darsga o'tish</a>
         </div>
       )}
       {/* So'zlar kuchi: o'rtacha eslab qolish + qisqa ko'rsatkichlar */}
@@ -116,7 +118,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
           <small>Unutilayotgan so'zlarni mustahkamlang</small>
         </span>
         <span className="pr-main-go">
-          <em>+1 🐟</em>
+          <em>+1 <FishIcon /></em>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
         </span>
       </button>

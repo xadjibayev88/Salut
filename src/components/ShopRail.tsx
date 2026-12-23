@@ -1,6 +1,7 @@
 // Do'kon «ilgich»i (kiyim do'koni uslubi): mahsulotlar arqonga ilingan, surganda chayqaladi;
 // bosilsa mahsulot katta oynada ochiladi. Ichidagi suyuqlik — mahsulot darajasi (masalan, akvariumdagi suv/baliqchalar);
 // sotib olinganda suyuqlik to'lqin bilan yangi darajaga ko'tariladi. Faqat transform/opacity.
+import { Ic } from './Icons';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CoinIcon } from './TopBarIcons';
 import { createPortal } from 'react-dom';
@@ -126,7 +127,7 @@ function ItemSheet({ items, index, onIndex, onClose }: { items: RailItem[]; inde
     <div className="modal-back item-back" onClick={onClose}>
       <div className="sheet item-sheet" onClick={(e) => e.stopPropagation()} style={{ '--lc': it.color, '--lc2': it.color2 } as CSSProperties}>
         <button type="button" className="item-close" onClick={onClose} aria-label="Yopish">
-          ✕
+          <Ic name="close" size={18} />
         </button>
         <div className="item-stage">
           <span className="item-rope" aria-hidden="true" />
