@@ -24,7 +24,7 @@ export const CHARACTERS: Character[] = [
     tagline: 'Muvozanatli ustoz',
     description: "Do'stona, aniq va sabrli. Kundalik mashq uchun eng yaxshi tanlov.",
     sample: "Keling, bugun kafeda buyurtma berishni mashq qilamiz. Birinchi so'z — «Bonjour»!",
-    color: '#2B3A9B',
+    color: '#5A3FF0',
     icon: '🐱',
   },
   {

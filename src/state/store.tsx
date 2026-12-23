@@ -1,4 +1,5 @@
 // Global holat: React context + localStorage'da saqlash.
+import { setUiSound } from '../engine/uisound';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { initialState, tick, type GameState } from '../engine/game';
 
@@ -40,6 +41,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GameState>(() => tick(load()));
 
   useEffect(() => save(state), [state]);
+  useEffect(() => setUiSound(state.settings.sound), [state.settings.sound]);
 
   useEffect(() => {
     const id = window.setInterval(() => setState((s) => tick(s)), 30_000);

@@ -57,6 +57,8 @@ const MIME: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
   '.glb': 'model/gltf-binary',
 };
 

@@ -7,6 +7,8 @@ Foydalanuvchi bergan to'plam; fayllar asosan Pixabay ovozlari (nomidagi raqamlar
 
 Ilova serveriga yuklanmaydi (.dockerignore).
 
+Ilova ichidagi tugma va javob ovozlari shu to'plamdan `tools/sfx/ui_pack.py` bilan kesib olinadi → `public/sfx/ui/` (Voilà! va Safar AI uchun bir xil).
+
 | Turi | Fayl |
 |---|---|
 | click | `click/47313572-ui-sounds-pack-2-sound-7-358894.mp3` |

@@ -89,9 +89,9 @@ export function WeekStrip() {
         const active = (state.xpByDay[k] ?? 0) > 0;
         const frozen = state.frozenDays.includes(k);
         return (
-          <div key={d} className={`wd ${k === today ? 'today' : ''}`}>
+          <div key={d} className={`wd ${k === today ? 'today' : k > today ? 'next' : ''}`}>
             <span>{d}</span>
-            <div className={`wd-dot ${active ? 'on' : frozen ? 'frozen' : ''}`}>{active ? <Ic name="flame" size={18} /> : frozen ? <Ic name="shield" size={16} /> : null}</div>
+            <div className={`wd-dot ${active ? 'on' : frozen ? 'frozen' : ''}`}>{active ? <Ic name="flame" size={18} /> : frozen ? <Ic name="shield" size={16} /> : <em>{parseDay(k).getDate()}</em>}</div>
           </div>
         );
       })}

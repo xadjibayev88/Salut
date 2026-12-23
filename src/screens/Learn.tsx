@@ -162,6 +162,7 @@ function Track({
       <svg className="ml-rail" width={w} height={H} aria-hidden="true">
         <path d={rail(nodes.length - 1)} className="rest" />
         {reached > 0 && <path d={rail(reached)} className="done" />}
+        <path d={rail(nodes.length - 1)} className="core" />
       </svg>
       {nodes.map((n, i) => {
         const st = states[i];

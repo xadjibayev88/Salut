@@ -51,7 +51,7 @@ type View = { kind: 'hub' } | { kind: 'call'; key: number } | { kind: 'live'; ke
 
 /** Har xarakterning Vivi yuzi va har mavzuning belgisi. */
 const CHAR_FACE: Record<string, Emotion> = { classic: 'smiling', strict: 'teaching', kind: 'heart', witty: 'winking', adult: 'confident' };
-const ROLE_ICON: Record<string, IconName> = { free: 'chat', cafe: 'heart', meet: 'user', shop: 'gift', hotel: 'bell', custom: 'pencil' };
+const ROLE_ICON: Record<string, IconName> = { free: 'chat', cafe: 'heart', meet: 'user', shop: 'gift', hotel: 'bell', exam: 'medal', grammar: 'book', mistakes: 'target', custom: 'pencil' };
 
 export function VoiceHub() {
   const { state, update } = useStore();
@@ -303,11 +303,11 @@ export function VoiceHub() {
           </button>
         </div>
         <div className="vh2-stage">
-          <span className="vh2-avatar"><Mascot emotion={CHAR_FACE[ch.id] ?? 'smiling'} size={118} /></span>
+          <span className="vh2-avatar"><Mascot emotion={CHAR_FACE[ch.id] ?? 'smiling'} size={148} /></span>
           <div className="vh2-who">
             <b>{ch.name}</b>
             <small>{ch.tagline}</small>
-            <button type="button" className="vh2-sample" onClick={() => sample(ch.sample)}>
+            <button type="button" className="vh2-sample" data-sfx="off" onClick={() => sample(ch.sample)}>
               {sampleSt === 'loading' ? (
                 <>
                   <span className="vh2-spin" /> Yuklanmoqda…
@@ -326,25 +326,98 @@ export function VoiceHub() {
             </button>
           </div>
         </div>
+        <div className="vh-start">
+          {liveOut ? (
+            <div className="rest-card">
+              <KruaLive cue={{ state: 'idle', face: 'neutral' }} size={110} />
+              <div>
+                <b>Bugungi jonli suhbat tugadi</b>
+                <p className="muted">Kuniga {10} daqiqa jonli suhbat bepul. Ertaga yana — yoki Super bilan cheklovsiz gaplashing.</p>
+                <button type="button" className="btn btn-primary" onClick={() => setOffer('limit')}>
+                  Hoziroq davom etish — Super
+                </button>
+                <RewardedButton
+                  kind="vivi"
+                  compact
+                  viviLeft={config?.rewardsLeft ?? 0}
+                  onGranted={() => {
+                    setRestUntil(0);
+                    setCfgRefresh((n) => n + 1);
+                    setNow(Date.now());
+                  }}
+                />
+              </div>
+            </div>
+          ) : resting ? (
+            <div className="rest-card">
+              <KruaLive cue={{ state: 'idle', face: 'neutral' }} size={110} />
+              <div>
+                <b>Vivi dam olyapti</b>
+                <p className="muted">Yaxshi suhbatlashdingiz! Keyingi suhbatdan oldin Viviga dam kerak. Yana tayyor bo'lishiga {fmtLeft(rest - now)} qoldi.</p>
+                {isFree && (
+                  <button type="button" className="btn btn-primary" onClick={() => setOffer('limit')}>
+                    Hoziroq davom etish — Super
+                  </button>
+                )}
+                <RewardedButton
+                  kind="vivi"
+                  compact
+                  viviLeft={config?.rewardsLeft ?? 0}
+                  onGranted={() => {
+                    setRestUntil(0);
+                    setCfgRefresh((n) => n + 1);
+                    setNow(Date.now());
+                  }}
+                />
+              </div>
+            </div>
+          ) : !config ? (
+            <button type="button" className="btn btn-primary btn-lg" disabled>
+              Ulanmoqda…
+            </button>
+          ) : !canTalk ? (
+            <p className="vh-note warn">{!config.ai ? "Ovozli suhbat hozir mavjud emas — AI server sozlanmagan." : "Cloud nutqni aniqlash hozir mavjud emas yoki brauzer audio yozishni qo'llamaydi — «Matn» bo'limidan foydalaning."}</p>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary btn-lg start-call"
+              style={{ ['--ch' as string]: ch.color }}
+              disabled={!customOk}
+              onClick={() => setView({ kind: prefs.live && config.live ? 'live' : 'call', key: Date.now() })}
+            >
+              <span className="sc-ic" aria-hidden="true"><Ic name={prefs.live && config.live ? 'bolt' : 'mic'} size={22} /></span>
+              <span className="sc-t">
+                <b>Gaplashishni boshlash</b>
+                <small className="start-sub">{`${prefs.live && config.live ? config.liveMinutes ?? config.sessionMinutes : config.sessionMinutes} daqiqagacha`}</small>
+              </span>
+              <Ic name="arrow" size={20} />
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section className="vh2-card">
+        <div className="vh2-row-h"><b>Xarakterni tanlang</b></div>
         <div className="vh2-chars" role="list" aria-label="Xarakterni tanlang">
           {CHARACTERS.map((c) => (
             <button key={c.id} type="button" role="listitem" className={`vh2-char ${c.id === prefs.character ? 'on' : ''}`} style={{ ['--ch' as string]: c.color }} onClick={() => pickChar(c)} aria-pressed={c.id === prefs.character}>
-              <Mascot3D emotion={CHAR_FACE[c.id] ?? 'smiling'} size={54} frame="bust" live={false} />
+              <span className="vh2-face"><Mascot3D emotion={CHAR_FACE[c.id] ?? 'smiling'} size={96} frame="bust" live={false} /></span>
               <small>{c.name.replace(/ Vivi$/, '')}</small>
             </button>
           ))}
         </div>
-        {config?.live && (
-          <button type="button" className={`vh2-live ${prefs.live ? 'on' : ''}`} onClick={() => setPrefs({ live: !prefs.live })} aria-pressed={prefs.live}>
-            <span className="vh2-live-ic"><Ic name="bolt" size={18} /></span>
-            <span className="vh2-live-t">
-              <b>Jonli rejim</b>
-              <small>Gemini Live · emotsiyali ovoz</small>
-            </span>
-            <span className="sw" />
-          </button>
-        )}
       </section>
+
+      {config?.live && (
+        <button type="button" className={`vh2-live ${prefs.live ? 'on' : ''}`} onClick={() => setPrefs({ live: !prefs.live })} aria-pressed={prefs.live}>
+          <span className="vh2-live-ic"><Ic name="bolt" size={18} /></span>
+          <span className="vh2-live-t">
+            <b>Jonli rejim</b>
+            <small>Gemini Live · emotsiyali ovoz</small>
+          </span>
+          <span className="sw" />
+        </button>
+      )}
 
       <section className="vh2-card">
         <div className="vh2-row-h">
@@ -357,7 +430,8 @@ export function VoiceHub() {
         <div className="vh2-roles">
           {ROLES.map((r) => (
             <button key={r.id} type="button" className={`vh2-role ${r.id === prefs.role ? 'on' : ''}`} onClick={() => setPrefs({ role: r.id })}>
-              <Ic name={ROLE_ICON[r.id] ?? 'chat'} size={18} /> {r.title}
+              <span className="role-ic" aria-hidden="true"><Ic name={ROLE_ICON[r.id] ?? 'chat'} size={20} /></span>
+              <span>{r.title}</span>
             </button>
           ))}
         </div>
@@ -397,70 +471,6 @@ export function VoiceHub() {
         </p>
       )}
       {isFree && <SuperBanner onOpen={() => setOffer('enter')} />}
-      <div className="vh-start">
-        {liveOut ? (
-          <div className="rest-card">
-            <KruaLive cue={{ state: 'idle', face: 'neutral' }} size={110} />
-            <div>
-              <b>Bugungi jonli suhbat tugadi</b>
-              <p className="muted">Kuniga {10} daqiqa jonli suhbat bepul. Ertaga yana — yoki Super bilan cheklovsiz gaplashing.</p>
-              <button type="button" className="btn btn-primary" onClick={() => setOffer('limit')}>
-                Hoziroq davom etish — Super
-              </button>
-              <RewardedButton
-                kind="vivi"
-                compact
-                viviLeft={config?.rewardsLeft ?? 0}
-                onGranted={() => {
-                  setRestUntil(0);
-                  setCfgRefresh((n) => n + 1);
-                  setNow(Date.now());
-                }}
-              />
-            </div>
-          </div>
-        ) : resting ? (
-          <div className="rest-card">
-            <KruaLive cue={{ state: 'idle', face: 'neutral' }} size={110} />
-            <div>
-              <b>Vivi dam olyapti</b>
-              <p className="muted">Yaxshi suhbatlashdingiz! Keyingi suhbatdan oldin Viviga dam kerak. Yana tayyor bo'lishiga {fmtLeft(rest - now)} qoldi.</p>
-              {isFree && (
-                <button type="button" className="btn btn-primary" onClick={() => setOffer('limit')}>
-                  Hoziroq davom etish — Super
-                </button>
-              )}
-              <RewardedButton
-                kind="vivi"
-                compact
-                viviLeft={config?.rewardsLeft ?? 0}
-                onGranted={() => {
-                  setRestUntil(0);
-                  setCfgRefresh((n) => n + 1);
-                  setNow(Date.now());
-                }}
-              />
-            </div>
-          </div>
-        ) : !config ? (
-          <button type="button" className="btn btn-primary btn-lg" disabled>
-            Ulanmoqda…
-          </button>
-        ) : !canTalk ? (
-          <p className="vh-note warn">{!config.ai ? "Ovozli suhbat hozir mavjud emas — AI server sozlanmagan." : "Cloud nutqni aniqlash hozir mavjud emas yoki brauzer audio yozishni qo'llamaydi — «Matn» bo'limidan foydalaning."}</p>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-primary btn-lg start-call"
-            style={{ ['--ch' as string]: ch.color }}
-            disabled={!customOk}
-            onClick={() => setView({ kind: prefs.live && config.live ? 'live' : 'call', key: Date.now() })}
-          >
-            <Ic name={prefs.live && config.live ? 'bolt' : 'mic'} size={20} /> Gaplashishni boshlash
-            <small className="start-sub">{`${prefs.live && config.live ? config.liveMinutes ?? config.sessionMinutes : config.sessionMinutes} daqiqagacha`}</small>
-          </button>
-        )}
-      </div>
       {isFree && canTalk && (
         <button type="button" className="vh-super-note" onClick={() => setOffer('enter')}>
           <span className="sb-badge">SUPER</span>
