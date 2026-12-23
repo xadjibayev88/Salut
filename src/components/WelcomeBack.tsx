@@ -43,7 +43,7 @@ export function WelcomeBack({ app, variant, hidden, title, sub, lost, muted }: {
         variant={variant}
         badge=""
         title={`${lostShow.value} kunlik seriya uzildi`}
-        sub="Hech qisi yo‘q, hamma bilan bo‘ladi. 2 kun ichida seriyani «Liga» sahifasida tiklash mumkin. Yoki bugun yangisini boshlaymiz."
+        sub="Hech qisi yo‘q, hamma bilan bo‘ladi. 2 kun ichida seriyani «Turnir» sahifasida tiklash mumkin. Yoki bugun yangisini boshlaymiz."
         stats={[{ label: 'SERIYA', value: `${lostShow.value} kun`, color: '#FB923C' }, { label: 'TIKLASH', value: '2 kun', color: '#60A5FA' }]}
         cta="Bugun davom etaman"
         onClose={() => { setLostShow(null); setAway(0); }}

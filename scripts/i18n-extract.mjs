@@ -16,7 +16,7 @@ const walk = (p) => {
 };
 DIRS.forEach(walk);
 
-const ATTRS = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label', 'summary', 'subtitle', 'successTitle', 'successNote', 'doneLabel', 'busyLabel', 'note', 'text', 'message', 'tagline', 'cta', 'question', 'name']);
+const ATTRS = new Set(['title', 'aria-label', 'placeholder', 'alt', 'label', 'summary', 'subtitle', 'successTitle', 'successNote', 'doneLabel', 'busyLabel', 'note', 'text', 'message', 'tagline', 'cta', 'question', 'name', 'desc', 'sub', 'intro', 'small', 'badge', 'holdingLabel']);
 // Foydalanuvchiga ko'rinmaydigan identifikatorlar (CSS klass, kalit, URL, kod).
 const looksCode = (s) => /^[a-z0-9_.:/#?=&%-]+$/.test(s) || /^(https?:|data:|\.\/|\/)/.test(s) || /[{}<>;]|=>|\bvar\(|px\b|rgba?\(/.test(s) || /^[A-Z_0-9]+$/.test(s);
 const hasWords = (s) => /\p{L}{2,}/u.test(s);
