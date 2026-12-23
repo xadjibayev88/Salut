@@ -922,7 +922,12 @@ const routes = Object.freeze({ ...routeHandlers, ...social, ...consentRouteHandl
 
 // ---------- Statik fayllar ----------
 async function serveStatic(req: IncomingMessage, res: ServerResponse) {
-  const urlPath = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+  let urlPath: string;
+  try {
+    urlPath = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+  } catch {
+    return json(res, 400, { message: "Manzil noto'g'ri" }); // buzilgan % kod yoki «//»: ushlanmasa butun server yiqiladi
+  }
   let file = normalize(join(ROOT, urlPath));
   if (!file.startsWith(ROOT)) return json(res, 403, { message: 'forbidden' });
   try {
