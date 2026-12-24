@@ -185,7 +185,7 @@ export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnd
 
       <main className="tk-stage" ref={stage}>
         {s.image && <ImagePop key={s.image.key} query={s.image.q} />}
-        <div className="tk-hero" data-sfx="off" role={prefs.game ? 'button' : undefined} aria-label={prefs.game ? 'Urish uchun Vivini bosing' : undefined}
+        <div className="tk-hero" data-sfx="off" data-no-ink data-no-press role={prefs.game ? 'button' : undefined} aria-label={prefs.game ? 'Urish uchun Vivini bosing' : undefined}
           onPointerDown={(e) => { if (!prefs.game) return; const r = e.currentTarget.getBoundingClientRect(); g.fire((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }}>
           <TalkMascot phase={s.phase} cue={s.cue} character={s.character} size={size} game={prefs.game ? g : null} />
           {prefs.game && <RevengeOverlay g={g} />}
