@@ -32,7 +32,7 @@ import { createGeminiApiProvider } from './gemini-api-provider.ts';
 import { claudeTextConfigFromEnv, withClaudeText } from './claude-text-provider.ts';
 import { createAiKeyAlerter } from './ai-alerts.ts';
 import { createLiveTokenRoute, liveSetup, mintGeminiLiveToken } from './live-route.ts';
-import { LIVE_MODEL_DEFAULT, liveCandidates, pickLive, probeLive, type LiveCandidate } from './live-probe.ts';
+import { LIVE_MODEL_DEFAULT, liveCandidates, pickLive, probeLive, voiceRefused, type LiveCandidate } from './live-probe.ts';
 import { CHARACTERS, personaVoice, VOICE_CHOICES } from './personas.ts';
 import { liveInstruction, parseTutorRequest } from './tutor.ts';
 import { adsConfigScript, appAdsTxt, createKeyCache, verifySsv } from './admob-ssv.ts';
@@ -911,7 +911,9 @@ async function checkLive(): Promise<void> {
       apiKey: LIVE_API_KEY,
       setup: (model, plain) => liveSetup({ model, voice, instruction: 'Sen Vivi.', react: false, manualVad: true, ...(plain ? {} : { lang: 'uz' }) }),
     });
-    if (!r.ok && r.code) { liveVoicesOff.add(voice); console.log(`Jonli ovoz «${voice}» qabul qilinmadi: ${r.code} ${r.reason}`); }
+    if (voiceRefused(r)) { liveVoicesOff.add(voice); console.log(`Jonli ovoz «${voice}» qabul qilinmadi: ${r.code} ${r.reason}`); }
+    // Kvota tugagan bo'lsa sinov to'xtaydi: qolgan urinishlar foydalanuvchilarga kerak.
+    else if (!r.ok && r.code === 1011) { console.log(`Jonli ovoz sinovi to'xtatildi: ${r.code} ${r.reason}`); return; }
   }
 }
 /** Shu so'rovdagi xarakter yoki qo'lda tanlangan ovoz; model qabul qilmagani — asosiy ovoz. */
