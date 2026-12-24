@@ -22,3 +22,7 @@ node n/gt/pack.mjs n/vivi.raw.glb ../../../src/mascot3d/models/vivi.glb .34 1536
 ```
 
 Yangi emotsiya qo'shilsa: `emo.py` ga klip, `src/mascot3d/emotions.json` ga qator, poster. `src/mascot3d/mascot3d.test.ts` uchalasi mosligini tekshiradi.
+
+## Kuchsiz telefon uchun lablar (`lips.cjs`)
+
+Jonli model ishlamaydigan telefonda afisha ustiga og'iz shakllari chiziladi: `node tools/mascot3d/lips.cjs` → `src/mascot3d/lips.webp` + `lips.json`. Ko'rsatish: `src/mascot3d/lips.ts` (ovozga qarab).

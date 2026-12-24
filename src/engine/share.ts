@@ -1,137 +1,166 @@
-// Ulashish: bitta joyda. Telegram ichidagi brauzer navigator.share va fayl yuklashni bilmaydi (tugma jim turib qolardi),
-// shuning uchun u yerda Telegram'ning o'z oynasi ochiladi; telefon brauzerida — tizim oynasi; kompyuterda — yuklab olish.
-import { inTelegramWebView, tgInitData, tgWebApp } from './telegram';
+// Ulashish: rasm va matn. Telegram ichida brauzerning «ulashish» oynasi ishlamaydi, shuning uchun u yerda Telegram'ning o'z yo'llari
+// ishlatiladi (chatga yuborish, hikoya, saqlash); boshqa joyda — telefonning ulashish oynasi yoki yuklab olish.
+import { useSyncExternalStore } from 'react';
+import { translateText } from '../i18n';
+import { friendsState, inviteLink, loadFriends } from './friends';
+import { inTelegramWebView, openTelegram, tgInitData, tgWebApp } from './telegram';
 
-type ShareTg = {
-  isVersionAtLeast?: (v: string) => boolean;
-  openTelegramLink?: (url: string) => void;
-  shareMessage?: (id: string, done?: (sent: boolean) => void) => void;
-  onEvent?: (name: string, fn: (e?: { error?: string }) => void) => void;
-  offEvent?: (name: string, fn: (e?: { error?: string }) => void) => void;
+export interface ShareJob {
+  /** Rasmni chizadi (JPEG). */
+  draw: () => Promise<Blob>;
+  width: number;
+  height: number;
+  name: string;
+  text: string;
+}
+/** Telegram uchun serverga qo'yilgan rasm: ochiq havola va tayyor xabar. */
+export interface Uploaded { url: string; msg: string | null; page?: string | null }
+export type Shared = 'sent' | 'copied' | 'cancelled' | 'failed';
+
+// ---------- Oyna ----------
+let job: ShareJob | null = null;
+const subs = new Set<() => void>();
+const set = (j: ShareJob | null) => {
+  job = j;
+  subs.forEach((f) => f());
 };
-export type Shared = 'ok' | 'cancel' | 'copied' | 'saved';
+export const openShare = (j: ShareJob): void => set(j);
+export const closeShare = (): void => set(null);
+export const useShare = (): ShareJob | null => useSyncExternalStore((f) => { subs.add(f); return () => void subs.delete(f); }, () => job);
 
-/** Bot havolasi (public/site-config.js), bo'lmasa sayt manzili. */
-export const appLink = (): string => {
-  const cfg = (window as unknown as { VOILA_SITE?: { telegram?: string; shareUrl?: string } }).VOILA_SITE ?? {};
-  return cfg.telegram?.trim() || cfg.shareUrl?.trim() || `${location.origin}${location.pathname}`;
-};
-
-export const chatLink = (url: string, text: string) => `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-
-/** t.me havolasini Telegram'ning o'zida ochadi; skript hali yuklanmagan bo'lsa — ilovaning o'z ko'prigi orqali. */
-export function openTgLink(url: string): boolean {
-  if (!inTelegramWebView()) return false;
-  try {
-    const tg = tgWebApp() as ShareTg | null;
-    if (tg?.openTelegramLink) {
-      tg.openTelegramLink(url);
-      return true;
-    }
-    const u = new URL(url);
-    const proxy = (window as unknown as { TelegramWebviewProxy?: { postEvent: (type: string, data: string) => void } }).TelegramWebviewProxy;
-    if (proxy?.postEvent) {
-      proxy.postEvent('web_app_open_tg_link', JSON.stringify({ path_full: u.pathname + u.search }));
-      return true;
-    }
-  } catch {
-    /* oddiy havola */
-  }
-  window.open(url, '_blank');
-  return true;
+// ---------- Havola ----------
+/** Do'stlik kodi bo'lsa — taklif havolasi, aks holda ilova manzili. */
+export async function appLink(): Promise<string> {
+  if (friendsState().status === 'idle') await loadFriends().catch(() => undefined);
+  const d = friendsState().data;
+  if (d) return inviteLink(d);
+  const site = (window as unknown as { VOILA_SITE?: { shareUrl?: string } }).VOILA_SITE?.shareUrl?.trim();
+  return site || location.origin + location.pathname;
 }
 
-/** Android ilova (APK) ichidagi WebView: tashqi havola telefonning o'zida ochiladi. */
-const appWebView = () => /; wv\)/.test(navigator.userAgent);
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Telegram va eski WebView'da ruxsat bo'lmasligi mumkin — eski yo'l.
+    const t = document.createElement('textarea');
+    t.value = text;
+    t.setAttribute('readonly', '');
+    t.style.cssText = 'position:fixed;opacity:0;inset:0 auto auto 0';
+    document.body.append(t);
+    t.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      /* nusxalab bo'lmadi */
+    }
+    t.remove();
+    return ok;
+  }
+}
 
-export async function shareLink(text: string, url: string): Promise<Shared> {
-  if (openTgLink(chatLink(url, text))) return 'ok';
+const tgShare = (url: string, text: string) => `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+/** Matn va havola: Telegram ichida — chat tanlash oynasi, telefonda — tizim oynasi, bo'lmasa — nusxalanadi. */
+export async function shareText(text: string, url: string): Promise<Shared> {
+  if (inTelegramWebView() && openTelegram(tgShare(url, text))) return 'sent';
   if (navigator.share) {
     try {
       await navigator.share({ text, url });
-      return 'ok';
+      return 'sent';
     } catch (e) {
-      if ((e as Error).name === 'AbortError') return 'cancel';
+      if ((e as Error).name === 'AbortError') return 'cancelled';
     }
   }
-  if (appWebView()) {
-    window.open(chatLink(url, text), '_blank');
-    return 'ok';
-  }
-  try {
-    await navigator.clipboard.writeText(`${text}\n${url}`);
-  } catch {
-    window.prompt('Havolani nusxalang:', url);
-  }
-  return 'copied';
+  return (await copyText(`${text}\n${url}`)) ? 'copied' : 'failed';
 }
+/** Telegram'ning ulashish sahifasi — istalgan joydan. */
+export const shareInTelegram = (text: string, url: string): void => {
+  if (!openTelegram(tgShare(url, text))) window.open(tgShare(url, text), '_blank', 'noopener');
+};
 
-async function upload(image: Blob, text: string): Promise<{ page: string; msg: string | null } | null> {
+// ---------- Rasm ----------
+const base64 = (b: Blob) => new Promise<string>((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1] ?? '');
+  r.onerror = () => no(new Error('rasm'));
+  r.readAsDataURL(b);
+});
+/** Telegram rasmni faqat ochiq havoladan oladi: rasm serverga vaqtincha qo'yiladi. Bo'lmasa — null, matn bilan ulashiladi. */
+export async function uploadCard(blob: Blob, j: ShareJob, link: string): Promise<Uploaded | null> {
+  const initData = tgInitData();
+  if (!initData) return null;
   try {
-    const data = await new Promise<string>((ok, no) => {
-      const f = new FileReader();
-      f.onload = () => ok(String(f.result).split(',')[1] ?? '');
-      f.onerror = no;
-      f.readAsDataURL(image);
-    });
-    const init = tgInitData();
     const r = await fetch('./api/share', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'content-type': 'application/json', ...(init ? { 'x-tg-init': init } : {}) },
-      body: JSON.stringify({ image: data, text }),
+      method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(15_000),
+      body: JSON.stringify({ initData, image: await base64(blob), text: j.text, link, w: j.width, h: j.height, button: translateText('Ilovani ochish') ?? 'Ilovani ochish' }),
     });
-    return r.ok ? ((await r.json()) as { page: string; msg: string | null }) : null;
+    const b = (await r.json().catch(() => null)) as Uploaded | null;
+    return r.ok && b && typeof b.url === 'string' ? b : null;
   } catch {
     return null;
   }
 }
 
-/** Telegram'ning «kimga yuborasiz?» oynasi. Ocholmasa (foydalanuvchi bekor qilganidan boshqa sabab) — `fallback`. */
-function shareMessage(id: string, fallback: () => void): boolean {
-  const tg = tgWebApp() as ShareTg | null;
-  if (!tg?.shareMessage || !tg.isVersionAtLeast?.('8.0')) return false;
-  const failed = (e?: { error?: string }) => {
-    off();
-    if (e?.error && e.error !== 'USER_DECLINED') fallback();
-  };
-  const off = () => {
-    tg.offEvent?.('shareMessageFailed', failed);
-    tg.offEvent?.('shareMessageSent', off);
-  };
-  try {
-    tg.onEvent?.('shareMessageFailed', failed);
-    tg.onEvent?.('shareMessageSent', off);
-    tg.shareMessage(id);
-    return true;
-  } catch {
-    off();
-    return false;
-  }
+type Tg = {
+  platform?: string;
+  isVersionAtLeast?: (v: string) => boolean;
+  shareMessage?: (id: string, cb?: (sent: boolean) => void) => void;
+  shareToStory?: (url: string, p?: { text?: string }) => void;
+  downloadFile?: (p: { url: string; file_name: string }, cb?: (ok: boolean) => void) => void;
+};
+const tgCan = (v: string, m: keyof Tg): Tg | null => {
+  const tg = tgWebApp() as Tg | null;
+  return tg && typeof tg[m] === 'function' && tg.isVersionAtLeast?.(v) ? tg : null;
+};
+export const canStory = (): boolean => !!tgCan('7.8', 'shareToStory') && /^(android|ios)/.test((tgWebApp() as Tg | null)?.platform ?? '');
+
+/** Chatga: rasmli tayyor xabar, u bo'lmasa — matn va havola. */
+export function sendToChat(up: Uploaded | null, text: string, link: string): Promise<Shared> {
+  const tg = up?.msg ? tgCan('8.0', 'shareMessage') : null;
+  const plain = () => shareText(up?.page ? `${text}\n${link}` : text, up?.page ?? link); // havolada rasm ko'rinadi
+  if (!tg || !up?.msg) return plain();
+  return new Promise((done) => {
+    try {
+      tg.shareMessage!(up.msg!, (sent) => done(sent ? 'sent' : 'cancelled'));
+    } catch {
+      void plain().then(done);
+    }
+  });
+}
+export function sendToStory(up: Uploaded, text: string): void {
+  tgCan('7.8', 'shareToStory')?.shareToStory!(up.url, { text: text.slice(0, 200) });
 }
 
-/** Rasm (JPEG) va qisqa matnni ulashadi. Har qanday holatda biror oyna ochiladi — tugma hech qachon jim qolmaydi. */
-export async function sharePicture(file: File, text: string): Promise<Shared> {
+const saveBlob = (blob: Blob, name: string) => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+/** Rasmni saqlash: Telegram ichida — uning yuklab olish oynasi (eski versiyada telefon brauzeri), boshqa joyda — fayl. */
+export function saveCard(up: Uploaded | null, blob: Blob, name: string): Promise<Shared> {
   if (!inTelegramWebView()) {
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], text });
-        return 'ok';
-      } catch (e) {
-        if ((e as Error).name === 'AbortError') return 'cancel';
-      }
-    }
-    if (!appWebView()) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(file);
-      a.download = file.name;
-      a.click();
-      window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      return 'saved';
-    }
+    saveBlob(blob, name);
+    return Promise.resolve('sent');
   }
-  const up = await upload(file, text);
-  const asLink = () => shareLink(text, up?.page ?? appLink());
-  if (up?.msg && shareMessage(up.msg, () => void asLink())) return 'ok';
-  return asLink();
+  if (!up) return Promise.resolve('failed');
+  const url = `${up.url}&d=1`;
+  const tg = tgCan('8.0', 'downloadFile');
+  if (!tg) {
+    (tgWebApp() as { openLink?: (u: string) => void } | null)?.openLink?.(url);
+    return Promise.resolve('sent');
+  }
+  return new Promise((done) => tg.downloadFile!({ url, file_name: name }, (ok) => done(ok ? 'sent' : 'cancelled')));
+}
+/** Telefonning ulashish oynasi (rasm bilan). null — bu brauzerda yo'q. */
+export function systemShare(blob: Blob, name: string, text: string, link: string): (() => Promise<Shared>) | null {
+  if (inTelegramWebView() || !navigator.canShare) return null;
+  const files = [new File([blob], name, { type: 'image/jpeg' })];
+  if (!navigator.canShare({ files })) return null;
+  return () => navigator.share({ files, text: `${text}\n${link}` }).then(() => 'sent' as const, (e: Error) => (e.name === 'AbortError' ? 'cancelled' : 'failed'));
 }

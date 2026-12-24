@@ -1,0 +1,18 @@
+/* Ulashish oynasi (components/ShareSheet.tsx): istalgan to'liq ekran sahnasi va konfetti ustida turadi. */
+.modal-back.sh-back { z-index: 1300; }
+.sh { gap: 14px; outline: 0; }
+.sh h3 { margin: 0; }
+.sh .sh-x { position: absolute; top: 16px; right: 16px; }
+.sh-pic { display: block; width: auto; height: min(44vh, 380px); max-width: 100%; overflow: hidden; border-radius: 28px; background: var(--surface-2); box-shadow: var(--shadow-2); }
+.sh-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sh-pic.on img { animation: sh-in 480ms var(--ease) both; }
+@keyframes sh-in { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+.sh > :is(.gt-btn, .btn) { width: 100%; }
+.sh-side { display: flex; justify-content: center; gap: 10px; width: 100%; min-height: 84px; }
+.sh-side button { flex: 1 1 0; max-width: 116px; display: grid; justify-items: center; gap: 7px; padding: 4px; border: 0; background: none; color: var(--text); font: 600 13.5px/1.25 var(--font); animation: sh-in 420ms var(--ease) both; }
+.sh-side button:nth-child(2) { animation-delay: 60ms; }
+.sh-side button:nth-child(3) { animation-delay: 120ms; }
+.sh-side span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--primary-tint); color: var(--primary); }
+.sh-note { min-height: 20px; margin: 0; color: var(--muted); font: 600 14px/1.4 var(--font); }
+@media (max-height: 640px) { .sh-pic { height: 36vh; } }
+html.weak :is(.sh-pic.on img, .sh-side button) { animation: none; }

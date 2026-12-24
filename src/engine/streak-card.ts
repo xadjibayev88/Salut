@@ -1,5 +1,5 @@
-// Seriya bosqichi rasmi (1080×1350): Vivi, kunlar soni va ilova nomi. Ulashish: engine/share.ts.
-import { appLink, shareLink, sharePicture, type Shared } from './share';
+// Seriya bosqichi rasmi (1080×1350): Vivi, kunlar soni va ilova nomi. Ulashish oynasi (engine/share.ts) shu rasmni yuboradi.
+import { openShare } from './share';
 
 const W = 1080, H = 1350;
 const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => {
@@ -38,16 +38,9 @@ export async function streakCard(days: number, label: string, still: string): Pr
   c.fillStyle = '#FFFFFF';
   c.font = '800 46px Unbounded, sans-serif';
   c.fillText('Voilà', W / 2, H - 100);
-  return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('rasm'))), 'image/jpeg', 0.9));
+  return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('rasm'))), 'image/jpeg', 0.92));
 }
 
-/** Seriya yoki yil natijasini rasm bilan ulashadi; rasm chizilmasa — faqat havola. */
-export async function shareStreak(days: number, label: string, still: string): Promise<Shared> {
-  const text = `${days.toLocaleString('ru-RU')} ${label}\nVoilà!`;
-  try {
-    const file = new File([await streakCard(days, label, still)], `voila-${days}.jpg`, { type: 'image/jpeg' });
-    return await sharePicture(file, text);
-  } catch {
-    return shareLink(text, appLink());
-  }
-}
+/** Ulashish oynasini shu rasm bilan ochadi. */
+export const shareStreak = (days: number, label: string, still: string, text: string): void =>
+  openShare({ draw: () => streakCard(days, label, still), width: W, height: H, name: `voila-${days}.jpg`, text });

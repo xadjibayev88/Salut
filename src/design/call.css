@@ -1,0 +1,188 @@
+/* Ovozli suhbat ekrani (tk-). Ikkala mavzuda ham tungi: ranglar MOTION.md dagi tun, binafsha va ko'k. */
+.tk {
+  --bg: #0d0923; --surface: #1a133d; --surface-2: #251c52; --text: #f4f1ff; --muted: #b5abdf; --line: rgba(244, 241, 255, .16);
+  --primary: #a594ff; --on-primary: #0d0923; --primary-tint: rgba(165, 148, 255, .18); --accent: #ff9ec4; --danger: #ff7f94;
+  --ring-a: #5a3ff0; --ring-b: #1f5eff; --ring-user: #a594ff;
+  position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
+  padding: calc(var(--sat) + 8px) 0 calc(var(--sab) + 12px); background: #0d0923; color: #f4f1ff; color-scheme: dark; font-family: var(--font); user-select: none; -webkit-user-select: none;
+}
+/* Orqa fon: ikki yumshoq shar. Kim gapirsa — o'sha rang kuchayadi. */
+.tk::before, .tk::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; transition: transform 600ms var(--ease), opacity 600ms var(--ease); }
+.tk::before { width: 130vw; height: 130vw; max-width: 760px; max-height: 760px; right: -46vw; top: -52vw; background: radial-gradient(closest-side, rgba(31, 94, 255, .46), transparent); opacity: .7; }
+.tk::after { width: 150vw; height: 150vw; max-width: 880px; max-height: 880px; left: -60vw; bottom: -62vw; background: radial-gradient(closest-side, rgba(90, 63, 240, .62), transparent); }
+.tk.is-speaking::before { opacity: 1; transform: translate3d(-8vw, 8vw, 0) scale(1.1); }
+.tk.is-listening::after { transform: translate3d(8vw, -8vw, 0) scale(1.12); }
+
+.tk-top { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 8px; padding: 0 16px; }
+.tk-ib { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid rgba(244, 241, 255, .14); border-radius: 50%; background: rgba(244, 241, 255, .09); color: #f4f1ff; }
+.tk-who { min-width: 0; text-align: center; line-height: 1.3; }
+.tk-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 15.5px/1.3 var(--font-display); }
+.tk-who span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tk-who span.low { color: #ff9ec4; font-weight: 700; }
+
+/* Jonli / Oddiy — har doim ko'rinadi */
+.ui-seg.tk-mode, html[data-theme] .ui-seg.tk-mode { align-self: center; width: min(264px, calc(100% - 32px)); margin-top: 12px; overflow: hidden; background: rgba(244, 241, 255, .09); }
+.ui-seg.tk-mode > i, html[data-theme] .ui-seg.tk-mode > i { background: rgba(244, 241, 255, .16); box-shadow: none; }
+.tk.live .ui-seg.tk-mode > i { background: var(--fill); }
+.tk .ui-seg.tk-mode button { min-height: 40px; color: var(--muted); font-size: 14.5px; }
+.tk .ui-seg.tk-mode button svg { display: block; }
+.tk .ui-seg.tk-mode button.on { color: #fff; }
+.tk .ui-seg.tk-mode button:disabled { opacity: .45; }
+
+.tk-stage { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 6px 16px; }
+.tk-hero { position: relative; display: grid; place-items: center; flex: none; touch-action: manipulation; }
+.tk-hero[role='button'] { cursor: pointer; }
+.tk-vivi { position: relative; display: grid; grid-template: 100% / 100%; place-items: center; }
+.tk-vivi > * { grid-area: 1 / 1; }
+.tk-glow { width: 74%; height: 74%; border-radius: 50%; background: radial-gradient(closest-side, rgba(165, 148, 255, .42), rgba(31, 94, 255, .16) 62%, transparent); transition: transform 500ms var(--ease), opacity 500ms var(--ease); opacity: .75; }
+.tk-vivi.is-speaking .tk-glow { transform: scale(1.22); opacity: 1; }
+.tk-vivi.is-thinking .tk-glow, .tk-vivi.is-connecting .tk-glow { transform: scale(.9); opacity: .5; }
+.tk-ring { pointer-events: none; }
+.tk-body { display: grid; place-items: center; transform-origin: 50% 88%; }
+
+.tk-label { flex: none; margin: 0; color: #f4f1ff; font: 700 15px/1.3 var(--font); }
+.tk.is-ready .tk-label { color: var(--muted); }
+/* Uzun gap yuqoridan boshlab aylanadi, oxirgi so'zlar doim ko'rinadi */
+.tk-cap { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 520px; max-height: 104px; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px; border: 1px solid rgba(244, 241, 255, .12); border-radius: 26px; background: rgba(26, 19, 61, .78); text-align: center; }
+.tk-cap p { margin: 0; overflow-wrap: anywhere; }
+.tk-cap-vivi { font: 600 17px/1.5 var(--font); }
+.tk-cap-me { color: #a594ff; font: 500 15px/1.45 var(--font); }
+html[data-theme] .tk .fr-chip { background: rgba(165, 148, 255, .18); color: #a594ff; }
+.tk-cap-vivi + .tk-cap-me { padding-top: 8px; border-top: 1px solid rgba(244, 241, 255, .1); }
+
+.tk-review { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 520px; overflow-y: auto; }
+.tk-review label { color: var(--muted); font-size: 14px; font-weight: 600; }
+.tk-review textarea { width: 100%; padding: 14px 16px; border: 1.5px solid #a594ff; border-radius: 24px; resize: none; background: #1a133d; color: #f4f1ff; font: 500 17px/1.45 var(--font); user-select: text; -webkit-user-select: text; }
+.tk-review ul { margin: 0; padding: 0; list-style: none; color: #ff9ec4; font-size: 14px; line-height: 1.45; }
+.tk-review > div { display: flex; justify-content: center; gap: 6px; }
+
+.tk-note { align-self: center; max-width: calc(100% - 32px); margin: 4px 16px 8px; padding: 11px 18px; border-radius: 22px; background: #f4f1ff; color: #1a1240; font: 600 14px/1.4 var(--font); text-align: center; animation: ui-rise 280ms var(--ease) backwards; }
+
+.tk-foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 6px; }
+.tk-asks { display: flex; gap: 8px; max-width: 100%; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.tk-asks::-webkit-scrollbar { display: none; }
+.tk-asks button { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 15px; border: 1px solid rgba(244, 241, 255, .14); border-radius: 20px; background: rgba(244, 241, 255, .09); color: #f4f1ff; font: 600 14px var(--font); transition: opacity var(--t-out); }
+.tk-asks button svg { color: #a594ff; }
+.tk-asks button:disabled { opacity: .4; }
+.tk-dock { display: grid; grid-template-columns: 58px 92px 58px; align-items: center; justify-content: center; gap: 30px; }
+.tk-round { display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 1px solid rgba(244, 241, 255, .14); border-radius: 50%; background: rgba(244, 241, 255, .09); color: var(--muted); font: 700 16px var(--font); }
+.tk-round.on { color: #0d0923; border-color: transparent; background: #f4f1ff; }
+.tk-round.end { border-color: transparent; background: #cf2f4a; color: #fff; }
+.tk-talk { position: relative; display: grid; place-items: center; width: 92px; height: 92px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: #fff; box-shadow: 0 18px 40px -14px rgba(90, 63, 240, .9); touch-action: none; transition: box-shadow var(--t-out) var(--ease); }
+.tk-talk::before { content: ''; position: absolute; inset: -9px; border: 2px solid rgba(123, 162, 255, .7); border-radius: 50%; opacity: 0; transform: scale(.88); transition: transform 300ms var(--ease), opacity var(--t-out); }
+.tk-talk.on::before { opacity: 1; transform: none; }
+.tk-talk.off { background: #251c52; color: #ff9ec4; box-shadow: none; }
+.tk-talk:disabled { background: #251c52; color: #b5abdf; box-shadow: none; }
+.tk-how { min-height: 18px; padding: 0 20px; color: var(--muted); font-size: 13px; text-align: center; }
+
+.tk-fail { align-items: center; justify-content: center; gap: 14px; padding-inline: 24px; text-align: center; }
+.tk-fail h2 { margin: 0; font: 800 21px/1.3 var(--font-display); }
+.tk-fail p { max-width: 420px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.tk-fail .btn { max-width: 360px; margin-top: 8px; }
+
+/* Suhbat ichidagi oynalar */
+.tk .sheet, html[data-theme='light'] .tk .sheet { background: #1a133d; color: #f4f1ff; }
+.tk ~ .modal-back { z-index: 260; }
+.tk-sheet { align-items: stretch; gap: 18px; padding-top: 18px; text-align: left; user-select: text; -webkit-user-select: text; }
+.tk-sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tk-set { display: flex; flex-direction: column; gap: 10px; }
+.tk-set h4 { margin: 0; font: 700 15px var(--font); }
+.tk-hint { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.tk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tk-chips button { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 21px; background: none; color: inherit; font: 600 14px var(--font); }
+.tk-chips button.on { border-color: transparent; background: var(--primary); color: var(--on-primary); }
+.tk-people { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tk-people button { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: center; min-height: 62px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 24px; background: none; color: inherit; font: inherit; text-align: left; }
+.tk-people span { grid-row: 1 / 3; font-size: 25px; line-height: 1; }
+.tk-people b { align-self: end; font-size: 14px; line-height: 1.25; }
+.tk-people small { align-self: start; color: var(--muted); font-size: 12.5px; line-height: 1.3; }
+.tk-people button.on { border-color: var(--accent); background: var(--primary-tint); }
+.tk-people button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tk-toggles { display: flex; flex-direction: column; }
+.tk-toggles button { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 2px; border: 0; background: none; color: inherit; font: 600 15.5px var(--font); }
+.tk-toggles button + button { border-top: 1px solid var(--line); }
+.tk-sheet .range-val { width: 100%; }
+.tk-lines { display: flex; flex-direction: column; gap: 10px; }
+.tk-lines p { max-width: 88%; margin: 0; padding: 11px 15px; border-radius: 24px 24px 24px 8px; background: var(--surface-2); font-size: 15.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.tk-lines p.me { align-self: flex-end; border-radius: 24px 24px 8px 24px; background: #5a3ff0; color: #fff; }
+
+/* Jonli rejim qatori: bosh sahifa va suhbat sozlamalarida bir xil */
+.tk-live { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 11px 16px 11px 12px; border: 1px solid var(--line); border-radius: 26px; background: var(--surface); box-shadow: var(--shadow-1); color: inherit; font: inherit; text-align: left; }
+.tk-sheet .tk-live, .tk-sheet .tk-live:disabled { background: var(--surface-2); box-shadow: none; }
+.tk-live-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--primary-tint); color: var(--primary); transition: background-color var(--t-out), color var(--t-out); }
+.tk-live.on .tk-live-ic { background: var(--fill); color: #fff; }
+.tk-live-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tk-live-t b { font-size: 16px; font-weight: 700; }
+.tk-live-t small { color: var(--muted); font-size: 13.5px; line-height: 1.35; }
+:is(.tk-live, .tk-toggles, .tk-pill) .sw { flex: none; position: relative; width: 48px; height: 28px; border-radius: 14px; background: color-mix(in srgb, var(--muted) 42%, transparent); transition: background-color var(--t-out); }
+:is(.tk-live, .tk-toggles, .tk-pill) .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 260ms var(--ease); }
+:is(.tk-live, .tk-toggles, .tk-pill) .sw.on { background: #5a3ff0; }
+:is(.tk-live, .tk-toggles, .tk-pill) .sw.on::after { transform: translateX(20px); }
+
+.tk-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; padding: 6px 8px 6px 14px; border: 0; border-radius: 22px; background: var(--surface); color: var(--text); font: 700 14.5px var(--font); }
+.tk-pill .sw { margin-left: 2px; background: color-mix(in srgb, var(--muted) 46%, transparent) !important; }
+.tk-pill .sw.on { background: var(--fill) !important; }
+.tk-pill:disabled { opacity: .55; }
+
+/* Qasos rejimi: brend ranglarida, siltanish faqat Vivida */
+.tk .rv-hud { align-self: center; width: min(520px, calc(100% - 32px)); margin: 10px 0 0; padding: 8px 14px 8px 8px; border: 1px solid rgba(244, 241, 255, .12); border-radius: 26px; background: rgba(26, 19, 61, .8); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tk .rv-weapon { min-width: 72px; padding: 6px 10px; border-radius: 20px; background: rgba(244, 241, 255, .1); }
+.tk .rv-weapon small { font: 700 12px var(--font); letter-spacing: 0; text-transform: none; opacity: 1; }
+.tk .rv-hp { height: 14px; border: 0; border-radius: 7px; background: rgba(244, 241, 255, .16); }
+.tk .rv-hp i { border-radius: 7px; background: var(--fill); }
+.tk .rv-pop b { color: #ff9ec4; font: 800 28px var(--font-display); -webkit-text-stroke: 0; text-shadow: 0 2px 10px rgba(13, 9, 35, .8); }
+@keyframes tk-ko { from { opacity: 0; transform: translate(-50%, 26px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.tk .rv-ko, .tk .rv-respawn { top: auto; bottom: 2%; transform: translate(-50%, 0); }
+.tk .rv-ko { color: #fff; font-size: clamp(32px, 10vw, 54px); animation: tk-ko .5s var(--ease) both; letter-spacing: 0; -webkit-text-stroke: 0; text-shadow: 0 8px 30px rgba(13, 9, 35, .9); }
+.tk .rv-respawn { background: #f4f1ff; color: #1a1240; font: 700 15px var(--font); animation: tk-ko .4s var(--ease) both; }
+.tk .rv-wheel-back { background: rgba(13, 9, 35, .78); }
+
+/* Past ekran va kuchsiz telefon */
+@media (max-height: 700px) {
+  .tk-foot { gap: 8px; }
+  .tk-dock { grid-template-columns: 52px 78px 52px; }
+  .tk-round { width: 52px; height: 52px; }
+  .tk-talk { width: 78px; height: 78px; }
+  .tk-cap { padding: 10px 15px; }
+  .tk-cap-vivi { font-size: 16px; }
+}
+html.weak .tk::before, html.weak .tk::after { transition: none; }
+html.weak .tk-glow { transition: none; }
+
+/* Suhbat tahlili */
+.fv-marks { background: var(--night-sky); color: var(--night-ink); display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: var(--r-card); }
+.fv-marks-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fv-marks-h h3 { margin: 0; font: 800 18px/1.25 var(--font-display); }
+.fv-marks-h span { padding: 7px 14px; border-radius: 18px; background: rgba(244, 241, 255, .14); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.fv-mark { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; align-items: baseline; font-size: 15px; font-weight: 600; }
+.fv-mark b { font: 800 17px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.fv-mark i { grid-column: 1 / -1; display: block; height: 10px; border-radius: 5px; background: rgba(244, 241, 255, .14); overflow: hidden; }
+.fv-mark u { display: block; height: 100%; border-radius: 5px; background: var(--fill); transform-origin: 0 50%; animation: ui-bar 800ms var(--ease) 160ms backwards; }
+.fv-marks > small { color: #b5abdf; font-size: 13px; line-height: 1.45; }
+.fv-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--line); box-shadow: var(--shadow-1); }
+.fv-facts > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; padding: 14px 6px; background: var(--surface); text-align: center; }
+.fv-facts b { font: 800 17px/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.fv-facts small { color: var(--muted); font-size: 12.5px; line-height: 1.3; }
+.fv-facts em { color: var(--gold); font-size: 12.5px; font-style: normal; font-weight: 700; }
+.fv-facts em.up { color: var(--primary); }
+.fv-fixes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fb-card .fv-fixes li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 0; }
+.fv-fixes li + li { border-top: 1px solid var(--line); }
+.fv-fixes s { color: var(--muted); font-size: 15px; }
+.fv-fixes button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 14px; border: 0; border-radius: 20px; background: var(--primary-tint); color: var(--primary); font: 700 16px/1.35 var(--font); text-align: left; }
+.fv-fixes button svg { flex: none; }
+.fv-fixes p { margin: 0; font-size: 15px; line-height: 1.45; }
+.fv-next { display: flex; flex-direction: column; }
+.fv-next button { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.fv-next button + button { border-top: 1px solid var(--line); }
+.fv-next svg { flex: none; color: var(--primary); }
+.fv-next span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fv-next b { font-size: 16px; line-height: 1.35; }
+.fv-next small { color: var(--muted); font-size: 14px; line-height: 1.35; }
+.exam-nudge { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-item); background: var(--surface); box-shadow: var(--shadow-1); color: inherit; font: 600 15px/1.4 var(--font); }
+.exam-nudge span { flex: 1; text-align: left; }
+.exam-nudge svg { flex: none; color: var(--primary); }
+
+/* Tahlil sarlavhasi: uzun tarjima ham (Conversation analysis) maskot yoniga sig'adi. */
+.fb-hero > div { min-width: 0; }
+.fb-hero .page-title { font-size: 19px; line-height: 1.25; overflow-wrap: break-word; }

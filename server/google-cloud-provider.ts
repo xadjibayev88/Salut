@@ -423,7 +423,7 @@ export function createGoogleCloudProvider(
         contents: [{ role: 'user', parts: [{ text: spoken }] }],
         generationConfig: {
           responseModalities: ['AUDIO'],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: service.voice } } },
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: request.voice ?? service.voice } } },
         },
       };
       const response = await postJson(service.url, payload, signal);

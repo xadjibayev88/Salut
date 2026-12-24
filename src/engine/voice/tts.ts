@@ -5,6 +5,8 @@
 //    chet tilidagi qismlar serverdagi bepul ovozdan (/api/say) olinadi.
 //  - Super (Gemini) ovozi xato bersa yoki limiti tugasa — o'sha gap telefon ovozida o'qiladi, suhbat uzilmaydi.
 // Barge-in: stop() hamma narsani darhol to'xtatadi.
+import { askForAiConsent } from '../../state/ai-consent';
+import { VoiceMeter, syllables, type MouthShape } from './level';
 import { displayText, langSegments, speechText } from './markers';
 
 export type TtsEngine = 'elevenlabs' | 'browser' | 'text';
@@ -52,12 +54,15 @@ export class TtsQueue {
   private url = '';
   private ended = false;
   engine: TtsEngine;
+  /** '' — xarakterga mos ovoz (server tanlaydi). */
   voiceId = '';
+  /** Kimning ovozida: server ovoz va ohangni shundan oladi. */
+  character = '';
   rate = 1;
   explainLang = 'uz';
   audioTags = false;
   onSentence?: (raw: string) => void;
-  onLevel?: (level: number) => void;
+  onLevel?: (level: number, shape?: MouthShape) => void;
   onDrain?: () => void;
   onFail?: (code: 'tts_quota' | 'tts_failed') => void;
   /**
@@ -160,7 +165,7 @@ export class TtsQueue {
       const res = await fetch('./api/tts', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text, raw: raw.slice(0, 900), voice: this.voiceId }),
+        body: JSON.stringify({ text, raw: raw.slice(0, 900), voice: this.voiceId, ...(this.character ? { character: this.character } : {}) }),
         signal,
       });
       if (res.status === 429 || res.status === 503) {
@@ -175,7 +180,7 @@ export class TtsQueue {
       if (res.status === 403) {
         const b = (await res.json().catch(() => ({}))) as { code?: string };
         // Rozilik yo'q (masalan, Telegram/Google orqali kirilgan, rozilik hali berilmagan) — oynani ochamiz.
-        if (b.code === 'ai_consent_required') window.dispatchEvent(new CustomEvent('ai-consent-needed'));
+        askForAiConsent(b.code);
         this.onFail?.('tts_failed');
         return null;
       }
@@ -263,30 +268,14 @@ export class TtsQueue {
     this.url = URL.createObjectURL(blob);
     el.src = this.url;
     el.playbackRate = this.rate;
-    const data = new Uint8Array(this.analyser?.fftSize ?? 512);
-    // Lab-sinxron: RMS + tez ochilish / sekin yopilish (attack/release) va shovqin darvozasi.
-    let env = 0;
-    let floor = 0.02;
+    // Og'iz ovozga mos: balandligi va shakli (a / o / e) shu lahzadagi tovushdan. Analizator bo'lmasa — bo'g'inlarga o'xshash to'lqin.
+    const meterOf = this.analyser ? new VoiceMeter(this.analyser, this.ctx?.sampleRate) : null;
     const t0 = performance.now();
     const meter = () => {
       this.raf = requestAnimationFrame(meter);
-      let target: number;
-      if (!this.analyser) {
-        // Analizator yo'q (masalan, iOS yoki CORS): bo'g'inlarga o'xshash sun'iy to'lqin.
-        target = syllableWave(performance.now() - t0);
-      } else {
-        this.analyser.getByteTimeDomainData(data);
-        let sum = 0;
-        for (let i = 0; i < data.length; i++) {
-          const v = (data[i] - 128) / 128;
-          sum += v * v;
-        }
-        const rms = Math.sqrt(sum / data.length);
-        floor = Math.min(floor * 0.995 + rms * 0.005, 0.05);
-        target = Math.max(0, Math.min(1, (rms - floor * 1.2) * 5.5));
-      }
-      env += (target - env) * (target > env ? 0.55 : 0.22);
-      this.onLevel?.(env < 0.03 ? 0 : env);
+      const now = performance.now();
+      const v = meterOf ? meterOf.read(now) : syllables(now - t0);
+      this.onLevel?.(v.level, v.shape);
     };
     return new Promise((resolve) => {
       const done = () => {
@@ -350,7 +339,8 @@ export class TtsQueue {
       const anim = () => {
         this.raf = requestAnimationFrame(anim);
         boost *= 0.86;
-        this.onLevel?.(Math.min(1, syllableWave(performance.now() - t0) * 0.85 + boost));
+        const v = syllables(performance.now() - t0);
+        this.onLevel?.(Math.min(1, v.level * 0.85 + boost), v.shape);
       };
       const done = () => {
         cancelAnimationFrame(this.raf);
@@ -404,13 +394,4 @@ async function fetchSay(text: string, lang: string): Promise<Blob | null> {
   } catch {
     return null;
   }
-}
-
-/** Nutqqa o'xshash bo'g'in to'lqini (~5 bo'g'in/soniya), sun'iy lab harakati uchun. 0..1 */
-export function syllableWave(ms: number): number {
-  const t = ms / 1000;
-  const a = Math.abs(Math.sin(t * Math.PI * 4.7));
-  const b = Math.abs(Math.sin(t * Math.PI * 2.3 + 1.1));
-  const pause = Math.sin(t * Math.PI * 0.55) > 0.86 ? 0.15 : 1; // vaqti-vaqti bilan nafas pauzasi
-  return Math.max(0, Math.min(1, (0.25 + 0.6 * a * (0.55 + 0.45 * b)) * pause));
 }

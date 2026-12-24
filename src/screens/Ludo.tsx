@@ -4,6 +4,8 @@
 // Bu fayl uchala ilovada bir xil: farqi faqat props (API manzili, ranglar, fon).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { appLink, shareText } from '../engine/share';
+import { translateText } from '../i18n';
 import { BASE, FINISH, LAST_TRACK, legalMoves, SAFE_CELLS, type LudoEvent, type LudoState } from '../shared/ludo';
 import './ludo.css';
 
@@ -311,16 +313,9 @@ function Lobby({ snap, colors, act, error }: { snap: Snap; colors: string[]; act
   const count = snap.seats.filter(Boolean).length;
   const share = async () => {
     const text = `Ludo o'ynaymiz! Xona kodi: ${snap.code}`;
-    try {
-      if (navigator.share) await navigator.share({ text, url: location.origin });
-      else {
-        await navigator.clipboard.writeText(`${text}\n${location.origin}`);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1500);
-      }
-    } catch {
-      /* bekor qilindi */
-    }
+    if ((await shareText(translateText(text) ?? text, await appLink())) !== 'copied') return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
   };
   return (
     <div className="ld-lobby">

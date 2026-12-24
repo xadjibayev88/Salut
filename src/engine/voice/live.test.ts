@@ -121,4 +121,39 @@ describe('Task 8 Live cue safety boundary (unit-only; no Live session is started
     expect(session.snap.cue).toEqual({ state: 'idle', face: 'happy', action: 'wave' });
     expect(playSfxMock).not.toHaveBeenCalled();
   });
+
+  const live = async (status: number, body: object) => {
+    const opened: { url: string; onerror?: () => void; onclose?: (e: { code: number }) => void }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) } });
+    const node = () => ({ connect: vi.fn() });
+    vi.stubGlobal('AudioContext', class { createGain = node; createAnalyser = node; close = async () => undefined; });
+    const dispatchEvent = vi.fn();
+    vi.stubGlobal('window', { addEventListener: vi.fn(), dispatchEvent, setTimeout, clearTimeout });
+    vi.stubGlobal('WebSocket', class { static OPEN = 1; close = vi.fn(); constructor(public url: string) { opened.push(this as never); } });
+    const session = new LiveSession(options('handsfree'));
+    await session.start();
+    return { session, opened, dispatchEvent };
+  };
+
+  it('marks a session that never connected so the hub can start an ordinary call', async () => {
+    const wsUrl = 'wss://generativelanguage.googleapis.com/ws/x';
+    const { session, opened } = await live(200, { token: 't', wsUrl, setup: {} });
+    expect(opened[0].url).toBe(`${wsUrl}?access_token=t`);
+    opened[0].onerror?.();
+    expect(session.snap).toMatchObject({ phase: 'ended', endReason: 'error', neverConnected: true });
+  });
+
+  it('never sends the token to a foreign host', async () => {
+    const { opened, session } = await live(200, { token: 't', wsUrl: 'wss://evil.example/ws', setup: {} });
+    expect(new URL(opened[0].url).host).toBe('generativelanguage.googleapis.com');
+    session.end();
+  });
+
+  it('opens the consent dialog instead of falling back when consent is missing', async () => {
+    const { session, opened, dispatchEvent } = await live(403, { code: 'ai_consent_required', message: 'rozilik' });
+    expect(opened).toHaveLength(0);
+    expect((dispatchEvent.mock.calls[0][0] as Event).type).toBe('ai-consent-needed');
+    expect(session.snap).toMatchObject({ phase: 'ended', neverConnected: false, error: 'rozilik' });
+  });
 });

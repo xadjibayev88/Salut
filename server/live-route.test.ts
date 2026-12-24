@@ -22,8 +22,8 @@ function deps(over: Partial<LiveRouteDeps> = {}) {
     readBody: async () => ({ react: true, vad: 'manual' }),
     instruction: () => 'Sen Vivi.',
     mintToken,
-    model: 'gemini-3.8-live',
-    voice: 'Leda',
+    live: () => ({ model: 'gemini-3.8-live', version: 'v1alpha' }),
+    voice: () => 'Leda',
     respond,
     ...over,
   };
@@ -34,10 +34,11 @@ describe('Gemini Live token route', () => {
   it('returns a one-use token and a setup with safe mimicry tools', async () => {
     const { d, respond, mintToken } = deps();
     await createLiveTokenRoute(d)(req, res);
-    expect(mintToken).toHaveBeenCalledWith(10, expect.anything());
+    expect(mintToken).toHaveBeenCalledWith(10, expect.anything(), 'v1alpha');
     const [, status, body] = respond.mock.calls[0];
     expect(status).toBe(200);
     expect(body.token).toBe('auth_tokens/abc');
+    expect(body.wsUrl).toMatch(/^wss:\/\/generativelanguage\.googleapis\.com\/ws\/.*v1alpha.*Constrained$/);
     expect(body.setup.model).toBe('models/gemini-3.8-live');
     expect(body.setup.tools[0].functionDeclarations[0]).toBe(LIVE_REACT_TOOL);
     expect(body.setup.realtimeInputConfig.automaticActivityDetection.disabled).toBe(true);
@@ -63,7 +64,7 @@ describe('Gemini Live token route', () => {
   it('gives premium users their full session even with no free minutes left', async () => {
     const { d, mintToken } = deps({ premium: () => true, minutesLeft: () => 0 });
     await createLiveTokenRoute(d)(req, res);
-    expect(mintToken).toHaveBeenCalledWith(30, expect.anything());
+    expect(mintToken).toHaveBeenCalledWith(30, expect.anything(), 'v1alpha');
   });
 
   it('mints with the key only in a server-side header', async () => {

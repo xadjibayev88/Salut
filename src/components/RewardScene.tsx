@@ -56,18 +56,16 @@ export function RewardScene({ scene, onClose, onWear }: { scene: RewardSceneProp
   }, [scene, onClose]);
 
   const big = scene.kind === 'streak' && STREAK_MILESTONES.includes(scene.days);
-  const [sharing, setSharing] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (scene.kind !== 'comeback') return;
     const t = window.setTimeout(() => setOpen(true), 620);
     return () => clearTimeout(t);
   }, [scene.kind]);
-  const share = async () => {
+  const share = () => {
     if (scene.kind !== 'streak') return;
-    setSharing(true);
-    await shareStreak(scene.days, translateText('kun ketma-ket fransuz tili') ?? 'kun ketma-ket fransuz tili', poster('proud')).catch(() => undefined);
-    setSharing(false);
+    const text = `${scene.days} kundan beri har kuni fransuz tilini o'rganyapman 🔥 Siz ham qo'shiling!`;
+    shareStreak(scene.days, translateText('kun ketma-ket fransuz tili') ?? 'kun ketma-ket fransuz tili', poster('proud'), translateText(text) ?? text);
   };
   const title =
     scene.kind === 'perfect' ? 'Mukammal dars!' : scene.kind === 'level' ? `${scene.level}-daraja!` : scene.kind === 'streak' ? (big ? `${scene.days} kun ketma-ket!` : 'Kunlik seriya') : scene.kind === 'outfit' ? scene.outfits[0].name
@@ -160,7 +158,7 @@ export function RewardScene({ scene, onClose, onWear }: { scene: RewardSceneProp
           </div>
         )}
         {scene.kind === 'streak' && scene.week}
-        {big && <button type="button" className="btn btn-ghost btn-lg" disabled={sharing} onClick={() => void share()}><Ic name="share" size={20} /> Rasmni ulashish</button>}
+        {big && <button type="button" className="btn btn-ghost btn-lg" onClick={share}><Ic name="share" size={20} /> Rasmni ulashish</button>}
         {scene.kind === 'outfit' && <button type="button" className="btn btn-ghost btn-lg" onClick={() => { onWear?.(scene.outfits[0].id); onClose(); }}>Hozir kiydirish</button>}
         <button type="button" className="btn btn-primary btn-lg" onClick={onClose}>Davom etish</button>
       </div>

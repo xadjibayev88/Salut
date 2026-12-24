@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VOICE_CALL_NOTICES } from './VoiceCall';
+import { VOICE_CALL_NOTICES } from './TalkScreen';
 
 describe('voice-call notices', () => {
   it('describes TTS quota exhaustion as text-only rather than browser speech', () => {

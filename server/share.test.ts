@@ -1,81 +1,51 @@
-import { mkdtempSync, readdirSync, rmSync, utimesSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-process.env.SALUT_DB = ':memory:';
-const dir = mkdtempSync(join(tmpdir(), 'share-'));
-process.env.SALUT_DATA_DIR = dir;
-import { MAX_IMAGE, readShare, saveShare, shareFile, shareRoute, sweepShares } from './share.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { jpegOf, linkOf, SHARE_TTL, shareRoutes } from './share.ts';
 
-const jpeg = (n = 200) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, 7)]).toString('base64');
-const reply = (body: unknown) => vi.fn(async (..._a: unknown[]) => ({ json: async () => body }));
-type Over = Partial<Parameters<typeof shareRoute>[0]>;
-async function post(body: unknown, over: Over = {}) {
-  const out = { status: 0, body: {} as { page?: string; msg?: string | null } };
-  const d = {
-    app: 'Ilova', json: (_r: ServerResponse, status: number, b: unknown) => { out.status = status; out.body = b as typeof out.body; },
-    readBody: async () => body, userOf: () => null, originOk: () => true, limited: () => null, tgUser: () => '12345',
-    origin: () => 'https://ilova.uz', token: () => 'T', botName: () => 'ilova_bot', ...over,
-  };
-  await shareRoute(d)['POST /api/share']({} as IncomingMessage, {} as ServerResponse);
-  return out;
+const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(600, 7), Buffer.from([0xff, 0xd9])]).toString('base64');
+const res = () => {
+  const r = { status: 0, head: {} as Record<string, string>, body: null as unknown, writeHead(s: number, h: Record<string, string>) { r.status = s; r.head = h; }, end(b: unknown) { r.body = b; } };
+  return r;
+};
+function setup(over: Record<string, unknown> = {}) {
+  let t = 1_000;
+  const telegram = vi.fn(async () => ({ id: 'prep1' }) as unknown);
+  const routes = shareRoutes({
+    json: (r, s, b) => { (r as unknown as ReturnType<typeof res>).status = s; (r as unknown as ReturnType<typeof res>).body = b; },
+    readBody: async (req) => (req as unknown as { b: unknown }).b,
+    originOk: () => true, limited: () => null, telegramUser: (x) => (x === 'imzo' ? { id: '77' } : null), telegram, fileName: 'x.jpg', button: 'Ochish', now: () => t, ...over,
+  });
+  const post = async (b: unknown) => { const r = res(); await routes['POST /api/share']({ b, headers: { host: 'app.example.uz' } } as never, r as never); return r; };
+  const get = (url: string) => { const r = res(); void routes['GET /api/share/card.jpg']({ url: url.replace('https://app.example.uz', '') } as never, r as never); return r; };
+  return { post, get, telegram, tick: (ms: number) => { t += ms; } };
 }
-beforeEach(() => rmSync(join(dir, 'share'), { recursive: true, force: true }));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-describe('ulashish', () => {
-  it('Telegram uchun tayyor xabar yasaydi: rasm, matn va botni ochadigan tugma', async () => {
-    const send = reply({ ok: true, result: { id: 'M1' } });
-    const r = await post({ image: jpeg(), text: '472 XP' }, { send: send as unknown as typeof fetch });
-    expect(r.status).toBe(200);
-    expect(r.body.msg).toBe('M1');
-    expect(r.body.page).toMatch(/^https:\/\/ilova\.uz\/share\/[a-f0-9]{24}$/);
-    const [url, init] = send.mock.calls[0] as [string, { body: string }];
-    expect(url).toBe('https://api.telegram.org/botT/savePreparedInlineMessage');
-    const b = JSON.parse(init.body);
-    expect(b.user_id).toBe(12345);
-    expect(b.result).toMatchObject({ type: 'photo', photo_url: `${r.body.page}.jpg`, caption: '472 XP' });
-    expect(b.result.reply_markup.inline_keyboard[0][0].url).toBe('https://t.me/ilova_bot');
+describe('share card', () => {
+  it('keeps the picture for Telegram, prepares the message for that user and serves it back', async () => {
+    const s = setup();
+    const r = await s.post({ initData: 'imzo', image: jpeg, text: 'Salom', link: 'https://t.me/bot?start=do_ABC', w: 1080, h: 1350 });
+    const b = r.body as { url: string; msg: string };
+    expect(b.msg).toBe('prep1');
+    const [method, body] = s.telegram.mock.calls[0] as unknown as [string, { user_id: number; result: Record<string, unknown> }];
+    expect(method).toBe('savePreparedInlineMessage');
+    expect(body.user_id).toBe(77);
+    expect(body.result).toMatchObject({ type: 'photo', photo_url: b.url, caption: 'Salom', photo_width: 1080, reply_markup: { inline_keyboard: [[{ text: 'Ochish', url: 'https://t.me/bot?start=do_ABC' }]] } });
+    const g = s.get(b.url);
+    expect([g.status, g.head['content-type'], g.head['content-disposition']]).toEqual([200, 'image/jpeg', undefined]);
+    expect(s.get(`${b.url}&d=1`).head['content-disposition']).toContain('attachment');
+    s.tick(SHARE_TTL + 1);
+    expect(s.get(b.url).status).toBe(404);
   });
-
-  it("Telegram rad etsa ham sahifa havolasi qaytadi", async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const r = await post({ image: jpeg(), text: '' }, { send: reply({ ok: false, description: 'USER_ID_INVALID' }) as unknown as typeof fetch });
-    expect(r.status).toBe(200);
-    expect(r.body).toMatchObject({ msg: null });
-    expect(r.body.page).toBeTruthy();
+  it('still returns the picture link when the bot cannot prepare a message', async () => {
+    const s = setup({ telegram: async () => { throw new Error('x'); } });
+    expect((await s.post({ initData: 'imzo', image: jpeg })).body).toMatchObject({ msg: null });
   });
-
-  it('begona, kirmagan va limitdan oshgan so‘rov rad etiladi', async () => {
-    const b = { image: jpeg() };
-    expect((await post(b, { originOk: () => false })).status).toBe(403);
-    expect((await post(b, { tgUser: () => null })).status).toBe(401);
-    expect((await post(b, { limited: () => 'sekinroq' })).status).toBe(429);
-  });
-
-  it('faqat JPEG va belgilangan hajm qabul qilinadi', async () => {
-    expect(saveShare(Buffer.from('<svg onload=alert(1)>'.padEnd(300)).toString('base64'))).toBeNull();
-    expect(saveShare(jpeg(MAX_IMAGE))).toBeNull();
-    expect(saveShare(42)).toBeNull();
-    expect((await post({})).status).toBe(400);
-  });
-
-  it('rasm va sahifa beriladi, begona yo‘l emas', () => {
-    const id = saveShare(jpeg())!;
-    const o = { origin: 'https://ilova.uz', app: 'Ilova', bot: 'ilova_bot' };
-    expect(shareFile(`/share/${id}.jpg`, o)?.type).toBe('image/jpeg');
-    expect(String(shareFile(`/share/${id}`, o)?.body)).toContain(`og:image" content="https://ilova.uz/share/${id}.jpg"`);
-    expect(shareFile('/share/../salut.db', o)).toBeNull();
-    expect(shareFile(`/share/${'0'.repeat(24)}.jpg`, o)).toBeNull();
-    expect(readShare('../../etc/passwd')).toBeNull();
-  });
-
-  it('30 kundan eski rasm tozalanadi, yangisi qoladi', () => {
-    const old = saveShare(jpeg())!, fresh = saveShare(jpeg())!;
-    const t = Date.now() / 1000 - 31 * 86_400;
-    utimesSync(join(dir, 'share', `${old}.jpg`), t, t);
-    sweepShares();
-    expect(readdirSync(join(dir, 'share'))).toEqual([`${fresh}.jpg`]);
+  it('refuses strangers, anything that is not a JPEG and foreign links', async () => {
+    const s = setup();
+    expect((await s.post({ initData: 'soxta', image: jpeg })).status).toBe(401);
+    expect((await s.post({ initData: 'imzo', image: Buffer.from('<svg onload=1>'.repeat(60)).toString('base64') })).status).toBe(400);
+    expect(jpegOf('A'.repeat(2_000_000))).toBeNull();
+    expect(linkOf('https://evil.example/x', 'app.example.uz')).toBeNull();
+    expect(linkOf('javascript:alert(1)', 'app.example.uz')).toBeNull();
+    expect(linkOf('https://app.example.uz/?do=AB', 'app.example.uz')).toBe('https://app.example.uz/?do=AB');
   });
 });

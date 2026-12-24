@@ -1,6 +1,5 @@
 // Do'stlar: server bilan aloqa, taklif havolasi va umumiy holat (seriya oynasi, yuqori panel nuqtasi).
 import { useSyncExternalStore } from 'react';
-import { chatLink, openTgLink } from './share';
 
 export interface Friend { id: number; name: string; avatar: string; streak: number; best: number; today: boolean; together: number; needsHelp: boolean; called: boolean; gifted: boolean }
 export interface FriendsData { code: string; bot: string | null; max: number; cost: number; friends: Friend[]; gifts: { id: number; name: string }[]; calls: { id: number; name: string }[] }
@@ -56,14 +55,6 @@ export const cleanCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g
 /** Bot bo'lsa — bot havolasi (ilova Telegram ichida, hisob bilan ochiladi), aks holda sayt havolasi. */
 export const inviteLink = (d: Pick<FriendsData, 'code' | 'bot'>, origin = location.origin + location.pathname): string =>
   d.bot ? `https://t.me/${d.bot}?start=do_${d.code}` : `${origin.replace(/\/$/, '')}/?do=${d.code}`;
-
-/** Ulashish: Telegram ichida — chat tanlash oynasi, telefonda — tizim oynasi, aks holda Telegram'ning ulashish sahifasi. */
-export async function shareInvite(d: Pick<FriendsData, 'code' | 'bot'>, text: string): Promise<void> {
-  const url = inviteLink(d);
-  if (openTgLink(chatLink(url, text))) return;
-  if (navigator.share) return navigator.share({ text, url }).catch(() => undefined);
-  window.open(chatLink(url, text), '_blank', 'noopener');
-}
 
 const INVITE = 'friends.invite';
 /** Havola bilan kelgan taklif (?do=KOD) yoki «do'stlar» oynasi (?friends=1): manzil tozalanadi, kod kirish tugaguncha saqlanadi. */

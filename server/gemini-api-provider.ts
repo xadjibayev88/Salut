@@ -87,6 +87,7 @@ function promptBody(prompt: AiPrompt): Record<string, unknown> {
 const AUDIO_MIME = /^audio\/(webm|ogg|mp4|mpeg|wav|x-wav|aac|flac|mp3)$/;
 
 export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchImpl: typeof fetch): AiProvider {
+  let styleRejected = false;
   /**
    * Attempt plan for the free tier: primary model; if it was only overloaded (503) or too slow, the primary
    * once more after a short pause; then each fallback. Every attempt has its own time limit so one hung call
@@ -223,13 +224,23 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
     async synthesize(request: SynthesisRequest, signal?: AbortSignal): Promise<SynthesisResult> {
       if (typeof request?.text !== 'string' || !request.text.trim()) throw new AiProviderError('provider_unavailable');
       const spoken = config.style ? `${config.style}\n\n${request.text}` : request.text;
-      const response = await post(config.ttsModels, GEMINI_API_TTS_MODELS, {
-        contents: [{ role: 'user', parts: [{ text: spoken }] }],
+      const speak = (style?: string) => post(config.ttsModels, GEMINI_API_TTS_MODELS, {
+        // Ohang matnga qo'shilmaydi (Gemini 3.8 TTS matnni so'zma-so'z o'qiydi) — alohida `speechMetadata.style` maydonida.
+        contents: [{ role: 'user', parts: [{ text: spoken, ...(style ? { speechMetadata: { style } } : {}) }] }],
         generationConfig: {
           responseModalities: ['AUDIO'],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: config.voice } } },
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: request.voice ?? config.voice } } },
         },
       }, signal, config.ttsAttemptMs ?? TTS_ATTEMPT_MS);
+      let response: unknown;
+      try {
+        response = await speak(styleRejected ? undefined : request.style);
+      } catch (error) {
+        // Model ohang maydonini tanimasa — ovoz baribir chiqsin: ohangsiz bir marta qayta so'raymiz.
+        if (!request.style || styleRejected || !(error instanceof AiProviderError) || error.status !== 400) throw error;
+        styleRejected = true;
+        response = await speak();
+      }
       const inline = candidateParts(response).map((part) => part.inlineData).find(isRecord);
       const mimeType = typeof inline?.mimeType === 'string' ? inline.mimeType : '';
       const data = typeof inline?.data === 'string' ? inline.data : '';

@@ -12,6 +12,7 @@ import { openAtTop } from './engine/scrollTop';
 import { PaneGuard } from './components/Empty';
 import { StreakSheet, WeekRecapScene } from './components/StreakSheet';
 import { StreakWatcher } from './components/StreakScenes';
+import { ShareHost } from './components/ShareSheet';
 import { useFriends } from './engine/friends';
 import { YearStory } from './components/YearStory';
 import { markYearSeen, yearReview, yearUnseen } from './engine/year';
@@ -471,6 +472,7 @@ export function App() {
           </div>
         </div>
       )}
+      <SafeMount><ShareHost /></SafeMount>
       <SafeMount><StreakWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} onStudy={() => go('learn')} /></SafeMount>
       <SafeMount><RecapWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
       <SafeMount><LevelWatcher hold={tab === 'tutor' || !!blocked || aiConsentOpen || finding} /></SafeMount>

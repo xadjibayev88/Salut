@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { acceptGift, canEarnBack, clubTierOf, FREEZE_COST, freezeSlots } from '../engine/game';
-import { clearInvite, cleanCode, friendAct, inviteLink, loadFriends, peekFriend, pendingInvite, shareInvite, useFriends, type Friend } from '../engine/friends';
+import { clearInvite, cleanCode, friendAct, inviteLink, loadFriends, peekFriend, pendingInvite, useFriends, type Friend } from '../engine/friends';
 import { haptic } from '../engine/haptic';
+import { copyText, shareText } from '../engine/share';
 import { translateText } from '../i18n';
 import { useStore } from '../state/store';
 import { AuthScreen } from '../screens/Auth';
@@ -28,10 +29,10 @@ function Invite({ onNote }: { onNote: (t: string) => void }) {
   if (!data) return null;
   const share = () => {
     haptic('light');
-    void shareInvite(data, translateText('Til o‘rganyapman. Keling, birga o‘qiymiz: ikkalamiz ham har kuni dars qilsak, umumiy seriyamiz o‘sadi.') ?? 'Til o‘rganyapman. Keling, birga o‘qiymiz: ikkalamiz ham har kuni dars qilsak, umumiy seriyamiz o‘sadi.');
+    void shareText(translateText('Til o‘rganyapman. Keling, birga o‘qiymiz: ikkalamiz ham har kuni dars qilsak, umumiy seriyamiz o‘sadi.') ?? 'Til o‘rganyapman. Keling, birga o‘qiymiz: ikkalamiz ham har kuni dars qilsak, umumiy seriyamiz o‘sadi.', inviteLink(data)).then((r) => { if (r === 'copied') onNote('Havola nusxalandi'); });
   };
   const copy = async () => {
-    const ok = await navigator.clipboard?.writeText(inviteLink(data)).then(() => true, () => false);
+    const ok = await copyText(inviteLink(data));
     haptic(ok ? 'success' : 'light');
     onNote(ok ? 'Havola nusxalandi' : 'Nusxalab bo‘lmadi. Kodni o‘zingiz yozib yuboring.');
   };

@@ -1,9 +1,8 @@
 // "Biz haqimizda": ilova haqida, ijtimoiy tarmoqlar va do'stlarga ulashish.
-import { appLink, chatLink, openTgLink, shareLink } from '../engine/share';
-import { inTelegramWebView } from '../engine/telegram';
-import { translateText } from '../i18n';
 import { VideoShelf } from '../components/VideoShelf';
 import { useState } from 'react';
+import { appLink, shareInTelegram, shareText } from '../engine/share';
+import { translateText } from '../i18n';
 import { Ic, type IconName } from '../components/Icons';
 import { Mascot } from '../components/Mascot';
 
@@ -21,9 +20,10 @@ export function About() {
   const url = cfg.shareUrl?.trim() || `${location.origin}${location.pathname}`;
   const [copied, setCopied] = useState(false);
 
-  // Telegram ichida do'stga bot havolasi boradi (ilova o'sha yerda ochiladi), boshqa joyda — sayt.
   const share = async () => {
-    if ((await shareLink(translateText(SHARE_TEXT) ?? SHARE_TEXT, inTelegramWebView() ? appLink() : url)) !== 'copied') return;
+    const r = await shareText(translateText(SHARE_TEXT) ?? SHARE_TEXT, await appLink());
+    if (r === 'failed') window.prompt('Havolani nusxalang:', url);
+    if (r !== 'copied') return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -58,9 +58,9 @@ export function About() {
       <button type="button" className="btn btn-primary btn-lg share-btn" onClick={share}>
         <Ic name={copied ? 'check' : 'share'} size={20} /> {copied ? 'Havola nusxalandi' : "Ilovani do'stlarga ulashish"}
       </button>
-      <a className="btn btn-ghost btn-lg share-tg" href={chatLink(url, SHARE_TEXT)} onClick={(e) => { if (openTgLink(chatLink(appLink(), translateText(SHARE_TEXT) ?? SHARE_TEXT))) e.preventDefault(); }} target="_blank" rel="noreferrer">
+      <button type="button" className="btn btn-ghost btn-lg share-tg" onClick={() => void appLink().then((l) => shareInTelegram(translateText(SHARE_TEXT) ?? SHARE_TEXT, l))}>
         <Ic name="send" size={20} /> Telegram'da ulashish
-      </a>
+      </button>
 
       {links.length > 0 && (
         <section className="about-links">

@@ -105,6 +105,23 @@ describe('key problem alerts', () => {
     expect(onKeyProblem).not.toHaveBeenCalled();
   });
 
+  it('sends the persona voice and keeps the tone out of the spoken text', async () => {
+    const wav = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(60)]).toString('base64');
+    const ok = () => json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: wav } }] } }] });
+    const { p, fetchImpl } = provider([ok()]);
+    await p.synthesize({ text: 'Salom!', voice: 'Charon', style: 'low and serious' });
+    const body = JSON.parse(String((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.contents[0].parts[0]).toEqual({ text: 'Salom!', speechMetadata: { style: 'low and serious' } });
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe('Charon');
+
+    // Model maydonni tanimasa — ohangsiz qayta so'raladi va keyingi gaplarda umuman yuborilmaydi.
+    const b = provider([json({ error: { message: 'Unknown name' } }, 400), ok(), ok()]);
+    await b.p.synthesize({ text: 'Bir', style: 'soft' });
+    await b.p.synthesize({ text: 'Ikki', style: 'soft' });
+    const sent = b.fetchImpl.mock.calls.map((c) => JSON.parse(String((c as unknown as [string, RequestInit])[1].body)).contents[0].parts[0]);
+    expect(sent).toEqual([{ text: 'Bir', speechMetadata: { style: 'soft' } }, { text: 'Bir' }, { text: 'Ikki' }]);
+  });
+
   it('reports a rejected key', async () => {
     const onKeyProblem = vi.fn();
     const { p } = provider([json({ error: { status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } }, 400)], { onKeyProblem });

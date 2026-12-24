@@ -28,8 +28,10 @@
 @import './reward.css';
 @import './streak.css';
 @import './year.css';
+@import './share.css';
 @import './settings.css';
 @import './gift.css';
 @import './pin.css';
+@import './call.css';
 @import './motion.css';
 @import '../reduce-motion.css';

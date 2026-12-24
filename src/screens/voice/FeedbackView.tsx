@@ -1,10 +1,11 @@
-// Suhbat tahlili: hisoblagichlar, rekordlar, kuchli/zaif tomonlar va yangi so'zlarni lug'atga qo'shish.
+// Suhbat tahlili: ravonlik (ovozdan o'lchangan), baholar, aniq tuzatishlar, yangi so'zlar va keyingi savollar.
 import { useEffect, useState } from 'react';
 import { Ic } from '../../components/Icons';
 import { SaveMark } from '../../components/Micro';
 import { compareStats, loadHistory, saveSession, type Feedback, type SessionRecord } from '../../engine/voice/prefs';
 import { aiSpeak } from '../../engine/voice/aiSpeak';
 import { useStore } from '../../state/store';
+import { fluencyScore, speechReport } from '../../engine/voice/fluency';
 import { KruaLive } from '../../components/KruaLive';
 import type { ExplainLang } from '../../data/characters';
 
@@ -13,7 +14,7 @@ const mmss = (ms: number) => {
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)} daq ${s % 60} s`;
 };
 
-export function FeedbackView({ record, lang, onBack, onAgain, onExam }: { record: SessionRecord; lang: ExplainLang; onBack: () => void; onAgain: () => void; onExam: () => void }) {
+export function FeedbackView({ record, lang, onRemember, onBack, onAgain, onExam }: { record: SessionRecord; lang: ExplainLang; onRemember?: () => void; onBack: () => void; onAgain: () => void; onExam: () => void }) {
   const { state, update } = useStore();
   const tooShort = record.turns.filter((t) => t.role === 'user').length < 2 || record.stats.words < 6;
   const [fb, setFb] = useState<Feedback | null | undefined>(record.feedback ?? undefined);
@@ -55,12 +56,22 @@ export function FeedbackView({ record, lang, onBack, onAgain, onExam }: { record
     update((s) => (s.customWords.some((x) => x.fr.toLowerCase() === w.fr.toLowerCase()) ? s : { ...s, customWords: [...s.customWords, { ...w, addedAt: Date.now() }].slice(-300) }));
   const removeWord = (fr: string) => update((s) => ({ ...s, customWords: s.customWords.filter((x) => x.fr.toLowerCase() !== fr.toLowerCase()) }));
 
-  const counters = [
-    { key: 'words', v: String(record.stats.words), l: "so'z", c: cmp.words },
-    { key: 'sentences', v: String(record.stats.sentences), l: 'gap', c: cmp.sentences },
-    { key: 'speaking', v: mmss(record.speakingMs), l: 'gapirish vaqti', c: cmp.speaking },
-    { key: 'unique', v: String(record.stats.unique), l: "turli so'zlar", c: cmp.unique },
-  ];
+  const said = record.turns.filter((t) => t.role === 'user').map((t) => t.text);
+  // Ovozdan o'lchov bo'lmasa (eski yozuv), tezlik va pauzalar umuman ko'rsatilmaydi.
+  const speech = record.numbers ? speechReport(said, record.numbers, lang) : null;
+  const fluency = speech && !tooShort ? fluencyScore(speech, said.length) : null;
+  const marks = [
+    { l: 'Ravonlik', v: fluency },
+    { l: 'Grammatika', v: fb?.scores?.grammar ?? null },
+    { l: "So'z boyligi", v: fb?.scores?.vocabulary ?? null },
+    { l: 'Muloqot', v: fb?.scores?.interaction ?? null },
+  ].filter((m): m is { l: string; v: number } => m.v !== null);
+  const facts = [
+    { v: mmss(speech?.talkMs || record.speakingMs), l: 'gapirish vaqti', c: cmp.speaking },
+    { v: String(record.stats.words), l: "aytilgan so'z", c: cmp.words },
+    ...(speech?.pace ? [{ v: String(speech.pace), l: "so'z daqiqasiga" }] : [{ v: String(record.stats.sentences), l: 'aytilgan gap', c: cmp.sentences }]),
+    ...(speech ? [{ v: String(speech.pauses), l: 'uzun pauza' }, { v: String(speech.fillers), l: "«eee» kabi so'z" }, { v: mmss(speech.streakMs), l: "to'xtamay gapirish" }] : [{ v: String(record.stats.unique), l: "turli so'zlar", c: cmp.unique }]),
+  ] as { v: string; l: string; c?: { record: boolean; up: boolean } }[];
 
   return (
     <div className="page feedback-page">
@@ -71,7 +82,7 @@ export function FeedbackView({ record, lang, onBack, onAgain, onExam }: { record
             face: tooShort ? 'supportive' : fb ? 'proud' : failed ? 'confused' : 'curious',
             ...(fb === undefined && !tooShort && !failed ? { ornament: 'thought_dots' as const } : {}),
           }}
-          size={130}
+          size={108}
         />
         <div>
           <h1 className="page-title">Suhbat tahlili</h1>
@@ -79,12 +90,24 @@ export function FeedbackView({ record, lang, onBack, onAgain, onExam }: { record
         </div>
       </div>
 
-      <div className="fb-counters">
-        {counters.map((c) => (
-          <div key={c.key} className="fb-counter">
+      {marks.length > 0 && (
+        <section className="fv-marks">
+          <div className="fv-marks-h"><h3>Baholar</h3>{fb?.level && <span>≈ {fb.level}</span>}</div>
+          {marks.map((m) => (
+            <div key={m.l} className="fv-mark">
+              <span>{m.l}</span><b>{m.v}</b>
+              <i role="progressbar" aria-valuenow={m.v} aria-valuemin={0} aria-valuemax={100} aria-label={m.l}><u style={{ transform: `scaleX(${m.v / 100})` }} /></i>
+            </div>
+          ))}
+          <small>{fb?.scores ? "Ravonlik ovozingizdan o'lchangan. Qolgan baholar va daraja — suhbat matni bo'yicha taxminiy." : "Ravonlik ovozingizdan o'lchangan: pauza, to'ldiruvchi so'z va uzluksiz gapirish."}</small>
+        </section>
+      )}
+      <div className="fv-facts">
+        {facts.map((c) => (
+          <div key={c.l}>
             <b>{c.v}</b>
             <small>{c.l}</small>
-            {c.c.record ? <span className="badge gold">Shaxsiy rekord!</span> : c.c.up ? <span className="badge">O'tgan safardan yaxshiroq</span> : null}
+            {c.c?.record ? <em>Rekord!</em> : c.c?.up ? <em className="up">Yaxshiroq</em> : null}
           </div>
         ))}
       </div>
@@ -125,24 +148,20 @@ export function FeedbackView({ record, lang, onBack, onAgain, onExam }: { record
           )}
           {fb.growth.length > 0 && (
             <div className="fb-card grow">
-              <h3><Ic name="target" size={20} /> Rivojlantirish kerak</h3>
-              <ul>
+              <h3><Ic name="target" size={20} /> Tuzatishlar</h3>
+              <ol className="fv-fixes">
                 {fb.growth.map((g) => (
                   <li key={g.text}>
-                    {g.text}
-                    {g.example && (
-                      <div className="fb-fix">
-                        <s>{g.example}</s>
-                        {g.better && (
-                          <button type="button" className="fr-chip" onClick={() => aiSpeak([g.better])}>
-                            {g.better} <span className="fr-chip-icon"><Ic name="speaker" size={14} /></span>
-                          </button>
-                        )}
-                      </div>
+                    {g.example && <s data-no-i18n>{g.example}</s>}
+                    {g.better && (
+                      <button type="button" onClick={() => aiSpeak([g.better])} aria-label="Eshitish">
+                        <span data-no-i18n>{g.better}</span> <Ic name="speaker" size={16} />
+                      </button>
                     )}
+                    <p>{g.text}</p>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           )}
           {fb.words.length > 0 && (
@@ -161,11 +180,28 @@ export function FeedbackView({ record, lang, onBack, onAgain, onExam }: { record
               </div>
             </div>
           )}
+          {!!fb.next?.length && (
+            <div className="fb-card">
+              <h3><Ic name="chat" size={20} /> Endi shularga javob bering</h3>
+              <div className="fv-next">
+                {fb.next.map((q) => (
+                  <button key={q.fr} type="button" onClick={() => aiSpeak([q.fr])}>
+                    <Ic name="speaker" size={18} /><span><b data-no-i18n>{q.fr}</b><small>{q.uz}</small></span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
 
+      {onRemember && (
+        <button type="button" className="exam-nudge" onClick={onRemember}>
+          <Ic name="brain" size={22} /> <span>Vivi shu suhbatni eslab qolsinmi? Nimani saqlashini o'zingiz tasdiqlaysiz</span> <Ic name="arrow" size={18} />
+        </button>
+      )}
       <button type="button" className="exam-nudge" onClick={onExam}>
-        Aniq bahoni bilmoqchimisiz? DELF A1 og'zaki mashqini sinab ko'ring →
+        <Ic name="medal" size={22} /> <span>Aniq bahoni bilmoqchimisiz? DELF og'zaki mashqini sinab ko'ring</span> <Ic name="arrow" size={18} />
       </button>
       <div className="fb-actions">
         <button type="button" className="btn btn-primary btn-lg" onClick={onAgain}>

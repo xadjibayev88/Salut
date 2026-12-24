@@ -8,7 +8,7 @@ export type IconName =
   | 'warning' | 'info' | 'star' | 'trophy' | 'wheel' | 'arrow' | 'back' | 'gift' | 'target' | 'brain' | 'globe'
   | 'sparkle' | 'crown' | 'medal' | 'calendar' | 'logout' | 'user' | 'card' | 'receipt' | 'palette' | 'sun'
   | 'moon' | 'headphones' | 'pencil' | 'refresh' | 'mute' | 'history' | 'bolt' | 'heart' | 'flame' | 'puzzle'
-  | 'shield' | 'bell' | 'clock' | 'film' | 'leaf' | 'compass' | 'letters' | 'search' | 'plus' | 'copy' | 'stop' | 'send' | 'thumbUp' | 'thumbDown' | 'download' | 'hanger' | 'chart' | 'menu' | 'share' | 'mail';
+  | 'shield' | 'bell' | 'clock' | 'film' | 'leaf' | 'compass' | 'letters' | 'search' | 'plus' | 'copy' | 'stop' | 'send' | 'thumbUp' | 'thumbDown' | 'download' | 'hanger' | 'chart' | 'menu' | 'share' | 'story' | 'mail';
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 const C = 'url(#ic-candy)';
@@ -27,6 +27,7 @@ const P: Record<IconName, ReactNode> = {
   hanger: <path d="M12 9.500V8.700a2 2 0 1 0-2-2M12 9.500l8 5.500a1.700 1.700 0 0 1-1 3H5a1.700 1.700 0 0 1-1-3z" fill={C} stroke="currentColor" strokeWidth={1.800} strokeLinejoin="round" strokeLinecap="round" />,
   chart: <path d="M5 19.500v-6M12 19.500v-15M19 19.500v-10" {...S} strokeWidth={3} />,
   menu: <path d="M5 7.500h14M5 12h14M5 16.500h9" {...S} strokeWidth={2.200} />,
+  story: <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="8.6" strokeDasharray="6.2 3.6" /><path d="M12 8.6v6.8M8.6 12h6.8" /></g>,
   share: <path d="M12 14.500V4M8 7.500L12 3.500l4 4M6 11.500v6.500a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6.500" {...S} />,
   mail: (<><rect x="3.500" y="5.500" width="17" height="13" rx="3" fill={C} stroke="currentColor" strokeWidth={1.800} /><path d="M4.500 8l7.500 5.500L19.500 8" {...S} /></>),
   close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" {...S} strokeWidth={2.4} />,

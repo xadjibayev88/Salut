@@ -113,6 +113,13 @@ export const AI_SCOPE_OPTIONS: readonly {
   },
 ];
 
+/** AI so'rovi rozilik yo'qligi uchun rad etilsa — rozilik oynasini ochadi (App.tsx tinglaydi). */
+export function askForAiConsent(code: string | undefined): boolean {
+  if (code !== 'ai_consent_required') return false;
+  if (typeof window !== 'undefined') window.dispatchEvent?.(new CustomEvent('ai-consent-needed'));
+  return true;
+}
+
 export async function loadAiConsent(): Promise<{ ok: boolean; status: number; body: AiConsentResponse }> {
   return accountApi<AiConsentResponse>('ai/consent');
 }

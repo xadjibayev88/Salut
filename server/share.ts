@@ -1,117 +1,107 @@
-// Natija rasmini ulashish. Telegram ichidagi brauzer (WebView) na navigator.share, na fayl yuklashni biladi, shuning uchun
-// rasm serverga vaqtincha qo'yiladi va bot «tayyor xabar» yasaydi (Bot API 8.0): ilova Telegram'ning chat tanlash oynasini ochadi.
+// Ulashish (Telegram ichida): ilova chizgan rasm vaqtincha shu yerda turadi, chunki Telegram uni faqat ochiq havoladan oladi —
+// chatga yuborish (savePreparedInlineMessage), hikoya va «saqlash» oynasi uchun. Bu nusxa xotirada ikki soat turadi; ochiq sahifa — share-page.ts.
+// So'rov kimdan kelgani Telegram imzosi (initData) bilan tekshiriladi.
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { join, resolve } from 'node:path';
-import { db } from './db.ts';
 
-export const MAX_IMAGE = 900 * 1024;
-const MAX_BODY = Math.ceil(MAX_IMAGE * 1.4) + 4096; // base64 va matn bilan
-const KEEP_MS = 30 * 86_400_000;
-const MAX_FILES = 1500;
-const dir = () => join(resolve(process.env.SALUT_DATA_DIR ?? 'data'), 'share');
+export const SHARE_TTL = 2 * 60 * 60_000;
+export const SHARE_MAX_BYTES = 900 * 1024;
+const MAX_ITEMS = 60;
+const ID = /^[a-f0-9]{32}$/;
 
-/** Faqat shu fayl yaratgan vaqtinchalik rasmlar tozalanadi: 30 kundan eski yoki eng yangi 1500 tadan ortig'i. */
-export function sweepShares(now = Date.now()): void {
-  const files = readdirSync(dir()).filter((f) => /^[a-f0-9]{24}\.jpg$/.test(f)).map((f) => ({ f, t: statSync(join(dir(), f)).mtimeMs })).sort((a, b) => b.t - a.t);
-  files.forEach(({ f, t }, i) => { if (i >= MAX_FILES || now - t > KEEP_MS) unlinkSync(join(dir(), f)); });
+interface Deps {
+  json: (res: ServerResponse, status: number, body: unknown) => void;
+  readBody: (req: IncomingMessage, max?: number) => Promise<unknown>;
+  originOk: (req: IncomingMessage) => boolean;
+  limited: (req: IncomingMessage) => string | null;
+  /** Imzoni tekshiradi; noto'g'ri bo'lsa — null. */
+  telegramUser: (initData: string) => { id: string } | null;
+  /** Bot API chaqiruvi. */
+  telegram: (method: string, body: Record<string, unknown>) => Promise<unknown>;
+  /** Rasmli ochiq sahifa; saqlab bo'lmasa — null. */
+  page?: (data: Buffer, host: string) => string | null;
+  fileName: string;
+  button: string;
+  now?: () => number;
 }
 
-export function saveShare(image: unknown): string | null {
-  if (typeof image !== 'string' || image.length > MAX_BODY) return null;
-  const buf = Buffer.from(image, 'base64');
-  if (buf.length < 100 || buf.length > MAX_IMAGE || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return null; // faqat JPEG
-  mkdirSync(dir(), { recursive: true });
-  const id = randomBytes(12).toString('hex');
-  writeFileSync(join(dir(), `${id}.jpg`), buf);
-  sweepShares();
-  return id;
+type Route = (req: IncomingMessage, res: ServerResponse) => void | Promise<void>;
+interface Item { data: Buffer; until: number }
+
+/** base64 → JPEG; boshqa narsa yoki juda katta fayl o'tmaydi. */
+export function jpegOf(raw: unknown): Buffer | null {
+  if (typeof raw !== 'string' || raw.length > SHARE_MAX_BYTES * 1.4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(raw)) return null;
+  const b = Buffer.from(raw, 'base64');
+  const ok = b.length > 500 && b.length <= SHARE_MAX_BYTES && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff && b[b.length - 2] === 0xff && b[b.length - 1] === 0xd9;
+  return ok ? b : null;
 }
 
-export function readShare(id: string): Buffer | null {
-  if (!/^[a-f0-9]{24}$/.test(id)) return null;
+const HOST = /^[a-z0-9.-]+(:\d{2,5})?$/i;
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B-\u001F]/g, '').trim().slice(0, max) : '');
+/** Havola faqat shu sayt yoki t.me bo'lishi mumkin. */
+export function linkOf(raw: unknown, host: string): string | null {
   try {
-    return readFileSync(join(dir(), `${id}.jpg`));
+    const u = new URL(text(raw, 300));
+    return u.protocol === 'https:' && (u.host === host || u.host === 't.me') ? u.href : null;
   } catch {
     return null;
   }
 }
 
-const tgChat = (uid: string) => (db().prepare("SELECT subject FROM identities WHERE provider = 'telegram' AND user_id = ? LIMIT 1").get(uid) as { subject: string } | undefined)?.subject ?? null;
-
-/** Tayyor xabar: rasm + ilovani ochadigan tugma. Foydalanuvchining o'zi chat tanlab yuboradi; bot hech kimga yozmaydi. */
-export async function prepareMessage(o: { token: string; chat: string; photo: string; caption: string; app: string; bot: string }, send: typeof fetch = fetch): Promise<string | null> {
-  if (!/^\d{3,20}$/.test(o.chat) || !o.photo.startsWith('https://')) return null;
-  try {
-    const r = await send(`https://api.telegram.org/bot${o.token}/savePreparedInlineMessage`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({
-        user_id: Number(o.chat), allow_user_chats: true, allow_group_chats: true, allow_channel_chats: true,
-        result: {
-          type: 'photo', id: 'natija', photo_url: o.photo, thumbnail_url: o.photo, caption: o.caption,
-          reply_markup: { inline_keyboard: [[{ text: o.app, url: `https://t.me/${o.bot}` }]] },
-        },
-      }),
-    });
-    const j = (await r.json()) as { ok?: boolean; result?: { id?: string }; description?: string };
-    if (!j.ok) console.error('ulashish:', j.description);
-    return j.ok ? j.result?.id ?? null : null;
-  } catch (e) {
-    console.error('ulashish:', e instanceof Error ? e.name : 'xato');
-    return null;
-  }
-}
-
-interface Deps {
-  app: string;
-  json: (res: ServerResponse, status: number, body: unknown) => void;
-  readBody: (req: IncomingMessage, max: number) => Promise<unknown>;
-  userOf: (req: IncomingMessage) => string | null;
-  originOk: (req: IncomingMessage) => boolean;
-  limited: (req: IncomingMessage) => string | null;
-  /** Telegram initData sarlavhasidan foydalanuvchi ID'si (imzosi tekshirilgan) yoki null. */
-  tgUser: (req: IncomingMessage) => string | null;
-  origin: (req: IncomingMessage) => string;
-  token: () => string;
-  botName: () => string | null;
-  send?: typeof fetch;
-}
-
-/** POST /api/share {image: base64 JPEG, text} → {page, msg}: page — oldindan ko'rinishli sahifa, msg — Telegram tayyor xabari. */
-export function shareRoute(d: Deps): Record<string, (req: IncomingMessage, res: ServerResponse) => Promise<void>> {
-  const post = async (req: IncomingMessage, res: ServerResponse) => {
-    if (!d.originOk(req)) return d.json(res, 403, { message: 'Ruxsat etilmagan manba' });
-    const uid = d.userOf(req);
-    const chat = d.tgUser(req) ?? (uid ? tgChat(uid) : null);
-    if (!uid && !chat) return d.json(res, 401, { message: 'Avval hisobga kiring' });
-    const limited = d.limited(req);
-    if (limited) return d.json(res, 429, { message: limited });
-    const b = ((await d.readBody(req, MAX_BODY).catch(() => null)) ?? {}) as { image?: unknown; text?: unknown };
-    const id = saveShare(b.image);
-    if (!id) return d.json(res, 400, { message: "Rasm noto'g'ri" });
-    const page = `${d.origin(req)}/share/${id}`;
-    const bot = d.botName(), token = d.token();
-    const caption = typeof b.text === 'string' ? b.text.slice(0, 300) : '';
-    const msg = bot && token && chat ? await prepareMessage({ token, chat, photo: `${page}.jpg`, caption, app: d.app, bot }, d.send) : null;
-    d.json(res, 200, { page, msg });
+export function shareRoutes(d: Deps): Record<string, Route> {
+  const now = d.now ?? Date.now;
+  const items = new Map<string, Item>();
+  const sweep = () => {
+    for (const [k, v] of items) if (v.until < now() || items.size > MAX_ITEMS) items.delete(k);
   };
-  return { 'POST /api/share': post };
-}
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-
-/** GET /share/<id>.jpg — rasm; GET /share/<id> — havola yuborilganda Telegram oldindan ko'rsatadigan sahifa. */
-export function shareFile(path: string, o: { origin: string; app: string; bot: string | null }): { type: string; body: Buffer | string } | null {
-  const m = /^\/share\/([a-f0-9]{24})(\.jpg)?$/.exec(path);
-  const img = m && readShare(m[1]);
-  if (!m || !img) return null;
-  if (m[2]) return { type: 'image/jpeg', body: img };
-  const src = `${o.origin}/share/${m[1]}.jpg`, app = esc(o.app), to = o.bot ? `https://t.me/${o.bot}` : o.origin;
   return {
-    type: 'text/html; charset=utf-8',
-    body: `<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${app}</title><meta property="og:title" content="${app}"><meta property="og:image" content="${esc(src)}"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1350"><meta name="twitter:card" content="summary_large_image"><style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:20px;background:#0B0D24;font:700 17px system-ui,sans-serif}img{width:min(88vw,400px);border-radius:28px}a{padding:16px 34px;border-radius:99px;background:#fff;color:#14162E;text-decoration:none}</style><img src="${esc(src)}" alt="${app}"><a href="${esc(to)}">${app}</a></html>`,
+    'POST /api/share': async (req, res) => {
+      if (!d.originOk(req)) return d.json(res, 403, { message: 'Ruxsat etilmagan manba' });
+      const limited = d.limited(req);
+      if (limited) return d.json(res, 429, { message: limited });
+      const b = (await d.readBody(req, SHARE_MAX_BYTES * 1.5).catch(() => null)) as Record<string, unknown> | null;
+      // Yangilanishdan oldin ochilgan ilova imzoni sarlavhada yuboradi.
+      const init = b && typeof b.initData === 'string' ? b.initData : String(req.headers['x-tg-init'] ?? '');
+      const user = init ? d.telegramUser(init.slice(0, 8192)) : null;
+      if (!b || !user) return d.json(res, 401, { message: 'Telegram orqali oching' });
+      const data = jpegOf(b.image);
+      const host = String(req.headers.host ?? '');
+      if (!data || !HOST.test(host)) return d.json(res, 400, { message: "Rasm noto'g'ri" });
+      const id = randomBytes(16).toString('hex');
+      items.set(id, { data, until: now() + SHARE_TTL });
+      sweep();
+      const url = `https://${host}/api/share/card.jpg?id=${id}`;
+      const link = linkOf(b.link, host);
+      // Tayyor xabar bo'lmasa ham (eski bot sozlamasi) rasm havolasi qaytadi — ilova oddiy yo'l bilan ulashadi.
+      const msg = await d.telegram('savePreparedInlineMessage', {
+        user_id: Number(user.id),
+        allow_user_chats: true, allow_group_chats: true, allow_channel_chats: true,
+        result: {
+          type: 'photo', id: id.slice(0, 32), photo_url: url, thumbnail_url: url,
+          ...(Number(b.w) > 0 && Number(b.h) > 0 ? { photo_width: Math.round(Number(b.w)), photo_height: Math.round(Number(b.h)) } : {}),
+          caption: text(b.text, 600),
+          ...(link ? { reply_markup: { inline_keyboard: [[{ text: text(b.button, 40) || d.button, url: link }]] } } : {}),
+        },
+      }).then((r) => (typeof (r as { id?: unknown })?.id === 'string' ? (r as { id: string }).id : null)).catch(() => null);
+      let page: string | null = null;
+      try {
+        page = d.page?.(data, host) ?? null;
+      } catch (e) {
+        console.error('ulashish sahifasi:', e instanceof Error ? e.name : 'xato'); // disk to'la bo'lsa ham rasm yuboriladi
+      }
+      d.json(res, 200, { url, msg, page });
+    },
+    'GET /api/share/card.jpg': (req, res) => {
+      const q = new URL(req.url ?? '/', 'http://x').searchParams;
+      const id = q.get('id') ?? '';
+      const it = ID.test(id) ? items.get(id) : undefined;
+      if (!it || it.until < now()) return d.json(res, 404, { message: 'Rasm eskirgan' });
+      res.writeHead(200, {
+        'content-type': 'image/jpeg', 'content-length': String(it.data.length), 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff',
+        'access-control-allow-origin': 'https://web.telegram.org', 'cross-origin-resource-policy': 'cross-origin',
+        ...(q.has('d') ? { 'content-disposition': `attachment; filename="${d.fileName}"` } : {}),
+      });
+      res.end(it.data);
+    },
   };
 }
