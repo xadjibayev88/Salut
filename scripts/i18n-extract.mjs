@@ -7,7 +7,7 @@ import { join, relative } from 'node:path';
 import ts from 'typescript';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const DIRS = ['src/App.tsx', 'src/screens', 'src/components', 'src/state', 'src/mascot3d/who.ts', 'src/mascot3d/outfits.ts', 'src/shared/ziyo', 'src/engine/game.ts', 'src/engine/ads.ts', 'src/engine/applock.ts', 'src/engine/friends.ts', 'server/friends.ts', 'server/friend-routes.ts'];
+const DIRS = ['src/App.tsx', 'src/screens', 'src/components', 'src/arcade', 'src/state', 'src/mascot3d/who.ts', 'src/mascot3d/outfits.ts', 'src/shared/ziyo', 'src/engine/game.ts', 'src/engine/ads.ts', 'src/engine/applock.ts', 'src/engine/friends.ts', 'server/friends.ts', 'server/friend-routes.ts'];
 const files = [];
 const walk = (p) => {
   const abs = join(ROOT, p);

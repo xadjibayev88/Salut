@@ -50,6 +50,10 @@ export interface GameState {
   xpByDay: Record<string, number>;
   chatXpByDay: Record<string, number>;
   chatMessages: number;
+  /** O'yinlardan bugun olingan XP (engine/gamexp.ts). */
+  gameXpByDay?: Record<string, number>;
+  /** O'yinlar rekordi (src/arcade): eng yaxshi natija va necha marta o'ynalgani. */
+  arcade?: Partial<Record<'lanes' | 'wheel' | 'cloud' | 'rain' | 'spar', { best: number; plays: number }>>;
   /** AI ustoz suhbatidan lug'atga qo'shilgan so'zlar. */
   customWords: { fr: string; uz: string; addedAt: number }[];
   /** Kunlik vazifalar uchun bugungi hisoblagichlar. */

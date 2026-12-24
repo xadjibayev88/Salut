@@ -184,3 +184,12 @@ html[data-theme] {
 
 /* Sovg'a qutisi sahnasi (kunduz va tunda bir xil: tungi fon, oltin — mukofot nuri) */
 :root { --gift-night: #0D0923; --gift-mid: #33237F; --gift-gold: #FFC53D; --gift-ink: #FFFFFF; --t-gift: 640ms; }
+
+/* O'yinlar (games.css): ikkala mavzuda bir xil — o'yin sahnasi doim tungi. */
+:root {
+  --ar-1: #a594ff; --ar-2: #ff9ec4; --ar-3: #7ba2ff; --ar-4: #1a133d; --ar-5: #d42e7e; --ar-6: #1f5eff; --ar-7: #d42e7e;
+  --ar-ink: #0d0923; --ar-night: #1a133d; --ar-tile: #31276a; --ar-deep: #4429cf; --ar-main: #5a3ff0; --ar-main-ink: #ffffff; --ar-me: #7ba2ff; --ar-miss: #ff9ec4;
+  --ar-text: #f4f1ff; --ar-mute: #b5abdf; --ar-white: #ffffff; --ar-sheet-ink: #1a1240; --ar-sheet-mute: #5b5480; --ar-chip: #eae5ff; --ar-off: #c3b8ee;
+  --ar-sky0: #0d0923; --ar-sky1: #5a3ff0; --ar-land: #1a133d; --ar-road: #5a3ff0; --ar-road2: #6f57f4; --ar-line: #f4f1ff;
+  --ar-g0: #7ba2ff; --ar-g1: #ffffff; --ar-g2: #ff9ec4;
+}

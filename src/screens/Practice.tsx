@@ -83,6 +83,14 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         </span>
         <span aria-hidden="true">›</span>
       </a>
+      <a className="dict-entry ar-entry" href="#/games">
+        <img src="./arcade/lanes.webp" alt="" width={84} height={64} loading="lazy" decoding="async" />
+        <span>
+          <b>O'yinlar</b>
+          <small>Yo'lak poygasi, So'z yomg'iri, Mavzu charxi va yana 2 ta o'yin</small>
+        </span>
+        <span aria-hidden="true">›</span>
+      </a>
       <WordOfDay />
       {disabled && (
         <div className="empty">

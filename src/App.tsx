@@ -57,6 +57,7 @@ const Profile = lazy(loaders.Profile);
 const Shop = lazy(loaders.Shop);
 const About = lazy(loaders.About);
 const Admin = lazy(loaders.Admin);
+const Games = lazy(() => import('./screens/Games').then((m) => ({ default: m.Games })));
 const Dict = lazy(() => import('./screens/Dict').then((m) => ({ default: m.Dict })));
 const Session = lazy(loaders.Session);
 const Wardrobe = lazy(() => import('./screens/Wardrobe').then((m) => ({ default: m.Wardrobe })));
@@ -83,7 +84,7 @@ const Loading = () => <div className="ui-skel" aria-busy="true"><span /><span />
 
 /** Sahifa ichi: faqat id/onStart o'zgarsa chiziladi (ko'rsatish/yashirish uni qayta chizmaydi). */
 /** Pastki menyuda yo'q sahifalar (TOPIK, Lug'at, Ilova haqida, Admin) uchun tepada «Orqaga» — qaysi bo'limga qaytadi. */
-const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile', wardrobe: 'profile', dict: 'practice' };
+const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile', wardrobe: 'profile', dict: 'practice', games: 'practice' };
 const BACK_LABEL: Partial<Record<Tab, string>> = { practice: 'Mashqlar', profile: 'Profil', about: 'Biz haqimizda' };
 
 const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id: Tab; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
@@ -111,6 +112,7 @@ const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id
       {id === 'about' && <About />}
       {id === 'admin' && <Admin />}
       {id === 'dict' && <Dict />}
+      {id === 'games' && <Games />}
       {id === 'wardrobe' && <Wardrobe />}
     </Suspense></PaneGuard>
   );
@@ -136,7 +138,7 @@ const Pane = memo(function Pane({ id, on, first, dir, onStart, onManageAiConsent
 import { initAds, loadAdsense, maybeInterstitial, setImmersive } from './engine/ads';
 import { stopSpeaking } from './engine/audio';
 
-type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'dict' | 'wardrobe';
+type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'dict' | 'games' | 'wardrobe';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'learn', label: 'Darslar', icon: '🚇' },
@@ -151,7 +153,7 @@ const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t
 
 function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
-  return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' || h === 'dict' || h === 'wardrobe' ? h : 'learn';
+  return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' || h === 'dict' || h === 'games' || h === 'wardrobe' ? h : 'learn';
 }
 
 // Sahifaga birinchi kirganda (kuniga bir marta) Vivi aytadigan gap.
@@ -475,7 +477,7 @@ export function App() {
       <SafeMount><ShareHost /></SafeMount>
       <SafeMount><StreakWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} onStudy={() => go('learn')} /></SafeMount>
       <SafeMount><RecapWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
-      <SafeMount><LevelWatcher hold={tab === 'tutor' || !!blocked || aiConsentOpen || finding} /></SafeMount>
+      <SafeMount><LevelWatcher hold={tab === 'tutor' || tab === 'games' || !!blocked || aiConsentOpen || finding} /></SafeMount>
       <SafeMount><OutfitWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
       <AiConsentDialog open={aiConsentOpen} preselectAll={aiConsentNeeded} onClose={() => (setAiConsentOpen(false), setAiConsentNeeded(false))} />
     </div>

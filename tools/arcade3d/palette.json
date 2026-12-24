@@ -1,0 +1,3 @@
+{ "a": "#5A3FF0", "aHi": "#A594FF", "b": "#1F5EFF", "bHi": "#7BA2FF", "c": "#FF9EC4", "d": "#D42E7E", "ink": "#1A1240", "white": "#FFFFFF", "pale": "#F0ECFF", "night": "#1A133D",
+  "glyphs": ["é", "ç", "oui", "à"], "gates": ["#7BA2FF", "#FFFFFF", "#FF9EC4"], "propA": ["#5A3FF0", "#A594FF"], "propB": ["#FF9EC4", "#FFFFFF"],
+  "buddy": { "dir": "tools/arcade3d/buddy", "lanes": "jumping", "rain": "excited", "wheel": "happy", "cloud": "surprised", "spar": "confident", "avatar": { "clip": "idle", "box": [0.345, 0.1, 0.53] } } }
