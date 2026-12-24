@@ -20,7 +20,9 @@ import { RewardedButton } from '../../components/RewardedButton';
 import { personaLine } from '../../data/persona-lines';
 import type { Talk } from '../../engine/voice/talk';
 import { TalkScreen } from './TalkScreen';
+import { MIN_VOLUME } from '../../engine/voice/volume';
 import { consentNeeded, consentPrefs, ConsentSheet, LivePill, liveStateOf } from './TalkSettings';
+import { percent } from './VolumeKey';
 import { FeedbackView } from './FeedbackView';
 import { MemoryReviewDialog, type MemoryReviewTurn } from '../../components/MemoryReviewDialog';
 
@@ -140,6 +142,7 @@ export function VoiceHub() {
             micLang,
             autoMic: prefs.micLang === 'auto',
             rate: prefs.rate,
+            volume: prefs.volume,
             name: state.name,
             context: () => learnerContext(state),
             config,
@@ -592,6 +595,10 @@ export function VoiceHub() {
                     <option value="ru-RU">Русский</option>
                     <option value="en-US">English</option>
                   </select>
+                </label>
+                <label className="vh-field">
+                  <span>Ovoz balandligi</span>
+                  <RangeValue min={MIN_VOLUME} max={1} step={0.05} value={prefs.volume} format={percent} ariaLabel="Ovoz balandligi" onChange={(volume) => setPrefs({ volume })} />
                 </label>
                 <label className="vh-field">
                   <span>Gapirish tezligi</span>

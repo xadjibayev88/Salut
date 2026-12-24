@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 describe('VoiceCall speech review', () => {
-  it('keeps the memory greeting local and makes no tutor or TTS request at startup', async () => {
+  it('greets aloud even with saved memory, and still makes no tutor request at startup', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const base = options();
@@ -57,20 +57,22 @@ describe('VoiceCall speech review', () => {
       mic: { open: () => Promise<void> };
       setupStt: (preference: string) => void;
       stt: { abort: () => void; arm: () => void; disarm: () => void } | null;
-      tts: { unlock: () => void; push: (text: string) => void };
+      tts: { unlock: () => void; push: (text: string) => void; end: () => void };
     };
     vi.spyOn(internal.mic, 'open').mockResolvedValue();
     vi.spyOn(internal, 'setupStt').mockImplementation(() => { internal.stt = { abort: vi.fn(), arm: vi.fn(), disarm: vi.fn() }; });
     vi.spyOn(internal.tts, 'unlock').mockImplementation(() => undefined);
-    const push = vi.spyOn(internal.tts, 'push');
+    const push = vi.spyOn(internal.tts, 'push').mockImplementation(() => undefined);
+    vi.spyOn(internal.tts, 'end').mockImplementation(() => undefined);
 
     await call.start();
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(push).not.toHaveBeenCalled();
-    expect(call.snap.phase).toBe('ready');
+    expect(call.snap.phase).toBe('speaking');
     expect(call.snap.turns).toHaveLength(1);
     expect(call.snap.turns[0]).toMatchObject({ role: 'tutor' });
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledWith(call.snap.turns[0].text);
     call.dispose();
   });
 

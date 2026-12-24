@@ -123,12 +123,13 @@ describe('Task 8 Live cue safety boundary (unit-only; no Live session is started
     expect(playSfxMock).not.toHaveBeenCalled();
   });
 
+  const setTargetAtTime = vi.fn();
   const live = async (status: number, body: object) => {
     const opened: { url: string; onerror?: () => void; onclose?: (e: { code: number }) => void }[] = [];
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) } });
-    const node = () => ({ connect: vi.fn() });
-    vi.stubGlobal('AudioContext', class { createGain = node; createAnalyser = node; close = async () => undefined; });
+    const node = () => ({ connect: vi.fn(), gain: { value: 1, setTargetAtTime } });
+    vi.stubGlobal('AudioContext', class { currentTime = 0; createGain = node; createAnalyser = node; close = async () => undefined; });
     const dispatchEvent = vi.fn();
     vi.stubGlobal('window', { addEventListener: vi.fn(), dispatchEvent, setTimeout, clearTimeout });
     vi.stubGlobal('WebSocket', class { static OPEN = 1; close = vi.fn(); constructor(public url: string) { opened.push(this as never); } });
@@ -136,6 +137,14 @@ describe('Task 8 Live cue safety boundary (unit-only; no Live session is started
     await session.start();
     return { session, opened, dispatchEvent };
   };
+
+  it('changes the tutor volume at once and without reconnecting', async () => {
+    const { session, opened } = await live(200, { token: 't', setup: {} });
+    session.tune({ volume: 0.5 });
+    expect(setTargetAtTime.mock.calls.at(-1)?.[0]).toBeCloseTo(0.25);
+    expect(opened).toHaveLength(1);
+    session.end('user');
+  });
 
   it('marks a session that never connected so the hub can start an ordinary call', async () => {
     const wsUrl = 'wss://generativelanguage.googleapis.com/ws/x';

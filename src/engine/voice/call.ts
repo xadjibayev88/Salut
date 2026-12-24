@@ -13,6 +13,7 @@ import { TtsQueue } from './tts';
 import { moodFromText, moodOf } from '../../shared/mood';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue, type ViviCueFace } from '../../shared/vivi-cue';
 import type { InputMode, SessionRecord, SttEngine } from './prefs';
+import { clampVolume } from './volume';
 
 /**
  * Javob shuncha kutiladi, keyin savol bir marta o'zi qayta yuboriladi (server sekin modelni 3 s dan keyin boshqasi bilan almashtiradi,
@@ -76,6 +77,8 @@ export interface CallOptions {
   /** Mikrofon tili «Avto»: Vivi javobiga qarab o'zi almashadi. */
   autoMic?: boolean;
   rate: number;
+  /** Ustoz ovozining balandligi, 0.1–1. */
+  volume?: number;
   name: string;
   context: () => unknown;
   config: VoiceConfig;
@@ -84,7 +87,7 @@ export interface CallOptions {
 }
 
 /** Suhbat davomida almashtirsa bo'ladigan sozlamalar. */
-export type CallTuning = Partial<Pick<CallOptions, 'character' | 'role' | 'customRole' | 'explicit' | 'voiceId' | 'inputMode' | 'rate' | 'lang'>>;
+export type CallTuning = Partial<Pick<CallOptions, 'character' | 'role' | 'customRole' | 'explicit' | 'voiceId' | 'inputMode' | 'rate' | 'volume' | 'lang'>>;
 
 export interface Turn {
   id: string;
@@ -119,6 +122,9 @@ export interface Snapshot {
   endReason: 'user' | 'limit' | 'error' | null;
 }
 
+/** Nutqni matnga aylantirish shundan cho'zilsa, o'quvchiga aloqa sekinligi aytiladi. */
+const STT_SLOW_MS = 5_000;
+
 const uid = () => Math.random().toString(36).slice(2, 10);
 const GREET_CUE: ViviCue = Object.freeze({ state: 'speaking', face: 'happy', action: 'wave' });
 
@@ -136,6 +142,7 @@ export class VoiceCall {
   private timer = 0;
   private turnTimer = 0;
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
+  private sttSlow: ReturnType<typeof setTimeout> | undefined;
   private bargeIns: number[] = [];
   private finishing = false;
   private disposed = false;
@@ -152,6 +159,7 @@ export class VoiceCall {
     this.tts.voiceId = o.voiceId;
     this.tts.character = o.character;
     this.tts.rate = o.rate;
+    this.tts.volume = clampVolume(o.volume);
     this.tts.explainLang = o.lang;
     this.tts.audioTags = o.config.audioTags;
     // Bepul Gemini ovozida so'rovlar kam bo'lsin (daqiqalik limit) — gaplar birlashtiriladi.
@@ -225,7 +233,6 @@ export class VoiceCall {
     this.mic.vadEnabled = this.o.inputMode === 'handsfree';
     this.startedAt = Date.now();
     this.timer = window.setInterval(() => this.tick(), 500);
-    // A saved-memory greeting stays local and silent; only a confirmed learner turn may call the tutor.
     if (this.o.carry?.length) {
       this.set({ turns: this.o.carry.map((t) => ({ id: uid(), ...t })) });
       // Rejim almashganda javobsiz qolgan savol yo'qolmaydi: unga shu yerda javob beriladi.
@@ -235,16 +242,10 @@ export class VoiceCall {
       this.arm();
       return;
     }
-    const memory = (this.o.context() as { memory?: string })?.memory;
     const role = ROLES.find((r) => r.id === this.o.role) ?? ROLES[0];
     const greet = greetIn(this.o.lang, role.id, this.o.name, role.voiceGreet(this.o.name));
     this.addTurn('tutor', greet);
-    if (memory && memory.trim()) {
-      this.set({ phase: 'ready', live: '', cue: GREET_CUE });
-      this.arm();
-      return;
-    }
-    // Salomlashish: LLM kutmasdan darhol gapiradi.
+    // Salomlashish: AI so'rovisiz (faqat o'quvchi gapirgandan keyin so'raladi), doim ovozda — jim boshlangan suhbat «ishlamayapti» deb tushuniladi.
     this.set({ phase: 'speaking', live: '', cue: GREET_CUE });
     this.tts.reset();
     this.tts.mood = GREET_CUE.face;
@@ -331,9 +332,12 @@ export class VoiceCall {
     this.speakingMs += Date.now() - this.turnStart;
     this.set({ phase: 'thinking' });
     this.stt?.stop();
+    clearTimeout(this.sttSlow);
+    this.sttSlow = globalThis.setTimeout(() => this.snap.phase === 'thinking' && this.notice('weak'), STT_SLOW_MS);
   }
 
   private async onFinal(result: SttResult) {
+    clearTimeout(this.sttSlow);
     const t = result.text.trim();
     if (this.snap.phase !== 'thinking' && this.snap.phase !== 'user') return;
     this.draftSubmitted = false;
@@ -395,6 +399,7 @@ export class VoiceCall {
   }
 
   private onSttError(e: SttError, message?: string) {
+    clearTimeout(this.sttSlow);
     if (this.snap.phase === 'ended') return;
     if (e === 'denied') return this.set({ error: 'denied', phase: 'ended', endReason: 'error' });
     // Rozilik oynasi ochildi: mikrofon to'xtaydi, aks holda qo'lsiz rejim har gapda shu xatoni takrorlardi.
@@ -586,6 +591,7 @@ export class VoiceCall {
     this.tts.character = this.o.character;
     this.tts.rate = this.o.rate;
     this.tts.explainLang = this.o.lang;
+    if (p.volume !== undefined) this.tts.volume = p.volume;
     if (p.inputMode) {
       this.dropTurn();
       if (this.snap.phase === 'user') this.toReady();

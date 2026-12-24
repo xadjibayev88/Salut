@@ -11,6 +11,7 @@ import { displayText, talkStats } from './markers';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from '../../shared/vivi-cue';
 import type { SttResult } from './stt-result';
 import { askForAiConsent } from '../../state/ai-consent';
+import { gainOf } from './volume';
 
 /** Live cue data uses the same strict versioned semantic contract as the rest of the app. */
 export type LiveCue = ViviCue;
@@ -53,6 +54,8 @@ export interface LiveOptions {
   inputMode: InputMode;
   /** '' — xarakterga mos ovoz. */
   voiceId?: string;
+  /** Ustoz ovozining balandligi, 0.1–1. */
+  volume?: number;
   context: () => unknown;
   /** Oddiy suhbatdan o'tilganda: shu suhbatning avvalgi gaplari. */
   carry?: { role: 'user' | 'tutor'; text: string }[];
@@ -61,7 +64,7 @@ export interface LiveOptions {
 }
 
 /** Suhbat davomida almashtirsa bo'ladigan sozlamalar. Ovoz, xarakter va mavzu almashganda aloqa yangi ko'rsatma bilan qayta ochiladi. */
-export type LiveTuning = Partial<Pick<LiveOptions, 'character' | 'role' | 'customRole' | 'explicit' | 'voiceId' | 'inputMode' | 'lang'>>;
+export type LiveTuning = Partial<Pick<LiveOptions, 'character' | 'role' | 'customRole' | 'explicit' | 'voiceId' | 'volume' | 'inputMode' | 'lang'>>;
 type Token = { token?: string; wsUrl?: string; minutes?: number; setup?: unknown; code?: string; message?: string };
 
 /** Uzilgan aloqa shu suhbatda necha marta o'zi tiklanadi. */
@@ -209,8 +212,10 @@ export class LiveSession {
     this.gain = this.ctxOut.createGain();
     this.analyser = this.ctxOut.createAnalyser();
     this.analyser.fftSize = 512;
-    this.gain.connect(this.analyser);
-    this.analyser.connect(this.ctxOut.destination);
+    this.gain.gain.value = gainOf(this.o.volume);
+    // Og'iz harakati balandlikka bog'liq emas: o'lchov sozlagichdan oldin.
+    this.analyser.connect(this.gain);
+    this.gain.connect(this.ctxOut.destination);
 
     // Sahifa yopilsa ham suhbat to'g'ri tugaydi (va hisobot yuboriladi).
     window.addEventListener('pagehide', () => this.end('user'), { once: true });
@@ -321,6 +326,7 @@ export class LiveSession {
   tune(p: LiveTuning) {
     const before = this.o;
     this.o = { ...before, ...p };
+    if (p.volume !== undefined && this.gain && this.ctxOut) this.gain.gain.setTargetAtTime(gainOf(p.volume), this.ctxOut.currentTime, 0.03);
     if (p.inputMode && p.inputMode !== before.inputMode) {
       if (this.vad.on) this.activity(false);
       this.vad.ptt = false;
@@ -675,14 +681,14 @@ export class LiveSession {
 
   private play(pcm: Int16Array) {
     const ctx = this.ctxOut;
-    if (!ctx || !this.gain || !pcm.length) return;
+    if (!ctx || !this.analyser || !pcm.length) return;
     if (ctx.state === 'suspended') void ctx.resume();
     const buf = ctx.createBuffer(1, pcm.length, 24000);
     const ch = buf.getChannelData(0);
     for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 0x8000;
     const s = ctx.createBufferSource();
     s.buffer = buf;
-    s.connect(this.gain);
+    s.connect(this.analyser);
     const at = Math.max(ctx.currentTime + 0.03, this.nextTime);
     s.start(at);
     this.nextTime = at + buf.duration;

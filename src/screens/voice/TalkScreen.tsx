@@ -14,6 +14,7 @@ import type { SttReviewReason } from '../../engine/voice/stt';
 import { Talk, type TalkOptions, type TalkSnap } from '../../engine/voice/talk';
 import { translateText } from '../../i18n';
 import { consentNeeded, consentPrefs, ConsentSheet, TalkSettings, type LiveState } from './TalkSettings';
+import { VolumeKey } from './VolumeKey';
 
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -125,8 +126,8 @@ export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnd
 
   const change = (p: Partial<VoicePrefs>) => {
     onPrefs(p);
-    const { character, role: r, customRole, voiceId, inputMode, rate } = p;
-    const t = { ...(character && { character }), ...(r && { role: r }), ...(customRole !== undefined && { customRole }), ...(voiceId !== undefined && { voiceId }), ...(inputMode && { inputMode }), ...(rate && { rate }) };
+    const { character, role: r, customRole, voiceId, inputMode, rate, volume } = p;
+    const t = { ...(character && { character }), ...(r && { role: r }), ...(customRole !== undefined && { customRole }), ...(voiceId !== undefined && { voiceId }), ...(inputMode && { inputMode }), ...(rate && { rate }), ...(volume !== undefined && { volume }) };
     if (Object.keys(t).length) talk.tune(t);
   };
   const pick = (id: CharacterId) => {
@@ -186,6 +187,7 @@ export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnd
       {prefs.game && <RevengeHud g={g} />}
 
       <main className="tk-stage" ref={stage}>
+        <VolumeKey value={prefs.volume} onChange={(volume) => change({ volume })} />
         {s.image && <ImagePop key={s.image.key} query={s.image.q} />}
         <div className="tk-hero" data-sfx="off" data-no-ink data-no-press role={prefs.game ? 'button' : undefined} aria-label={prefs.game ? 'Urish uchun Vivini bosing' : undefined}
           onPointerDown={(e) => { if (!prefs.game) return; const r = e.currentTarget.getBoundingClientRect(); g.fire((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }}>

@@ -295,3 +295,63 @@ describe('sayChunks', () => {
     expect(sayChunks('Hallo!')).toEqual(['Hallo!']);
   });
 });
+
+describe('ustoz ovozi: balandlik va bo\'laklash', () => {
+  const setup = () => {
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const bodies: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_u: string, init: { body: string }) => { bodies.push(JSON.parse(init.body).text); return new Promise<Response>(() => undefined); }));
+    return bodies;
+  };
+
+  it('bir so\'zlik birinchi gap davomi bilan birga so\'raladi — orada jimlik qolmaydi', () => {
+    const bodies = setup();
+    const queue = new TtsQueue('elevenlabs');
+    queue.merge = true;
+    try {
+      queue.push('Zo\'r!');
+      expect(bodies).toHaveLength(0);
+      queue.push('Endi shu gapni birga yana bir marta takrorlaymiz.');
+      queue.push('Tayyormisiz?');
+      queue.end();
+      expect(bodies[0]).toMatch(/^Zo.r! Endi shu gapni/);
+      expect(bodies).toHaveLength(2);
+    } finally {
+      queue.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('butun javob bitta qisqa gap bo\'lsa ham aytiladi', () => {
+    const bodies = setup();
+    const queue = new TtsQueue('elevenlabs');
+    queue.merge = true;
+    try {
+      queue.push('Zo\'r!');
+      queue.end();
+      expect(bodies).toHaveLength(1);
+    } finally {
+      queue.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('balandlik o\'ynab turgan ovozga darhol o\'tadi, og\'iz o\'lchovi esa undan oldin turadi', () => {
+    setup();
+    const links: string[] = [];
+    const set = vi.fn();
+    const node = (name: string) => ({ name, gain: { value: 1, setTargetAtTime: set }, fftSize: 0, connect: (to: { name: string }) => { links.push(`${name}>${to.name}`); } });
+    vi.stubGlobal('window', { AudioContext: class { destination = { name: 'out' }; currentTime = 0; createMediaElementSource = () => node('el'); createAnalyser = () => node('meter'); createGain = () => node('gain'); resume = async () => undefined; close = async () => undefined; } });
+    vi.stubGlobal('Audio', class { play = async () => undefined; pause = () => undefined; removeAttribute = () => undefined; });
+    const queue = new TtsQueue('elevenlabs');
+    try {
+      queue.unlock();
+      expect(links).toEqual(['el>meter', 'meter>gain', 'gain>out']);
+      queue.volume = 0.5;
+      expect(set.mock.calls[0][0]).toBeCloseTo(0.25);
+    } finally {
+      queue.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+});

@@ -4,6 +4,7 @@ import { EXPLAIN_LANGS, type CharacterId, type ExplainLang, type RoleId } from '
 const EXPLAIN_IDS = new Set<string>(EXPLAIN_LANGS.map((l) => l.id));
 import type { SpeechNumbers } from './fluency';
 import type { TalkStats } from './markers';
+import { clampVolume, defaultVolume } from './volume';
 
 export type InputMode = 'ptt' | 'handsfree';
 export type SttEngine = 'auto' | 'browser' | 'cloud';
@@ -20,6 +21,8 @@ export interface VoicePrefs {
   subtitles: boolean;
   fullscreen: boolean;
   rate: number;
+  /** Ustoz ovozining balandligi, 0.1–1. */
+  volume: number;
   introSeen: boolean;
   strictConsent: boolean;
   /** «Menga 18 yosh to'lgan» tasdig'i (Bezori Vivi 18+ uchun). */
@@ -74,6 +77,7 @@ export const DEFAULT_PREFS: VoicePrefs = {
   subtitles: true,
   fullscreen: false,
   rate: 1,
+  volume: defaultVolume(),
   introSeen: false,
   strictConsent: false,
   adultConfirmed: false,
@@ -119,7 +123,7 @@ export function loadPrefs(): VoicePrefs {
     /* e'tiborsiz */
   }
   const lang = saved.lang ?? (uiLang && EXPLAIN_IDS.has(uiLang) ? (uiLang as VoicePrefs['lang']) : DEFAULT_PREFS.lang);
-  return { ...DEFAULT_PREFS, ...saved, lang, ...(migrated ? {} : { live: true }) };
+  return { ...DEFAULT_PREFS, ...saved, lang, volume: clampVolume(saved.volume), ...(migrated ? {} : { live: true }) };
 }
 export const savePrefs = (p: VoicePrefs) => write(PREFS_KEY, p);
 

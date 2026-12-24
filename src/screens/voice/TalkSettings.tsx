@@ -7,6 +7,8 @@ import { RangeValue } from '../../components/Micro';
 import { CHARACTERS, ROLES, type CharacterId, type RoleId } from '../../data/characters';
 import type { VoiceConfig } from '../../engine/voice/call';
 import type { VoicePrefs } from '../../engine/voice/prefs';
+import { MIN_VOLUME } from '../../engine/voice/volume';
+import { percent } from './VolumeKey';
 
 /** Jonli rejimning hozirgi holati: ishlaydi, Super kerak yoki server tayyor emas. */
 export type LiveState = 'ready' | 'locked' | 'out' | 'off';
@@ -57,6 +59,10 @@ export function TalkSettings({ prefs, config, live, liveState, onPrefs, onCharac
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={18} /></button>
         </div>
         <LiveRow state={liveState} on={live} onChange={onLive} onLocked={onLocked} />
+        <Block title="Ovoz balandligi">
+          <RangeValue min={MIN_VOLUME} max={1} step={0.05} value={prefs.volume} format={percent} ariaLabel="Ovoz balandligi" onChange={(volume) => onPrefs({ volume })} />
+          <small className="tk-hint">Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.</small>
+        </Block>
         <Block title="Xarakter">
           <div className="tk-people">
             {CHARACTERS.map((c) => (

@@ -8,6 +8,7 @@
 import { askForAiConsent } from '../../state/ai-consent';
 import { VoiceMeter, syllables, type MouthShape } from './level';
 import { displayText, langSegments, speechText } from './markers';
+import { clampVolume, gainOf } from './volume';
 import type { ViviCueFace } from '../../shared/vivi-cue';
 
 export type TtsEngine = 'elevenlabs' | 'browser' | 'text';
@@ -45,6 +46,8 @@ const SILENT_WAV = (() => {
 })();
 
 const TTS_WAIT_MS = 11_000;
+/** Birinchi bo'lak kamida shuncha belgi: bir so'zlik «Zo'r!» o'ynab bo'lguncha davomi yuklanib ulgurmasdi va o'rtada jimlik qolardi. */
+const FIRST_CHUNK = 40;
 
 export class TtsQueue {
   private items: Item[] = [];
@@ -53,6 +56,8 @@ export class TtsQueue {
   private el: HTMLAudioElement | null = null;
   private ctx: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
+  private gain: GainNode | null = null;
+  private vol = 1;
   private raf = 0;
   private url = '';
   private ended = false;
@@ -84,6 +89,13 @@ export class TtsQueue {
     this.engine = engine;
   }
 
+  /** Ustoz ovozining balandligi (0.1–1) — o'ynab turgan gapga ham darhol ta'sir qiladi. */
+  set volume(v: number) {
+    this.vol = clampVolume(v);
+    if (this.gain && this.ctx) this.gain.gain.setTargetAtTime(gainOf(this.vol), this.ctx.currentTime, 0.03);
+    else if (this.el) this.el.volume = gainOf(this.vol);
+  }
+
   get busy(): boolean {
     return this.playing || this.items.length > 0;
   }
@@ -99,12 +111,13 @@ export class TtsQueue {
 
   push(raw: string) {
     if (this.stopped) return;
-    if (this.merge && this.engine === 'elevenlabs' && this.pushed++ > 0) {
-      // Birinchi gap darhol; qolganlari ~260 belgigacha yig'iladi.
+    if (this.merge && this.engine === 'elevenlabs') {
+      // Birinchi bo'lak qisqa (tez boshlanadi); qolganlari ~260 belgigacha yig'iladi.
       this.pending = this.pending ? `${this.pending} ${raw}` : raw;
-      if (this.pending.length < 260) return;
+      if (this.pending.length < (this.pushed ? 260 : FIRST_CHUNK)) return;
       raw = this.pending;
       this.pending = '';
+      this.pushed++;
     }
     this.items.push({ raw });
     this.prefetch();
@@ -248,10 +261,15 @@ export class TtsQueue {
       const src = this.ctx.createMediaElementSource(el);
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 512;
+      this.gain = this.ctx.createGain();
+      this.gain.gain.value = gainOf(this.vol);
+      // Og'iz harakati balandlikka bog'liq emas: o'lchov sozlagichdan oldin.
       src.connect(this.analyser);
-      this.analyser.connect(this.ctx.destination);
+      this.analyser.connect(this.gain);
+      this.gain.connect(this.ctx.destination);
     } catch {
-      this.analyser = null;
+      this.analyser = this.gain = null;
+      el.volume = gainOf(this.vol);
     }
     return el;
   }
@@ -342,6 +360,7 @@ export class TtsQueue {
       u.voice = voice;
       u.lang = lang;
       u.rate = rate;
+      u.volume = this.vol;
       // Brauzer ovozida audio signal yo'q — og'iz bo'g'in ritmida harakatlanadi, so'z chegarasida urg'u.
       let boost = 0;
       const t0 = performance.now();

@@ -49,6 +49,13 @@
 .tk .ui-seg.tk-mode button:disabled { opacity: .45; }
 
 .tk-stage { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; padding: 6px 16px; }
+/* Ovoz balandligi: tugma sozlamalar ostida, sozlagich chapga ochiladi */
+.tk-vol { position: absolute; z-index: 3; top: 6px; right: var(--side); display: flex; align-items: center; border-radius: 24px; }
+.tk-vol.open { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.tk-vol.open .tk-ib { border-color: transparent; background: none; }
+.tk-vol-in { display: flex; align-items: center; gap: 10px; padding-left: 18px; animation: ui-rise 280ms var(--ease) backwards; }
+.tk-vol-in input { width: min(168px, 42vw); margin: 0; }
+.tk-vol-in b { min-width: 42px; font: 700 14px/1 var(--font); font-variant-numeric: tabular-nums; text-align: right; }
 .tk-hero { position: relative; display: grid; place-items: center; flex: none; touch-action: manipulation; }
 .tk-hero[role='button'] { cursor: pointer; }
 .tk-vivi { position: relative; display: grid; grid-template: 100% / 100%; place-items: center; }
@@ -113,11 +120,11 @@ html[data-theme] .tk .fr-chip { background: rgba(165, 148, 255, .18); color: #a5
 .tk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .tk-chips button { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 21px; background: none; color: inherit; font: 600 14px var(--font); }
 .tk-chips button.on { border-color: transparent; background: var(--primary); color: var(--on-primary); }
-.tk-people { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tk-people button { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: center; min-height: 62px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 24px; background: none; color: inherit; font: inherit; text-align: left; }
+.tk-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tk-people button { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; align-items: center; min-height: 62px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 24px; background: none; color: inherit; font: inherit; text-align: left; }
 .tk-people span { grid-row: 1 / 3; font-size: 25px; line-height: 1; }
 .tk-people b { align-self: end; font-size: 14px; line-height: 1.25; }
-.tk-people small { align-self: start; color: var(--muted); font-size: 12.5px; line-height: 1.3; }
+.tk-people small { align-self: start; overflow-wrap: anywhere; hyphens: auto; color: var(--muted); font-size: 12.5px; line-height: 1.3; }
 .tk-people button.on { border-color: var(--accent); background: var(--primary-tint); }
 .tk-people button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tk-toggles { display: flex; flex-direction: column; }

@@ -38,7 +38,7 @@ export interface TalkSnap {
   rate: number;
   endReason: 'user' | 'limit' | 'error' | null;
 }
-export type TalkTuning = Partial<Pick<CallOptions, 'character' | 'role' | 'customRole' | 'explicit' | 'voiceId' | 'inputMode' | 'rate'>>;
+export type TalkTuning = Partial<Pick<CallOptions, 'character' | 'role' | 'customRole' | 'explicit' | 'voiceId' | 'inputMode' | 'rate' | 'volume'>>;
 
 export interface TalkOptions extends CallOptions {
   live: boolean;
@@ -84,7 +84,7 @@ export class Talk {
     this.used.live = true;
     const s = new LiveSession({
       character: this.o.character, role: this.o.role, customRole: this.o.customRole, explicit: !!this.o.explicit, lang: this.o.lang, voiceId: this.o.voiceId,
-      inputMode: this.o.inputMode, context: this.o.context, carry: this.snap.turns,
+      volume: this.o.volume, inputMode: this.o.inputMode, context: this.o.context, carry: this.snap.turns,
     });
     this.liveS = s;
     let users = this.snap.turns.filter((t) => t.role === 'user').length;
