@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { liveCandidates, liveWsUrl, pickLive, probeLive } from './live-probe.ts';
+import { liveCandidates, liveWsUrl, pickLive, probeLive, voiceRefused } from './live-probe.ts';
 
 type Handlers = { onopen?: () => void; onmessage?: (e: { data: unknown }) => void; onclose?: (e: { code: number; reason: string }) => void };
 
@@ -34,6 +34,16 @@ describe('Jonli rejim sinovi', () => {
     expect(logs).toHaveLength(3);
     expect(logs.join()).not.toMatch(/SECRET|auth_tokens/);
     expect(await pickLive(liveCandidates('a', 'a'), async (c) => ({ ...c, ok: false, code: 1, reason: '' }), () => undefined)).toBeNull();
+  });
+});
+
+describe('voiceRefused', () => {
+  it("faqat sozlama xatosida ovoz o'chiriladi, kvota va tarmoq xatosida emas", () => {
+    expect(voiceRefused({ ok: false, code: 1007 })).toBe(true);
+    expect(voiceRefused({ ok: false, code: 1008 })).toBe(true);
+    expect(voiceRefused({ ok: false, code: 1011 })).toBe(false);
+    expect(voiceRefused({ ok: false, code: 0 })).toBe(false);
+    expect(voiceRefused({ ok: true, code: 1000 })).toBe(false);
   });
 });
 

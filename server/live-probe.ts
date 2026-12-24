@@ -64,3 +64,6 @@ export async function pickLive(candidates: readonly LiveCandidate[], probe: (c: 
   }
   return null;
 }
+
+/** Model bu ovozni qabul qilmadi (1007/1008 — sozlama xato). Kvota yoki server xatosi (1011) vaqtinchalik: ovoz o'chirilmaydi. */
+export const voiceRefused = (r: Pick<LiveProbeResult, 'ok' | 'code'>): boolean => !r.ok && (r.code === 1007 || r.code === 1008);
