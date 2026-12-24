@@ -1,12 +1,13 @@
 // Nutqni aniqlash (STT): ikki dvigatel, bitta interfeys.
 //  1) WebSpeechStt — brauzerning o'zi (Chrome/Edge/Safari): eng tez, oraliq subtitr bilan.
 //  2) CloudStt — MediaRecorder + /api/stt (Gemini audio): har qanday brauzer, aralash tillar.
+import { askForAiConsent } from '../../state/ai-consent';
 import { reviewSttResult, type SttResult } from './stt-result';
 
 export type { DetectedSpeechLanguage, SttResult, SttReviewMetadata, SttReviewReason } from './stt-result';
 export { reviewSttResult } from './stt-result';
 
-export type SttError = 'no-speech' | 'network' | 'denied' | 'quota' | 'failed' | 'too-long';
+export type SttError = 'no-speech' | 'network' | 'denied' | 'quota' | 'failed' | 'too-long' | 'consent';
 
 export interface Stt {
   readonly kind: 'browser' | 'cloud';
@@ -206,6 +207,7 @@ export class CloudStt implements ReviewedStt {
       });
       const body = (await res.json().catch(() => ({}))) as { text?: unknown; detectedLanguage?: unknown; confidence?: unknown; alternatives?: unknown; reviewReasons?: unknown; code?: string; message?: string };
       if (this.cancelled) return;
+      if (askForAiConsent(body.code)) return this.onError?.('consent', body.message);
       if (!res.ok) return this.onError?.(res.status === 429 ? 'quota' : 'failed', body.message);
       const detectedLanguage = body.detectedLanguage === 'uz-UZ' || body.detectedLanguage === 'fr-FR' || body.detectedLanguage === 'unknown'
         ? body.detectedLanguage

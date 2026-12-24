@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { markYearSeen, yearReview, type YearReview } from '../engine/year';
 import { addDays, daysBetween, parseDay } from '../engine/time';
 import { haptic } from '../engine/haptic';
+import { translateText } from '../i18n';
 import { shareStreak } from '../engine/streak-card';
 import { useStore } from '../state/store';
 import { cbSound } from './Celebrate';
@@ -103,7 +104,6 @@ function Slide({ at, r }: { at: number; r: YearReview }) {
 export function YearStory({ r, onClose }: { r: YearReview; onClose: () => void }) {
   const [at, setAt] = useState(0);
   const [dir, setDir] = useState(1);
-  const [sharing, setSharing] = useState(false);
   const from = useRef<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const go = useCallback((n: number) => {
@@ -133,10 +133,10 @@ export function YearStory({ r, onClose }: { r: YearReview; onClose: () => void }
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [go, onClose]);
-  const share = async () => {
-    setSharing(true);
-    await shareStreak(r.xp, `XP · ${r.year}`, poster('trophy')).catch(() => undefined);
-    setSharing(false);
+  const share = () => {
+    haptic('light');
+    const text = `${r.year}-yilda ${r.activeDays} kun o'qidim va ${r.xp} XP yig'dim. Siz ham qo'shiling!`;
+    shareStreak(r.xp, `XP · ${r.year}`, poster('trophy'), translateText(text) ?? text);
   };
   // Surish: barmoq qo'yib yuborilganda bir qadam; qisqa bosish — o'ng tomoni oldinga, chap uchdan biri orqaga.
   const up = (x: number) => {
@@ -168,7 +168,7 @@ export function YearStory({ r, onClose }: { r: YearReview; onClose: () => void }
           <button type="button" className="btn btn-primary btn-lg" onClick={() => go(1)}>{at === 0 ? 'Boshlash' : 'Davom etish'}</button>
         ) : (
           <>
-            <button type="button" className="btn btn-primary btn-lg" disabled={sharing} onClick={() => void share()}>{sharing ? 'Tayyorlanmoqda…' : 'Ulashish'}</button>
+            <button type="button" className="btn btn-primary btn-lg" onClick={share}>Ulashish</button>
             <button type="button" className="yr-end" onClick={onClose}>Yopish</button>
           </>
         )}

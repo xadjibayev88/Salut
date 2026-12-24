@@ -4,12 +4,23 @@
 import { AnimationMixer, PerspectiveCamera, Scene, TextureLoader, Vector3, WebGLRenderer, type AnimationAction, type AnimationClip, type Interpolant, type Mesh, type Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/meshopt-decoder.js';
+import type { MouthShape } from '../engine/voice/level';
 import { WHO } from './who';
 
 export type Pose = {
   clip: string; time: number; prev: string | null; prevTime: number; mix: number;
   dress: string | null; bust: boolean; yaw: number; gazeX: number; gazeY: number; level: number | null;
+  /** Gapirish: og'iz qatlami klipdan emas, shu paytdagi ovozdan olinadi. */
+  lips?: { level: number; shape: MouthShape } | null;
 };
+/** Bo'g'in → og'iz qatlami, jag' ochilishi va kengligi. */
+const VISEME: Record<MouthShape, { layer: string; jaw: number; wide: number }> = {
+  a: { layer: 'yuz_ogiz_ochiq', jaw: 1, wide: 0 },
+  o: { layer: 'yuz_ogiz_o', jaw: 0.8, wide: 0 },
+  e: { layer: 'yuz_ogiz_kichik', jaw: 0.75, wide: 0.6 },
+};
+const SHUT = 'yuz_ogiz_tabassum';
+const OPEN_FROM = 0.07;
 type Scale = { node: Object3D; at: Interpolant };
 type Eye = { list: number[]; x: number; y: number; shut: number; base: [number, number]; last: [number, number] };
 type Clip = { blend: AnimationClip; scales: Scale[]; outfits: Scale[] };
@@ -30,8 +41,10 @@ export class Engine {
   private readonly toggles: { node: Object3D; rest: number }[] = [];
   private readonly outfits = new Map<string, { node: Object3D; scale: number }>();
   private readonly eyes: Eye[] = [];
-  private readonly jaws: { list: number[]; i: number }[] = [];
+  private readonly jaws: { node: Object3D; list: number[]; i: number; wide: number }[] = [];
   private side = 0;
+  /** Chizish o'lchami chegarasi: sekin telefonda kichraytiriladi. */
+  limit = MAX_DPR_PX;
 
   static async load(canvas: HTMLCanvasElement): Promise<Engine> {
     const loader = new GLTFLoader();
@@ -69,7 +82,7 @@ export class Engine {
     const list = m.morphTargetInfluences;
     if (!d || !list) return;
     if ('ong' in d && 'past' in d) this.eyes.push({ list, x: d.ong, y: d.past, shut: d.yopiq ?? -1, base: [0, 0], last: [NaN, NaN] });
-    if ('jag' in d) this.jaws.push({ list, i: d.jag });
+    if ('jag' in d) this.jaws.push({ node: m.parent?.name.startsWith('yuz_ogiz') ? m.parent : m, list, i: d.jag, wide: d.keng ?? -1 });
   }
 
   private split(a: AnimationClip, root: Object3D): Clip {
@@ -115,6 +128,20 @@ export class Engine {
     this.exact(lead, p.prev && p.mix < 0.5 ? p.prevTime : p.time);
     this.wear(lead, p);
     this.look(p);
+    if (p.lips) this.speak(p.lips);
+  }
+
+  /** Klipning o'z og'zi yashiriladi, ovozga mos og'iz ko'rsatiladi: istalgan imo-ishora bilan birga gapira oladi. */
+  private speak({ level, shape }: { level: number; shape: MouthShape }): void {
+    const v = VISEME[shape];
+    const layer = level < OPEN_FROM ? SHUT : v.layer;
+    for (const j of this.jaws) {
+      const on = j.node.name === layer;
+      j.node.scale.setScalar(on ? 1 : 0);
+      if (!on) continue;
+      j.list[j.i] = level < OPEN_FROM ? 0 : Math.min(1, level) * v.jaw;
+      if (j.wide >= 0) j.list[j.wide] = level < OPEN_FROM ? 0 : v.wide * level;
+    }
   }
 
   private exact(c: Clip | undefined, t: number): void {
@@ -166,7 +193,7 @@ export class Engine {
 
   /** Pozani chizib, berilgan 2D canvas'ga ko'chiradi. */
   draw(ctx: CanvasRenderingContext2D, p: Pose): void {
-    const px = Math.min(MAX_DPR_PX, ctx.canvas.width);
+    const px = Math.min(this.limit, ctx.canvas.width);
     if (px > this.side) {
       this.side = px;
       this.gl.setSize(px, px, false);

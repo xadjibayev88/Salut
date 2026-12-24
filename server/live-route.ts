@@ -5,6 +5,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { VIVI_CUE_ACTIONS, VIVI_CUE_FACES } from '../src/shared/vivi-cue.ts';
 import type { AiSubject } from './ai-consent.ts';
+import { liveWsUrl, type LiveApiVersion, type LiveCandidate } from './live-probe.ts';
 
 /** Mimika: faqat xavfsiz cue sxemasidagi qiymatlar (mijoz ham validateViviCue bilan qayta tekshiradi). */
 export const LIVE_REACT_TOOL = Object.freeze({
@@ -37,10 +38,34 @@ export interface LiveRouteDeps {
   readBody: (req: IncomingMessage, max: number) => Promise<unknown>;
   /** Tutor so'rovini tahlil qilib, Live tizim ko'rsatmasini qaytaradi; xato bo'lsa — matn. */
   instruction: (subject: AiSubject, body: unknown) => string | { text: string };
-  mintToken: (minutes: number, signal: AbortSignal) => Promise<string | null>;
-  model: string;
-  voice: string;
+  mintToken: (minutes: number, signal: AbortSignal, version: LiveApiVersion) => Promise<string | null>;
+  /** Hozir ishlayotgan model va API versiyasi (server/live-probe.ts tanlaydi). */
+  live: () => LiveCandidate;
+  /** Asosiy ovoz va shu so'rov (xarakter, tanlangan ovoz) uchun ovoz. */
+  voice: (body: unknown) => string;
   respond: (res: ServerResponse, status: number, body: unknown) => void;
+}
+
+/**
+ * Ovozning asosiy tili. Berilmasa tayyor ovozlar inglizcha talaffuzga moslashadi (Google hujjati: live-api/capabilities),
+ * o'zbekcha gap ham «inglizcha» eshitilardi. Fransuzcha so'zlarni ovoz o'zi fransuzcha o'qiydi.
+ */
+export const LIVE_LANGUAGE: Readonly<Record<string, string>> = Object.freeze({
+  uz: 'uz', ru: 'ru', en: 'en-US', kk: 'kk', ky: 'ky', tg: 'tg', tr: 'tr', zh: 'zh-Hans', hi: 'hi', ko: 'ko', ja: 'ja', id: 'id',
+});
+
+/** Live sozlamasi — brauzer ham, serverning o'z sinovi ham aynan shuni yuboradi. */
+export function liveSetup(o: { model: string; voice: string; instruction: string; react: boolean; manualVad: boolean; lang?: string }) {
+  const languageCode = o.lang ? LIVE_LANGUAGE[o.lang] : undefined;
+  return {
+    model: `models/${o.model}`,
+    generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: o.voice } }, ...(languageCode ? { languageCode } : {}) } },
+    systemInstruction: { parts: [{ text: o.instruction }] },
+    inputAudioTranscription: {},
+    outputAudioTranscription: {},
+    ...(o.react ? { tools: [{ functionDeclarations: [LIVE_REACT_TOOL] }] } : {}),
+    ...(o.manualVad ? { realtimeInputConfig: { automaticActivityDetection: { disabled: true } } } : {}),
+  };
 }
 
 export function createLiveTokenRoute(d: LiveRouteDeps) {
@@ -69,34 +94,28 @@ export function createLiveTokenRoute(d: LiveRouteDeps) {
     if (typeof instr !== 'string') return d.respond(res, 400, { code: 'bad_request', message: instr.text });
 
     const minutes = Math.max(1, Math.floor(left));
+    const { model, version, plain } = d.live();
     let token: string | null = null;
     try {
-      token = await d.mintToken(minutes, AbortSignal.timeout(15_000));
+      token = await d.mintToken(minutes, AbortSignal.timeout(15_000), version);
     } catch {
       token = null;
     }
     if (!token) return d.respond(res, 503, { code: 'upstream', message: 'Jonli rejimga ulanib bo‘lmadi — oddiy suhbatda davom eting.' });
     if (!premium) d.markStarted(req);
-    const b = (body ?? {}) as { react?: unknown; vad?: unknown };
+    const b = (body ?? {}) as { react?: unknown; vad?: unknown; lang?: unknown };
     d.respond(res, 200, {
       token,
       minutes,
-      setup: {
-        model: `models/${d.model}`,
-        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: d.voice } } } },
-        systemInstruction: { parts: [{ text: instr }] },
-        inputAudioTranscription: {},
-        outputAudioTranscription: {},
-        ...(b.react === true ? { tools: [{ functionDeclarations: [LIVE_REACT_TOOL] }] } : {}),
-        ...(b.vad === 'manual' ? { realtimeInputConfig: { automaticActivityDetection: { disabled: true } } } : {}),
-      },
+      wsUrl: liveWsUrl(version),
+      setup: liveSetup({ model, voice: d.voice(body), instruction: instr, react: b.react === true, manualVad: b.vad === 'manual', ...(!plain && typeof b.lang === 'string' ? { lang: b.lang } : {}) }),
     });
   };
 }
 
 /** Gemini API'dan bir martalik ephemeral token (uses: 1). Kalit faqat server sarlavhasida. */
-export async function mintGeminiLiveToken(apiKey: string, minutes: number, signal: AbortSignal, fetchImpl: typeof fetch = fetch): Promise<string | null> {
-  const r = await fetchImpl('https://generativelanguage.googleapis.com/v1alpha/auth_tokens', {
+export async function mintGeminiLiveToken(apiKey: string, minutes: number, signal: AbortSignal, fetchImpl: typeof fetch = fetch, version: LiveApiVersion = 'v1alpha'): Promise<string | null> {
+  const r = await fetchImpl(`https://generativelanguage.googleapis.com/${version}/auth_tokens`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({

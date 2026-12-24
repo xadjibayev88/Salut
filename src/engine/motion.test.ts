@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { countValue, easeOutExpo } from './motion';
-import { syllableWave } from './voice/tts';
+import { syllables } from './voice/level';
 
 describe('count up', () => {
   it('starts at the old value and lands exactly on the new one', () => {
@@ -20,7 +20,7 @@ describe('synthetic lip-sync wave', () => {
     let min = 1;
     let max = 0;
     for (let ms = 0; ms < 6000; ms += 16) {
-      const v = syllableWave(ms);
+      const v = syllables(ms).level;
       expect(v).toBeGreaterThanOrEqual(0);
       expect(v).toBeLessThanOrEqual(1);
       min = Math.min(min, v);

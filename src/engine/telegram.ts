@@ -7,6 +7,7 @@ type TgWebApp = {
   ready?: () => void;
   expand?: () => void;
   openLink?: (url: string) => void;
+  openTelegramLink?: (url: string) => void;
   isVersionAtLeast?: (v: string) => boolean;
   setHeaderColor?: (c: string) => void;
   setBackgroundColor?: (c: string) => void;
@@ -74,6 +75,25 @@ export function openExternal(url: string): boolean {
   }
   window.open(abs, '_blank');
   return true;
+}
+
+/** t.me havolasini Telegram'ning o'zida ochadi (chat tanlash, bot, kanal). Telegram tashqarisida — false. */
+export function openTelegram(url: string): boolean {
+  if (!inTelegramWebView() || !url.startsWith('https://t.me/')) return false;
+  const tg = tgWebApp();
+  try {
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(url);
+      return true;
+    }
+    // Telegram skripti yuklanmagan bo'lsa ham ilovaning o'z ko'prigi bor.
+    const proxy = (window as unknown as { TelegramWebviewProxy?: { postEvent: (type: string, data: string) => void } }).TelegramWebviewProxy;
+    if (!proxy) return false;
+    proxy.postEvent('web_app_open_tg_link', JSON.stringify({ path_full: url.slice('https://t.me'.length) }));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const atLeast = (tg: TgWebApp, v: string): boolean => {

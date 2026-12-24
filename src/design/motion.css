@@ -53,9 +53,9 @@
 
 /* ---------- Papka, progress, grafik ---------- */
 .folder-body, .pf-acc { transition: grid-template-rows 320ms var(--ease), visibility 0s 320ms; }
-.folder.open .folder-body, .acc-open .pf-acc { transition: grid-template-rows 320ms var(--ease), visibility 0s; }
+.folder.open > .folder-body, .acc-open .pf-acc { transition: grid-template-rows 320ms var(--ease), visibility 0s; }
 .folder-chev, .ui-chev, .ui-tocur svg { transition: transform 260ms var(--ease); }
-.folder.open .folder-item { animation: ui-rise 320ms var(--ease) calc(min(var(--fi), 8) * 35ms) backwards; }
+.folder.open > .folder-body > .folder-inner > .folder-item { animation: ui-rise 320ms var(--ease) calc(min(var(--fi), 8) * 35ms) backwards; }
 .ui-bar > i { transition: transform 700ms var(--ease); }
 .ui-ring .fg { transition: stroke-dashoffset 800ms var(--ease), opacity var(--t-fast); }
 .tab-pane.first:not([hidden]) .ui-ring .fg { animation: ui-ring 900ms var(--ease) 120ms backwards; }

@@ -1,3 +1,4 @@
+import { CHARACTERS, PERSONAS, personaVoice, type Character } from './personas.ts';
 import type { AiContent, AiPrompt } from './ai-provider.ts';
 import type { AiRouteExecutionContext, AiRouteKey, AiRouteOperation, AiRoutePrepared, AiRouteResult } from './ai-routes.ts';
 import { type TutorRequest, buildContents, parseTutorReply, parseTutorRequest, SAFETY, systemInstruction, tutorSseEvents, TUTOR_RESPONSE_SCHEMA, TutorReplyError } from './tutor.ts';
@@ -220,14 +221,18 @@ export function createAiRouteOperations(options: { readonly geminiAudioHints?: b
       });
     },
   });
-  const tts = operation<{ text: string }>({
+  const tts = operation<{ text: string; voice?: string; style?: string }>({
     maxBodyBytes: 8 * 1024,
     parse: (body) => {
       if (!body || typeof body !== 'object' || Array.isArray(body)) return 'Invalid TTS request';
-      const text = ttsText((body as Record<string, unknown>).text);
-      return text ? { text } : 'Empty TTS request';
+      const { text: raw, voice, character } = body as Record<string, unknown>;
+      const text = ttsText(raw);
+      if (!text) return 'Empty TTS request';
+      const named = CHARACTERS.includes(character as Character) ? PERSONAS[character as Character] : null;
+      const chosen = personaVoice(character, voice, '');
+      return { text, ...(chosen ? { voice: chosen } : {}), ...(named ? { style: named.tts } : {}) };
     },
-    minimize: (input) => Object.freeze({ text: input.text }),
+    minimize: (input) => Object.freeze({ text: input.text, ...(input.voice ? { voice: input.voice } : {}), ...(input.style ? { style: input.style } : {}) }),
     // Upper bound reservation (speech is ≥ ~5 chars/s); settling above the hold would trip the global kill switch.
     estimateUsage: (input) => withUsage(0, { ttsCharacters: input.text.length, ttsAudioSeconds: ttsSecondsUpperBound(input.text) }),
     formatResult: (result, input) => {

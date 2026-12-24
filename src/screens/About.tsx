@@ -1,6 +1,8 @@
 // "Biz haqimizda": ilova haqida, ijtimoiy tarmoqlar va do'stlarga ulashish.
 import { VideoShelf } from '../components/VideoShelf';
 import { useState } from 'react';
+import { appLink, shareInTelegram, shareText } from '../engine/share';
+import { translateText } from '../i18n';
 import { Ic, type IconName } from '../components/Icons';
 import { Mascot } from '../components/Mascot';
 
@@ -19,21 +21,11 @@ export function About() {
   const [copied, setCopied] = useState(false);
 
   const share = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Voilà!', text: SHARE_TEXT, url });
-        return;
-      }
-    } catch {
-      return; // foydalanuvchi bekor qildi
-    }
-    try {
-      await navigator.clipboard.writeText(`${SHARE_TEXT}\n${url}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      window.prompt('Havolani nusxalang:', url);
-    }
+    const r = await shareText(translateText(SHARE_TEXT) ?? SHARE_TEXT, await appLink());
+    if (r === 'failed') window.prompt('Havolani nusxalang:', url);
+    if (r !== 'copied') return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
   };
 
   const links = [
@@ -66,9 +58,9 @@ export function About() {
       <button type="button" className="btn btn-primary btn-lg share-btn" onClick={share}>
         <Ic name={copied ? 'check' : 'share'} size={20} /> {copied ? 'Havola nusxalandi' : "Ilovani do'stlarga ulashish"}
       </button>
-      <a className="btn btn-ghost btn-lg share-tg" href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(SHARE_TEXT)}`} target="_blank" rel="noreferrer">
+      <button type="button" className="btn btn-ghost btn-lg share-tg" onClick={() => void appLink().then((l) => shareInTelegram(translateText(SHARE_TEXT) ?? SHARE_TEXT, l))}>
         <Ic name="send" size={20} /> Telegram'da ulashish
-      </a>
+      </button>
 
       {links.length > 0 && (
         <section className="about-links">

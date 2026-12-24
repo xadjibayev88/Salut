@@ -3,12 +3,15 @@
 import type { Engine } from './engine';
 import { gestureSeconds, holds, meta, type Emotion } from './emotions';
 import { reducedMotion } from '../engine/reduce-motion';
+import { voiceLevel } from '../engine/voice/level';
 
 const FADE_S = 0.28;
 const REST_S = 5;
 const FPS = 30;
 const SLOW_MS = 26;
 const TOO_SLOW_MS = 90;
+/** Sekin telefonda avval o'lcham kichraytiriladi; shunda ham ulgurmasa — tayyor rasm. */
+const SMALL_PX = 340;
 /** Birinchi kadrlarda model va shaderlar videokartaga yuklanadi: ular telefon tezligini ko'rsatmaydi. */
 const WARMUP_FRAMES = 4;
 let drawn = 0;
@@ -27,6 +30,8 @@ export type View = {
   visible: boolean; dirty: boolean;
   dress: string | null; bust: boolean; yaw: number; speed: number; loop: boolean;
   gaze: [number, number]; look: [number, number]; level: number | null;
+  /** Gapiryapti: og'iz har kadrda ovozdan olinadi, maskot tinchimaydi. */
+  talking: boolean;
   onLive: () => void; onRest?: () => void;
 };
 
@@ -84,7 +89,7 @@ export function preload(): Promise<Engine | null> {
 export function mount(canvas: HTMLCanvasElement, init: Pick<View, 'dress' | 'bust' | 'onLive'> & { clip: Emotion }): View | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  const v: View = { ctx, ...init, t: 0, prev: null, prevT: 0, fade: 1, left: budget(init.clip, false), rest: 0, visible: false, dirty: true, yaw: 0, speed: 1, loop: false, gaze: [0, 0], look: [0, 0], level: null };
+  const v: View = { ctx, ...init, t: 0, prev: null, prevT: 0, fade: 1, left: budget(init.clip, false), rest: 0, visible: false, dirty: true, yaw: 0, speed: 1, loop: false, gaze: [0, 0], look: [0, 0], level: null, talking: false };
   views.add(v);
   void preload();
   return v;
@@ -98,7 +103,7 @@ export function setClip(v: View, clip: Emotion, restart = false): void {
   Object.assign(v, { prev: v.clip, prevT: v.t, fade: 0, clip, t: 0, left: budget(clip, v.loop), rest: 0, dirty: true });
   wake();
 }
-export function patch(v: View, p: Partial<Pick<View, 'dress' | 'bust' | 'yaw' | 'speed' | 'loop' | 'gaze' | 'level' | 'visible'>>): void {
+export function patch(v: View, p: Partial<Pick<View, 'dress' | 'bust' | 'yaw' | 'speed' | 'loop' | 'gaze' | 'level' | 'talking' | 'visible'>>): void {
   Object.assign(v, p, { dirty: true });
   if (p.loop !== undefined) v.left = budget(v.clip, p.loop);
   wake();
@@ -117,6 +122,7 @@ export function advance(v: View, dt: number): boolean {
   const near = [0, 1].map((i) => v.look[i] + (v.gaze[i] - v.look[i]) * Math.min(1, dt * 8)) as [number, number];
   const looking = Math.abs(near[0] - v.look[0]) + Math.abs(near[1] - v.look[1]) > 0.002;
   v.look = near;
+  if (v.talking) v.rest = 0;
   if (v.rest > 0) {
     v.rest -= dt;
     const draw = v.dirty || looking;
@@ -133,7 +139,7 @@ export function advance(v: View, dt: number): boolean {
   v.dirty = false;
   if (v.clip === REST && t >= s) {
     v.t = 0;
-    if (!v.loop) v.rest = REST_S;
+    if (!v.loop && !v.talking) v.rest = REST_S;
     return true;
   }
   if (v.left <= 0 && v.clip !== REST) {
@@ -159,7 +165,7 @@ function tick(now: number): void {
       if (!advance(v, Math.min(dt, 0.1))) continue;
       const a = performance.now();
       try {
-        engine.draw(v.ctx, { clip: v.clip, time: v.t, prev: v.prev, prevTime: v.prevT, mix: ease(v.fade), dress: v.dress, bust: v.bust, yaw: v.yaw, gazeX: v.look[0], gazeY: v.look[1], level: v.level });
+        engine.draw(v.ctx, { clip: v.clip, time: v.t, prev: v.prev, prevTime: v.prevT, mix: ease(v.fade), dress: v.dress, bust: v.bust, yaw: v.yaw, gazeX: v.look[0], gazeY: v.look[1], level: v.level, lips: v.talking ? { level: voiceLevel.out(), shape: voiceLevel.shape() } : null });
       } catch {
         stop();
         return;
@@ -167,7 +173,12 @@ function tick(now: number): void {
       cost = nextCost(cost, performance.now() - a, ++drawn);
       v.onLive();
     }
-    if (drawn > WARMUP_FRAMES + 8 && cost > TOO_SLOW_MS) return stop();
+    if (drawn > WARMUP_FRAMES + 8 && cost > TOO_SLOW_MS) {
+      if (engine.limit <= SMALL_PX) return stop();
+      engine.limit = SMALL_PX;
+      cost = 0;
+      drawn = 0;
+    }
   } else any = [...views].some((v) => v.visible);
   if (any) raf = requestAnimationFrame(tick);
 }

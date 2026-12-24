@@ -5,6 +5,8 @@
 import { ROLES, type CharacterId, type ExplainLang, type RoleId } from '../../data/characters';
 import { greetIn } from '../../data/greet';
 import { answerLang, displayText, SentenceSplitter, talkStats } from './markers';
+import { FluencyMeter } from './fluency';
+import { voiceLevel } from './level';
 import { Mic, type MicError } from './mic';
 import { cloudSttSupported, CloudStt, type ReviewedStt, type SttError, type SttResult } from './stt';
 import { TtsQueue } from './tts';
@@ -70,7 +72,12 @@ export interface CallOptions {
   name: string;
   context: () => unknown;
   config: VoiceConfig;
+  /** Jonli rejimdan o'tilganda: shu suhbatning avvalgi gaplari. Qayta salomlashmaydi. */
+  carry?: { role: 'user' | 'tutor'; text: string }[];
 }
+
+/** Suhbat davomida almashtirsa bo'ladigan sozlamalar. */
+export type CallTuning = Partial<Pick<CallOptions, 'character' | 'role' | 'customRole' | 'explicit' | 'voiceId' | 'inputMode' | 'rate' | 'lang'>>;
 
 export interface Turn {
   id: string;
@@ -82,7 +89,6 @@ export interface Snapshot {
   phase: Phase;
   /** Rasm effekti: so'nggi [[img:...]] (key — har safar yangidan chiqishi uchun). */
   image: { q: string; key: number } | null;
-  level: number;
   partial: string;
   /** STT natijasi: Vivi'ga yuborishdan oldin tahrirlash uchun. */
   draft: string;
@@ -95,12 +101,14 @@ export interface Snapshot {
   turns: Turn[];
   notice: Notice;
   noticeText: string;
-  error: MicError | 'ai' | 'stt' | null;
+  error: MicError | 'ai' | 'stt' | 'consent' | null;
   elapsedMs: number;
   limitMs: number;
   tired: boolean;
   sttKind: 'cloud' | null;
   micLang: string;
+  /** Qo'lsiz rejimda mikrofon vaqtincha o'chirilgan. */
+  muted: boolean;
   endReason: 'user' | 'limit' | 'error' | null;
 }
 
@@ -113,7 +121,8 @@ export class VoiceCall {
   private tts: TtsQueue;
   private ac: AbortController | null = null;
   private turnStart = 0;
-  private turnPeak = 0;
+  private heardAt = 0;
+  private readonly fluency = new FluencyMeter();
   private speakingMs = 0;
   private startedAt = 0;
   private timer = 0;
@@ -121,7 +130,6 @@ export class VoiceCall {
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   private bargeIns: number[] = [];
   private finishing = false;
-  private lastLevelEmit = 0;
   private disposed = false;
   private requestSeq = 0;
   private responseWaitingForDrain = false;
@@ -133,7 +141,8 @@ export class VoiceCall {
 
   constructor(private o: CallOptions) {
     this.tts = new TtsQueue(o.config.tts);
-    this.tts.voiceId = o.voiceId || o.config.voices[0]?.id || '';
+    this.tts.voiceId = o.voiceId;
+    this.tts.character = o.character;
     this.tts.rate = o.rate;
     this.tts.explainLang = o.lang;
     this.tts.audioTags = o.config.audioTags;
@@ -142,7 +151,6 @@ export class VoiceCall {
     this.snap = {
       phase: 'connecting',
       image: null,
-      level: 0,
       partial: '',
       draft: '',
       sttResult: null,
@@ -158,10 +166,11 @@ export class VoiceCall {
       tired: false,
       sttKind: null,
       micLang: o.micLang,
+      muted: false,
       endReason: null,
     };
     this.tts.onSentence = () => this.set({ phase: 'speaking' });
-    this.tts.onLevel = (l) => this.level(l);
+    this.tts.onLevel = (l, shape) => voiceLevel.setOut(l, shape);
     this.tts.onDrain = () => {
       if (this.snap.phase === 'speaking' || (this.snap.phase === 'thinking' && this.responseWaitingForDrain)) {
         this.responseWaitingForDrain = false;
@@ -175,14 +184,6 @@ export class VoiceCall {
     if (this.disposed) return;
     this.snap = { ...this.snap, ...p };
     this.onUpdate?.(this.snap);
-  }
-
-  private level(l: number) {
-    const now = performance.now();
-    // ~30 fps yetarli; 0 (og'iz yopilishi) hech qachon tashlab yuborilmaydi.
-    if (l !== 0 && now - this.lastLevelEmit < 33 && Math.abs(l - this.snap.level) < 0.12) return;
-    this.lastLevelEmit = now;
-    this.set({ level: l });
   }
 
   private notice(n: Notice, text = '', ms = 4500) {
@@ -204,10 +205,11 @@ export class VoiceCall {
     this.setupStt(this.o.stt);
     if (!this.stt) return this.set({ error: 'stt', phase: 'ended', endReason: 'error' });
     this.mic.onLevel = (l) => {
-      if (this.snap.phase === 'user') {
-        this.turnPeak = Math.max(this.turnPeak, l);
-        this.level(l);
-      }
+      const now = performance.now();
+      const user = this.snap.phase === 'user';
+      if (user) this.fluency.step(l > 0.24, now - this.heardAt);
+      this.heardAt = now;
+      voiceLevel.setMic(user ? l : 0);
     };
     this.mic.onSpeechStart = () => this.onVadStart();
     this.mic.onSpeechEnd = () => this.onVadEnd();
@@ -215,6 +217,11 @@ export class VoiceCall {
     this.startedAt = Date.now();
     this.timer = window.setInterval(() => this.tick(), 500);
     // A saved-memory greeting stays local and silent; only a confirmed learner turn may call the tutor.
+    if (this.o.carry?.length) {
+      this.set({ turns: this.o.carry.map((t) => ({ id: uid(), ...t })) });
+      this.set({ phase: 'ready' });
+      return;
+    }
     const memory = (this.o.context() as { memory?: string })?.memory;
     const role = ROLES.find((r) => r.id === this.o.role) ?? ROLES[0];
     const greet = greetIn(this.o.lang, role.id, this.o.name, role.voiceGreet(this.o.name));
@@ -290,8 +297,8 @@ export class VoiceCall {
     this.tts.stop();
     this.ac?.abort();
     this.turnStart = Date.now();
-    this.turnPeak = 0;
-    this.set({ phase: 'user', partial: '', live: '', level: 0, notice: null });
+    this.fluency.turn(true);
+    this.set({ phase: 'user', partial: '', live: '', notice: null });
     // «Avtomatik»: til majburlanmaydi — Gemini o'zbekcha, maqsad til yoki aralash gapni o'zi aniqlaydi.
     this.stt?.start(this.o.autoMic ? 'auto' : this.snap.micLang);
     clearTimeout(this.turnTimer);
@@ -304,8 +311,10 @@ export class VoiceCall {
   private endUserTurn() {
     clearTimeout(this.turnTimer);
     if (this.snap.phase !== 'user') return;
+    this.fluency.turn(false);
+    voiceLevel.setMic(0);
     this.speakingMs += Date.now() - this.turnStart;
-    this.set({ phase: 'thinking', level: 0 });
+    this.set({ phase: 'thinking' });
     this.stt?.stop();
   }
 
@@ -317,11 +326,11 @@ export class VoiceCall {
     if (!t) {
       // Hech narsa eshitilmadi — oynani ochmasdan qayta tinglashga qaytamiz.
       this.notice('nudgeSilence');
-      this.set({ partial: '', live: '', level: 0 });
+      this.set({ partial: '', live: '' });
       this.toReady();
       return;
     }
-    this.set({ phase: 'review', draft: t, sttResult: result, retryAvailable: false, partial: '', live: '', level: 0 });
+    this.set({ phase: 'review', draft: t, sttResult: result, retryAvailable: false, partial: '', live: '' });
     // Avto-yuborish: gapirgan matn tekshirish oynasisiz darhol Vivi'ga ketadi (suhbat matnida ko'rinadi).
     // Faqat «autoSend: false» bo'lsa, avvalgidek tasdiqlash oynasi qoladi.
     if (this.o.autoSend !== false) this.submitDraft(t);
@@ -338,7 +347,7 @@ export class VoiceCall {
     if (this.snap.phase !== 'review') return;
     const draft = text.trim();
     if (!draft) return;
-    this.set({ draft, retryAvailable: false, partial: '', live: '', phase: 'thinking', level: 0 });
+    this.set({ draft, retryAvailable: false, partial: '', live: '', phase: 'thinking' });
     if (!this.draftSubmitted) {
       this.draftSubmitted = true;
       this.draftTurnId = uid();
@@ -357,7 +366,7 @@ export class VoiceCall {
     this.draftSubmitted = false;
     this.draftTurnId = null;
     this.notice(null);
-    this.set({ draft: '', sttResult: null, retryAvailable: false, live: '', level: 0 });
+    this.set({ draft: '', sttResult: null, retryAvailable: false, live: '' });
     this.toReady();
   }
 
@@ -373,15 +382,22 @@ export class VoiceCall {
   private onSttError(e: SttError, message?: string) {
     if (this.snap.phase === 'ended') return;
     if (e === 'denied') return this.set({ error: 'denied', phase: 'ended', endReason: 'error' });
+    // Rozilik oynasi ochildi: mikrofon to'xtaydi, aks holda qo'lsiz rejim har gapda shu xatoni takrorlardi.
+    if (e === 'consent') return this.stopForConsent();
     if (e === 'too-long') return this.notice('tooLong');
     this.notice(e === 'quota' ? 'rateLimited' : 'sttFailed', message ?? '');
     this.toReady();
   }
 
+  private stopForConsent() {
+    this.end('error');
+    this.set({ error: 'consent' });
+  }
+
   private toReady() {
     if (this.snap.phase === 'ended') return;
     this.mic.resetVad();
-    this.set({ phase: 'ready', level: 0, live: '' });
+    this.set({ phase: 'ready', live: '' });
     if (this.finishing || Date.now() - this.startedAt >= this.snap.limitMs) this.end('limit');
   }
 
@@ -397,6 +413,7 @@ export class VoiceCall {
     const ac = new AbortController();
     this.ac = ac;
     this.tts.reset();
+    this.tts.rate = this.o.rate;
     this.set({ phase: 'thinking', live: '', cue: { ...NEUTRAL_VIVI_CUE } });
     const split = new SentenceSplitter();
     let acc = '';
@@ -479,7 +496,7 @@ export class VoiceCall {
       if (stalled) {
         this.notice('upstream', 'Vivi javob bermadi — matnni tekshirib, qayta yuboring.', 6000);
         this.responseWaitingForDrain = false;
-        this.set({ phase: this.draftSubmitted ? 'review' : 'ready', draft: this.draftSubmitted ? this.snap.draft || message : this.snap.draft, retryAvailable: this.draftSubmitted, live: '', level: 0 });
+        this.set({ phase: this.draftSubmitted ? 'review' : 'ready', draft: this.draftSubmitted ? this.snap.draft || message : this.snap.draft, retryAvailable: this.draftSubmitted, live: '' });
         return;
       }
       if (ac.signal.aborted || (e as Error).name === 'AbortError') return;
@@ -487,6 +504,7 @@ export class VoiceCall {
       if (!responseComplete || !acc.trim()) this.set({ live: '', cue: { ...NEUTRAL_VIVI_CUE } });
       if (responseComplete && acc.trim()) this.addTurn('tutor', acc.trim());
       this.tts.end();
+      if (code === 'ai_consent_required') return this.stopForConsent();
       if (code === 'voice_limit') {
         // Bepul ovozli suhbat limiti tugadi — suhbat yakunlanadi (tahlil va dam olish ekrani).
         this.notice('upstream', (e as Error).message, 6000);
@@ -494,7 +512,7 @@ export class VoiceCall {
       }
       this.notice(code === 'rate_limited' || code === 'busy' ? 'rateLimited' : 'upstream', (e as Error).message, 6000);
       this.responseWaitingForDrain = false;
-      if (this.draftSubmitted) this.set({ phase: 'review', draft: this.snap.draft || message, retryAvailable: true, live: '', level: 0 });
+      if (this.draftSubmitted) this.set({ phase: 'review', draft: this.snap.draft || message, retryAvailable: true, live: '' });
       else this.toReady();
     }
   }
@@ -505,7 +523,7 @@ export class VoiceCall {
     this.ac?.abort();
     this.requestSeq++;
     this.responseWaitingForDrain = false;
-    this.set({ live: '', level: 0, cue: { ...NEUTRAL_VIVI_CUE } });
+    this.set({ live: '', cue: { ...NEUTRAL_VIVI_CUE } });
   }
 
   private addTurn(role: 'user' | 'tutor', text: string) {
@@ -528,8 +546,82 @@ export class VoiceCall {
     this.set({ micLang: lang });
   }
 
-  setVoice(id: string) {
-    this.tts.voiceId = id;
+  /** Xarakter, ovoz, mavzu yoki gapirish usuli suhbat uzilmasdan almashadi: keyingi javob yangi sozlamada bo'ladi. */
+  tune(p: CallTuning) {
+    this.o = { ...this.o, ...p };
+    this.tts.voiceId = this.o.voiceId;
+    this.tts.character = this.o.character;
+    this.tts.rate = this.o.rate;
+    this.tts.explainLang = this.o.lang;
+    if (p.inputMode) {
+      this.dropTurn();
+      if (this.snap.phase === 'user') this.toReady();
+      this.set({ muted: false });
+      this.listen();
+    }
+  }
+
+  private listen() {
+    this.mic.vadEnabled = this.o.inputMode === 'handsfree' && !this.snap.muted;
+    this.mic.resetVad();
+  }
+
+  /** Qo'lsiz rejimda tinglashni to'xtatib turish. */
+  toggleMute() {
+    if (this.snap.phase === 'ended') return;
+    const muted = !this.snap.muted;
+    if (muted && this.snap.phase === 'user') { this.dropTurn(); this.toReady(); }
+    this.set({ muted });
+    this.listen();
+  }
+
+  /** Tayyor gapni ustoz ovozida aytadi (AI so'rovisiz) — masalan, yangi xarakterning birinchi gapi. */
+  say(text: string) {
+    if (['ended', 'review', 'connecting'].includes(this.snap.phase)) return;
+    this.dropTurn();
+    this.interrupt();
+    this.addTurn('tutor', text);
+    this.set({ phase: 'speaking' });
+    this.tts.reset();
+    this.tts.push(text);
+    this.tts.end();
+  }
+
+  /** Oxirgi gapini qayta aytadi (AI so'rovisiz); `slow` — sekinroq. */
+  replay(slow = false) {
+    const last = [...this.snap.turns].reverse().find((t) => t.role === 'tutor');
+    if (!last || !['ready', 'speaking', 'user'].includes(this.snap.phase)) return;
+    this.dropTurn();
+    this.interrupt();
+    this.set({ phase: 'speaking' });
+    this.tts.reset();
+    this.tts.rate = slow ? Math.min(0.78, this.o.rate) : this.o.rate;
+    this.tts.push(last.text);
+    this.tts.end();
+  }
+
+  /** Tayyor so'rov («Sekinroq ayting», «Misol keltiring») — gapirmasdan yuboriladi. */
+  sendText(text: string) {
+    const t = text.trim();
+    if (!t || !['ready', 'speaking', 'user'].includes(this.snap.phase)) return;
+    this.dropTurn();
+    this.interrupt();
+    this.draftSubmitted = false;
+    this.set({ phase: 'review', draft: t, sttResult: null, retryAvailable: false, partial: '' });
+    this.submitDraft(t);
+  }
+
+  /** O'quvchi gapirayotgan bo'lsa — chala yozuv yuborilmaydi. */
+  private dropTurn() {
+    if (this.snap.phase !== 'user') return;
+    clearTimeout(this.turnTimer);
+    this.stt?.abort();
+    this.fluency.turn(false);
+    voiceLevel.setMic(0);
+  }
+
+  get tuning(): CallOptions {
+    return this.o;
   }
 
   // ---------- Tugatish ----------
@@ -545,7 +637,8 @@ export class VoiceCall {
     this.requestSeq++;
     this.responseWaitingForDrain = false;
     this.mic.close();
-    this.set({ phase: 'ended', endReason: reason, level: 0, partial: '', live: '' });
+    voiceLevel.reset();
+    this.set({ phase: 'ended', endReason: reason, partial: '', live: '' });
   }
 
   record(): SessionRecord {
@@ -558,6 +651,7 @@ export class VoiceCall {
       durationMs: this.snap.elapsedMs,
       speakingMs: this.speakingMs,
       stats: talkStats(userTurns),
+      numbers: this.fluency.read(),
       turns: this.snap.turns.map((t) => ({ role: t.role, text: displayText(t.text) })),
       feedback: undefined,
     };

@@ -2,6 +2,7 @@
 import { EXPLAIN_LANGS, type CharacterId, type ExplainLang, type RoleId } from '../../data/characters';
 
 const EXPLAIN_IDS = new Set<string>(EXPLAIN_LANGS.map((l) => l.id));
+import type { SpeechNumbers } from './fluency';
 import type { TalkStats } from './markers';
 
 export type InputMode = 'ptt' | 'handsfree';
@@ -36,6 +37,10 @@ export interface Feedback {
   strengths: string[];
   growth: { text: string; example: string; better: string }[];
   words: { fr: string; uz: string }[];
+  /** Quyidagilar eski yozuvlarda yo'q. */
+  next?: { fr: string; uz: string }[];
+  scores?: { grammar: number; vocabulary: number; interaction: number } | null;
+  level?: string | null;
 }
 
 export interface SessionRecord {
@@ -46,6 +51,8 @@ export interface SessionRecord {
   durationMs: number;
   speakingMs: number;
   stats: TalkStats;
+  /** Ovozdan o'lchangan: gapirish vaqti, pauzalar (eski yozuvlarda yo'q). */
+  numbers?: SpeechNumbers;
   turns: { role: 'user' | 'tutor'; text: string }[];
   feedback?: Feedback | null;
 }

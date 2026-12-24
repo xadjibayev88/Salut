@@ -40,3 +40,12 @@
 .lgt.is-dark .lgt-knob { transform: translateX(24px); color: var(--fill-solid); }
 .lgt:active .lgt-knob { width: 31px; }
 .lgt.is-dark:active .lgt-knob { transform: translateX(19px); }
+
+/* Profil: hamma sozlama bitta ochiladigan bo'limda, qatorlar orasida faqat ingichka chiziq. */
+.set-folders { display: grid; gap: 10px; }
+.set-all .settings { gap: 0; }
+.set-all .settings > :is(.setting, .set-row, .folder) { border: 0; border-radius: 0; background: none; box-shadow: none; padding-inline: 2px; }
+.set-all .settings > * + * { border-top: 1px solid var(--line); }
+.set-all .settings > .folder .folder-head { padding-inline: 0; border-bottom: 0; }
+.set-all > .folder-body > .folder-inner > .folder-item { padding: 0 16px; }
+.set-all .settings > .folder .folder-inner { padding-inline: 0; }

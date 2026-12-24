@@ -79,6 +79,9 @@ export interface TranscriptionResult {
 
 export interface SynthesisRequest {
   readonly text: string;
+  /** Ustoz xarakterining ovozi va ohangi (server/personas.ts); berilmasa — sozlamadagi asosiy ovoz. */
+  readonly voice?: string;
+  readonly style?: string;
 }
 
 export interface SynthesisResult {
