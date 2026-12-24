@@ -145,10 +145,10 @@ export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnd
     ro.observe(el);
     return () => ro.disconnect();
   }, [failed]);
-  const under = s.phase === 'review' ? 290 : prefs.subtitles ? 152 : 48;
-  const size = Math.round(Math.max(110, Math.min(330, window.innerWidth * 0.8, room - under)));
+  const under = s.phase === 'review' ? 290 : prefs.subtitles ? 200 : 52;
+  const size = Math.round(Math.max(110, Math.min(330, window.innerWidth * 0.75, room - under)));
   // Uzun gapda oxirgi so'zlar ko'rinib tursin.
-  useEffect(() => { const el = cap.current; if (el && s.tutorNow) el.scrollTop = el.scrollHeight; }, [s.tutorNow]);
+  useEffect(() => { const el = cap.current; if (el) el.scrollTop = el.scrollHeight; }, [s.tutorNow, s.userNow, s.turns.length]);
 
   if (failed)
     return (
@@ -162,12 +162,14 @@ export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnd
 
   const tutor = s.tutorNow || displayText([...s.turns].reverse().find((t) => t.role === 'tutor')?.text ?? '');
   const mine = s.userNow || (s.tutorNow || s.phase === 'listening' ? '' : [...s.turns].reverse().find((t) => t.role === 'user')?.text ?? '');
+  // Suhbat tartibi: javob berilgan gap tepada (bir qator), hozir aytilayotgani pastda.
+  const meLast = !s.tutorNow && (!!s.userNow || s.turns.at(-1)?.role === 'user');
   const left = s.limitMs - s.elapsedMs;
   const label = s.phase === 'connecting' ? 'Ulanmoqda…' : s.phase === 'listening' ? 'Eshityapman…' : s.phase === 'thinking' ? "O'ylayapman…" : s.phase === 'speaking' ? 'Vivi gapirmoqda' : s.phase === 'review' ? 'Yuborishdan oldin tekshiring'
-    : s.phase === 'ended' ? 'Suhbat tugadi' : s.muted ? "Mikrofon o'chiq" : ptt ? 'Navbat sizda' : 'Gapiring, tinglayapman';
+    : s.phase === 'ended' ? 'Suhbat tugadi' : s.muted ? "Mikrofon o'chiq" : ptt ? 'Bosib turing yoki bir marta bosing' : 'Gapiring, tinglayapman';
 
   return (
-    <div className={`tk is-${s.phase} ${s.live ? 'live' : ''} ${prefs.game ? 'game' : ''}`} ref={root}>
+    <div className={`tk is-${s.phase} ${s.live ? 'live' : ''} ${prefs.game ? 'game' : ''}`} data-mood={s.cue.face} ref={root}>
       <header className="tk-top">
         <button type="button" className="tk-ib" aria-label="Suhbat matni" onClick={() => setSheet('text')}><Ic name="chat" size={20} /></button>
         <div className="tk-who">
@@ -204,8 +206,9 @@ export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnd
           </div>
         ) : prefs.subtitles && (tutor || mine) ? (
           <div className="tk-cap" ref={cap}>
+            {mine && !meLast && <p className="tk-cap-me" data-no-i18n>{mine}</p>}
             {tutor && <p className="tk-cap-vivi"><RichText text={tutor} streaming={!!s.tutorNow} /></p>}
-            {mine && <p className="tk-cap-me" data-no-i18n>{mine}</p>}
+            {mine && meLast && <p className="tk-cap-me now" data-no-i18n>{mine}</p>}
           </div>
         ) : null}
       </main>
@@ -233,7 +236,10 @@ export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnd
             )}
             <button type="button" className="tk-round end" aria-label="Suhbatni tugatish" onClick={() => talk.end('user')}><Ic name="close" size={24} /></button>
           </div>
-          <small className="tk-how">{ptt ? (s.phase === 'listening' ? "Gapirib bo'lgach, yana bosing" : 'Bosib turing yoki bir marta bosing') : s.muted ? 'Davom etish uchun mikrofonni yoqing' : "Tugma bosish shart emas, gapiravering"}</small>
+          <Seg at={ptt ? 1 : 0} className="tk-way" role="group" aria-label="Gapirish usuli">
+            <button type="button" className={ptt ? '' : 'on'} aria-pressed={!ptt} disabled={busy} onClick={() => ptt && change({ inputMode: 'handsfree' })}>Qo'lsiz</button>
+            <button type="button" className={ptt ? 'on' : ''} aria-pressed={ptt} disabled={busy} onClick={() => !ptt && change({ inputMode: 'ptt' })}>Bosib gapirish</button>
+          </Seg>
         </footer>
       )}
 

@@ -62,5 +62,8 @@ export const RULES: Record<MascotEvent, Rule> = {
 
 /** Ovozli suhbatda har xarakter o'ziga xos harakat bilan gapiradi (og'iz har klipda ovozdan olinadi). */
 export const TALK_BY: Record<CharacterId, Emotion> = { classic: 'explaining', strict: 'teaching', kind: 'heart', witty: 'excited', adult: 'sunglasses' };
-/** Gap ichidagi va gapdan keyingi tuyg'u — AI javobidagi (tekshirilgan) belgidan. */
-export const FEELING: Partial<Record<ViviCue['face'], Emotion>> = { happy: 'happy', amused: 'laughing', curious: 'curious', confused: 'confused', surprised: 'surprised', supportive: 'encouraging', proud: 'proud' };
+/** Gapning tuyg'usi (AI javobidagi tekshirilgan belgi) → yuz va imo-ishora. Neytral gapda har xarakterning o'z harakati (TALK_BY) qoladi. */
+export const TALK_MOOD: Partial<Record<ViviCue['face'], Emotion>> = {
+  happy: 'happy', amused: 'laughing', curious: 'curious', confused: 'confused', surprised: 'surprised', supportive: 'encouraging', proud: 'proud', excited: 'excited',
+  skeptical: 'skeptical', unimpressed: 'unimpressed', fired_up: 'angry', nervous: 'nervous', sad: 'sad', sly: 'sly', calm: 'calm',
+};

@@ -18,7 +18,9 @@ EMO=dict(idle=(4.8,1,'Tinch'),happy=(1.8,1,'Xursand'),excited=(1.2,1,'Hayajon'),
  shy=(3.4,1,'Tortinish'),sleepy=(4.,1,'Uyqusirash'),sleeping=(4.4,1,'Uxlash'),wakingUp=(3.,0,'Uyg‘onish'),yawning=(3.,0,'Esnash'),stretching=(3.,0,'Kerishish'),greeting=(2.6,0,'Salom'),goodbye=(2.4,0,'Xayr'),
  celebrating=(1.6,1,'Bayram'),dancing=(2.,1,'Raqs'),jumping=(1.3,0,'Sakrash'),clapping=(1.2,1,'Qarsak'),thumbsUp=(2.2,0,'Zo‘r!'),heart=(2.2,1,'Yurak'),victory=(1.8,1,'G‘alaba'),levelUp=(2.4,0,'Yangi daraja'),
  reward=(2.2,1,'Mukofot'),achievement=(2.4,1,'Yutuq'),loading=(1.8,1,'Yuklanmoqda'),searching=(3.2,1,'Qidirish'),processing=(2.4,1,'Ishlov berish'),error=(2.4,1,'Xato'),warning=(2.4,1,'Ogohlantirish'),success=(2.,0,'Muvaffaqiyat'),
- sunglasses=(3.,1,'Ko‘zoynakda'),book=(3.6,1,'Kitob'),microphone=(2.,1,'Mikrofon'),headphones=(2.,1,'Quloqchin'),trophy=(2.2,1,'Kubok'),gift=(2.4,1,'Sovg‘a'),seasonal=(3.,1,'Mavsumiy bayram'))
+ sunglasses=(3.,1,'Ko‘zoynakda'),book=(3.6,1,'Kitob'),microphone=(2.,1,'Mikrofon'),headphones=(2.,1,'Quloqchin'),trophy=(2.2,1,'Kubok'),gift=(2.4,1,'Sovg‘a'),seasonal=(3.,1,'Mavsumiy bayram'),
+ # suhbatdagi tuyg'ular
+ skeptical=(3.2,1,'Shubha'),unimpressed=(3.6,1,'Hafsalasi pir'),angry=(1.8,1,'Jahl'),nervous=(2.4,1,'Hayajonli xavotir'),sly=(3.,1,'Ayyorlik'),calm=(4.4,1,'Xotirjam'))
 SAFAR_EXTRA=dict(flying=(1.6,1,'Parvoz'),turning=(3.2,0,'Burilish'),travel=(2.4,1,'Sayohat'),captain=(3.,1,'Kapitan'))
 VIVI_EXTRA=dict(love=(2.4,1,'Mehr'))
 def F_(l='ochiq',r=None,m='tabassum',up=(0,0),gam=(0,0),g=(0,0),jag=0,keng=0,qiya=0,uyat=0,katta=0,tor=0):
@@ -45,9 +47,18 @@ def face(n,t):
      processing=lambda:F_(m='tekis',gam=(-.4,-.4),g=(.5,-.7),tor=.2),error=lambda:F_(m='tolqin',gam=(.7,.7),up=(.5,.5),tor=.2),warning=lambda:F_(m='o',up=(.9,.9),gam=(.3,.3),katta=.3,jag=-.3),success=lambda:F_('kulgi' if t>.25 else 'ochiq',m='ochiq',up=(.8,.8)),
      sunglasses=lambda:F_(m='kichik',up=(.6,1.),qiya=.6),book=lambda:F_('yarim' if .42<t<.5 else 'ochiq',m='tabassum',g=(-.5+1.*((t*2)%1),.95),tor=.2),microphone=lambda:F_('yopiq' if .5<t<.8 else 'ochiq',m='ochiq' if S(t,2)>-.3 else 'o',jag=.3+.4*S(t,4),up=(.8,.8)),headphones=lambda:F_('yopiq',m='tabassum',up=(.4,.4)),
      trophy=lambda:F_(m='ochiq',up=(1,1),jag=.2,uyat=.2),gift=lambda:F_(m='kichik',up=(.8,.8),uyat=.6),seasonal=lambda:F_('kulgi' if .3<t<.6 else 'ochiq',m='ochiq',up=(.7,.7),uyat=.3),
+     skeptical=lambda:F_('ochiq','yarim',m='tekis',up=(1.9,-1.3),gam=(.15,-1.1),qiya=.6,g=(.35+.2*b,.05)),unimpressed=lambda:F_('yarim',m='tekis',up=(-.35,-.35),gam=(.1,.1),g=(.75*ss(.25,.4,t)*(1-ss(.7,.85,t)),-.7*ss(.25,.4,t)*(1-ss(.7,.85,t)))),
+     angry=lambda:F_('ochiq',m='xafa',up=(-2.7,-2.7),gam=(-1.5,-1.5),tor=.75,keng=.35,uyat=.6),nervous=lambda:F_(m='tolqin',up=(.8,.8),gam=(1.,1.),katta=.35,g=(.85*S(t,2),.1)),
+     sly=lambda:F_('yarim',m='tabassum',up=(1.3,-1.),gam=(-.3,-1.),qiya=.8,g=(-.8+.15*b,.05)),calm=lambda:F_('yopiq',m='tabassum',up=(.35+.1*b,.35+.1*b)),
      love=lambda:F_('kulgi',m='tabassum',uyat=1.,up=(.4,.4)),flying=lambda:F_(m='ochiq',gam=(-.4,-.4),jag=.2),turning=lambda:F_(m='kichik',up=(.5,.5),g=(.8*env(t),0)),travel=lambda:F_('kulgi','ochiq',m='kichik',up=(.3,.7)),captain=lambda:F_(m='kichik',up=(.4,.4)))
     return T[n]()
-BLINKS=dict(idle=(.18,.80),smiling=(.45,),curious=(.5,),thinking=(.62,),listening=(.4,),speaking=(.55,),explaining=(.6,),teaching=(.5,),concerned=(.35,),sad=(.55,),confused=(.45,),confident=(.7,),searching=(.5,),processing=(.4,),loading=(.55,),warning=(.6,),error=(.5,),trophy=(.6,),gift=(.5,),reward=(.55,),encouraging=(.5,),embarrassed=(.5,),captain=(.5,),greeting=(.75,))
+def yuz(c,n,t):
+    """maskotning yuzi: Vivi'ning qoshi ko'zidan uzoqroq, shuning uchun jahlda pastroq tushadi"""
+    f=face(n,t)
+    if c=='v' and n=='angry':f.update(up=(-4.6,-4.2),gam=(-1.35,-1.35),tor=.95)
+    if c=='v' and n=='sly':f.update(up=(.9,-1.8))
+    return f
+BLINKS=dict(idle=(.18,.80),smiling=(.45,),curious=(.5,),thinking=(.62,),listening=(.4,),speaking=(.55,),explaining=(.6,),teaching=(.5,),concerned=(.35,),sad=(.55,),confused=(.45,),confident=(.7,),searching=(.5,),processing=(.4,),loading=(.55,),warning=(.6,),error=(.5,),trophy=(.6,),gift=(.5,),reward=(.55,),encouraging=(.5,),embarrassed=(.5,),captain=(.5,),greeting=(.75,),skeptical=(.6,),angry=(.5,),nervous=(.2,.45,.8),sly=(.55,))
 def conf(n):return [('conf%d'%i,None,None,None,1.) for i in range(n)]
 FWD=np.array([-.2,-.1,.97]);IN=np.array([.95,0,.3]);UP=np.array([0,1.,0]);BK=np.array([.2,-.1,-.97]);DN=np.array([0,-1.,.2])
 REST_A=(np.array([-.26,-.50,.50]),dict(palm=(np.array([.55,-.1,-.8]),.9),fing=(np.array([-.12,-1.,.2]),.8)))
@@ -119,6 +130,13 @@ def vivi_pose(n,t):
     elif n=='trophy':h=S(t,2);A=v(-.30,.14+.03*h,.78);aim=dict(palm=(IN,.5),fing=(UP,.4));B=v(.64,-.40,.24);H(-4,-6,6+3*b);P=[('cup',None,A+[.04,.33,.05],E(4,0,5*b),1.15),('spark',None,(-.60,.80,.7),E(0,0,60*t),.55+.35*S(t,2)),('spark2',None,(-.08,.92,.6),E(0,0,-60*t),.55-.35*S(t,2))];tail(14)
     elif n=='gift':c=v(.17,-.33+.012*S(t,2),.80);A,B=both(c,.22,-.05,-.08);aim=hold;H(3,0,7*b);tail(14);P=[('gift',None,c,E(8,16,0),1.05)]
     elif n=='seasonal':h=hop(t,2);Y(0,.03*h);A=v(-.40,.02,.78);aim=dict(palm=(FWD,.5),fing=(v(.25*S(t,3),1,0),.5));B=v(.90,.05,.2);H(-3,0,5*b);tail(14);P=[('qish@',None,None,None,1.)]+conf(12)
+    # suhbatdagi tuyg'ular
+    elif n=='skeptical':C(-4,-4,0);H(-3,-7,11+1.5*b);A=v(-.17,-.42,.56);aim=dict(palm=(BK,.4),fing=(DN,.3));B=v(.22,-.17+.01*b,.80);hip(.015,2);ears(2,12);tail(5+5*ss(.4,.5,t)*(1-ss(.55,.7,t)),2)
+    elif n=='unimpressed':C(4,0,2);H(5+1.2*b,-4,9);A=v(-.24,-.55,.46);aim=dict(palm=(BK,.2),fing=(DN,.6));ears(13);tail(4,1,-9);sq=-.018+.006*b
+    elif n=='angry':k=S(t,14)*.005;h=S(t,2);Y(k,0);C(7+2*h,0,0);H(5+3*h,0,5*S(t,1));A=v(-.30,-.23+.04*h,.76);aim=dict(palm=(IN,.6),fing=(v(.5,.2,.8),.5));B=v(.76,-.22-.04*h,.36);ears(24);tail(24,3);sq=.018*S(t,4);leg(0,9*max(0,h))
+    elif n=='nervous':k=S(t,17)*.0035;Y(k,0);C(4,0,0);H(3,6*S(t,1),-6+2*S(t,2));A,B=both(ctr+[-.02,.10+.008*S(t,8),.0],.12,-.02,-.03);aim=dict(palm=(IN,.5),fing=(UP,.4));ears(16,12);tail(5,4);P=[('drop','head',(-.02,.66-.10*((t*2)%1),.70),E(0,-15,18),.9*ss(0,.12,(t*2)%1)*(1-ss(.8,.98,(t*2)%1)))]
+    elif n=='sly':C(5,-9,0);H(5,-10,-9+2.5*b);u=.022*S(t,3);A,B=both(ctr+[0,.05,.0],.11,-.02,-.04);A=A+[0,u,0];B=B-[0,u,0];aim=dict(palm=(IN,.6),fing=(v(.1,.9,.3),.5));ears(-5,9);tail(16,1)
+    elif n=='calm':C(-2+1.2*b,0,0);H(-2+1.5*b,0,2);A=v(-.32,-.33+.015*b,.66);aim=dict(palm=(UP,.5),fing=(v(.2,.1,1),.4));B=v(.72,-.33+.015*b,.42);tail(7);sq=.016*b
     return r,T,sq,A,B,aim,P
 CAMD=None
 def safar_pose(n,t):
@@ -188,6 +206,12 @@ def safar_pose(n,t):
     elif n=='turning':e=env(t,.2,.2);k=np.sin(tau*t);up(4+26*k*e,4-26*k*e);rc(-2,22*k*e,-20*k*e);mv(.07*k*e,0);sp=5
     elif n=='travel':up(5+2*b);rc(0,0,3*b);P=[('bag','root',at(.225,.755,.45),Mi*E(0,-14,5*S(t,1,.2)),1.15)]
     elif n=='captain':up(6+b);rc(-2,0,2*b);sp=1;P=[('kapitan@',None,None,None,1.)]
+    elif n=='skeptical':up(12+b,-3);rc(-3,-7,11+1.5*b);sp=1
+    elif n=='unimpressed':up(-7+b,-6+b);rc(5+b,-4,8);mv(0,-.03);sp=1
+    elif n=='angry':h=S(t,2);up(17+6*h,17-6*h);rc(7+3*h,0,5*S(t,1));mv(.005*S(t,14),0,.06);sq=.016*S(t,4);sp=6
+    elif n=='nervous':up(7+5*S(t,8));rc(3,6*S(t,1),-5+2*S(t,2));mv(.0035*S(t,17),0);sp=3;u=(t*2)%1;P=[('drop','root',at(.86,.20+.05*u,.4),I(-18),.85*ss(0,.12,u)*(1-ss(.8,.98,u)))]
+    elif n=='sly':up(15+2*b,3);sw=[30,-16];rc(4,-11,-9+2.5*b);sp=1
+    elif n=='calm':up(8+5*b);rc(-3+1.5*b,0,1);mv(0,.035*b);sq=.012*b;sp=1
     r['root']=C(E(rx[0],rx[1],0)*E(0,0,rx[2]));T['root']=tuple(Mi.apply(mvv))
     r['wL1']=E(0,sw[0]*.55,-W[0]);r['wL2']=E(0,sw[0]*.75,-W[0]*fold);r['wR1']=E(0,sw[1]*.55,W[1]);r['wR2']=E(0,sw[1]*.75,W[1]*fold);r['fin']=E(0,3*S(t,1,-.1),0);r['sL']=E(0,0,-W[0]*.18);r['sR']=E(0,0,W[1]*.18)
     D=(EMO.get(n) or SAFAR_EXTRA[n])[0]

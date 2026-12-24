@@ -63,7 +63,7 @@ def sample(n):
             elif k=='thumb':p=PAW_A+[.085,.03,-.02];q=E(0,0,-78)
             elif V_ and jn is None and k in HELD:p=np.asarray(p)+mvd
             h=cnt.get(k,0);cnt[k]=h+1;P.setdefault((k,h,jn),([],[],[]));l=P[k,h,jn];l[0].append(np.asarray(p)-(RIG.p[RIG.i[jn]] if jn else 0));l[1].append(q.as_quat());l[2].append(float(s))
-        FC.append(emo.face(n,tt))
+        FC.append(emo.yuz(c,n,tt))
     for j in range(J):
         for i in range(1,N+1):
             if rot[i,j]@rot[i-1,j]<0:rot[i,j]*=-1

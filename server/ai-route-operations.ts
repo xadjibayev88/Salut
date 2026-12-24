@@ -19,6 +19,8 @@ import {
   type TranslateRequest,
 } from './voice.ts';
 import type { AiUsage } from './ai-quota.ts';
+import { spokenStyle } from './talk-guide.ts';
+import { VIVI_CUE_FACES, type ViviCueFace } from './vivi-cues.ts';
 import { reviewSttResult } from '../src/engine/voice/stt-result.ts';
 
 const TEXT_MODEL_FOR_PROMPT_SHAPING = '';
@@ -60,7 +62,7 @@ function promptFromLegacyBody(body: Record<string, unknown>): AiPrompt {
 
 function tutorPrompt(request: TutorRequest): AiPrompt {
   const generationConfig = {
-    temperature: 0.75,
+    temperature: PERSONAS[request.character].temperature,
     topP: 0.95,
     maxOutputTokens: request.mode === 'voice' ? 320 : 700,
     responseMimeType: 'application/json',
@@ -225,12 +227,14 @@ export function createAiRouteOperations(options: { readonly geminiAudioHints?: b
     maxBodyBytes: 8 * 1024,
     parse: (body) => {
       if (!body || typeof body !== 'object' || Array.isArray(body)) return 'Invalid TTS request';
-      const { text: raw, voice, character } = body as Record<string, unknown>;
+      const { text: raw, voice, character, mood } = body as Record<string, unknown>;
       const text = ttsText(raw);
       if (!text) return 'Empty TTS request';
       const named = CHARACTERS.includes(character as Character) ? PERSONAS[character as Character] : null;
       const chosen = personaVoice(character, voice, '');
-      return { text, ...(chosen ? { voice: chosen } : {}), ...(named ? { style: named.tts } : {}) };
+      // Ohang — xarakter va shu gapning tuyg'usi; noma'lum tuyg'u e'tiborsiz (erkin matn hech qachon o'tmaydi).
+      const style = spokenStyle(named?.tts, VIVI_CUE_FACES.includes(mood as ViviCueFace) ? (mood as ViviCueFace) : 'neutral');
+      return { text, ...(chosen ? { voice: chosen } : {}), ...(style ? { style } : {}) };
     },
     minimize: (input) => Object.freeze({ text: input.text, ...(input.voice ? { voice: input.voice } : {}), ...(input.style ? { style: input.style } : {}) }),
     // Upper bound reservation (speech is ≥ ~5 chars/s); settling above the hold would trip the global kill switch.

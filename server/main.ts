@@ -63,8 +63,10 @@ const MIME: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
-  '.wav': 'audio/wav',
   '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.woff': 'font/woff',
+  '.txt': 'text/plain; charset=utf-8',
   '.glb': 'model/gltf-binary',
 };
 
@@ -905,7 +907,8 @@ async function checkLive(): Promise<void> {
   }), (m) => console.log(m));
   if (!picked) return;
   liveNow = picked;
-  // Xarakter ovozlari ham bir martadan sinaladi: qabul qilinmagani o'rniga asosiy ovoz gapiradi.
+  // Ovozlarni sinash har ishga tushishda 6–8 ta jonli ulanishni yeydi (bepul kvota foydalanuvchilarga kerak) — faqat so'ralganda.
+  if (env.LIVE_PROBE_VOICES !== '1') return;
   for (const voice of new Set([...CHARACTERS.map((c) => personaVoice(c, '', GOOGLE_TTS_VOICE)), ...VOICE_CHOICES])) {
     const r = await probeLive(picked, {
       apiKey: LIVE_API_KEY,

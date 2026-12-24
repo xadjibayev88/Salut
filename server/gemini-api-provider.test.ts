@@ -63,6 +63,30 @@ describe('Gemini API (free) provider', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it('starts the next model beside a silent one and drops the loser', async () => {
+    const aborted: string[] = [];
+    const fetchImpl = vi.fn((url: string, init?: RequestInit) => {
+      if (!url.includes('gemini-3.5-flash-lite')) return Promise.resolve(textReply({ uz: 'zaxira' }));
+      return new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener('abort', () => { aborted.push(url); reject(new Error('aborted')); }));
+    });
+    const p = createGeminiApiProvider({ apiKey: KEY, textModels: ['gemini-3.5-flash-lite', 'gemini-3.6-flash'], ttsModels: [], voice: 'Leda', hedgeMs: 20, textAttemptMs: 5_000 }, fetchImpl as unknown as typeof fetch);
+    const t0 = Date.now();
+    await expect(p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).resolves.toEqual({ uz: 'zaxira' });
+    expect(Date.now() - t0).toBeLessThan(1_000);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(aborted).toHaveLength(1);
+  });
+
+  it('does not double a fast answer, and lets another model finish a cut one', async () => {
+    const fast = provider([textReply({ uz: 'tez' })], { hedgeMs: 20 });
+    await expect(fast.p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).resolves.toEqual({ uz: 'tez' });
+    expect(fast.fetchImpl).toHaveBeenCalledTimes(1);
+    const cut = provider([json({ candidates: [{ content: { parts: [{ text: '{"uz":"yar' }] } }] }), textReply({ uz: 'butun' })]);
+    await expect(cut.p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).resolves.toEqual({ uz: 'butun' });
+    const broken = provider([json({ candidates: [] }), json({ candidates: [] })]);
+    await expect(broken.p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).rejects.toMatchObject({ code: 'invalid_response' });
+  });
+
   it('refuses to call Google without a usable key', async () => {
     const { p, fetchImpl } = provider([], { apiKey: '' });
     await expect(p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).rejects.toMatchObject({ code: 'auth_unavailable' });

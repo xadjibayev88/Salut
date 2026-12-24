@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LiveSession, type LiveOptions } from './live';
+import { LIVE_REPLY_MS, LiveSession, type LiveOptions } from './live';
 
 
 const options = (inputMode: LiveOptions['inputMode']): LiveOptions => ({
@@ -20,11 +20,12 @@ const internals = (session: LiveSession) => session as unknown as {
 };
 
 beforeEach(() => {
+  vi.stubGlobal('window', globalThis);
   vi.stubGlobal('WebSocket', { OPEN: 1 });
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('Gemini Live input mode', () => {
   it('does not auto-open or send audio in PTT mode until deliberately activated', () => {
@@ -155,5 +156,130 @@ describe('Task 8 Live cue safety boundary (unit-only; no Live session is started
     expect(opened).toHaveLength(0);
     expect((dispatchEvent.mock.calls[0][0] as Event).type).toBe('ai-consent-needed');
     expect(session.snap).toMatchObject({ phase: 'ended', neverConnected: false, error: 'rozilik' });
+  });
+});
+
+describe('Jonli suhbat: tuyg\'u har gapga mos, uzilish suhbatni tugatmaydi (aloqa yolg\'ondan)', () => {
+  type Sent = { toolResponse?: { functionResponses: { id: string; scheduling: string }[] }; realtimeInput?: { text?: string } };
+  const pcm = Buffer.from(new Int16Array(480).buffer).toString('base64');
+  const audio = { serverContent: { modelTurn: { parts: [{ inlineData: { data: pcm } }] } } };
+  const says = (text: string) => ({ serverContent: { outputTranscription: { text } } });
+  const tool = (face: string) => ({ toolCall: { functionCalls: [{ id: `c-${face}`, name: 'vivi', args: { face, gesture: 'none' } }] } });
+
+  const talking = () => {
+    vi.useFakeTimers();
+    const session = new LiveSession(options('handsfree'));
+    const sent: Sent[] = [];
+    const inner = session as unknown as {
+      ws: unknown; startedAt: number; play: (p: Int16Array) => void; reopen: (how: string) => Promise<void>; snap: LiveSession['snap'];
+      onMessage: (ev: { data: string }, mine: () => boolean) => Promise<void>; activity: (on: boolean) => void; lost: (code?: number, reason?: string) => void;
+    };
+    inner.ws = { readyState: 1, send: (raw: string) => sent.push(JSON.parse(raw) as Sent), close: vi.fn() };
+    inner.startedAt = Date.now();
+    inner.play = vi.fn();
+    const reopen = vi.fn(async () => undefined);
+    inner.reopen = reopen;
+    session.snap = { ...session.snap, phase: 'listening' };
+    const get = (m: unknown) => inner.onMessage({ data: JSON.stringify(m) }, () => true);
+    const tools = () => sent.flatMap((x) => x.toolResponse?.functionResponses ?? []);
+    return { session, inner, sent, get, tools, reopen };
+  };
+
+  it('ovoz ketayotgan bo\'lsa tuyg\'u jim tasdiqlanadi — ustoz gapini ikkinchi marta aytmaydi', async () => {
+    const { session, get, tools } = talking();
+    await get(tool('proud'));
+    expect(session.snap.cue.face).toBe('proud');
+    expect(tools()).toHaveLength(0);
+    await get(audio);
+    expect(tools()).toEqual([expect.objectContaining({ id: 'c-proud', scheduling: 'SILENT' })]);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(tools()).toHaveLength(1);
+  });
+
+  it('model faqat tuyg\'u tanlab to\'xtasa — davom etishga undaladi', async () => {
+    const { get, tools } = talking();
+    await get(tool('curious'));
+    await get({ serverContent: { turnComplete: true } });
+    expect(tools()).toEqual([expect.objectContaining({ id: 'c-curious', scheduling: 'WHEN_IDLE' })]);
+  });
+
+  it('tuyg\'u tanlanmasa gapning o\'zidan olinadi, tanlangani esa ustun; keyingi javobgacha saqlanadi', async () => {
+    const { session, get } = talking();
+    await get(says('Barakalla, juda chiroyli aytdingiz!'));
+    expect(session.snap.cue.face).toBe('proud');
+    await get({ serverContent: { turnComplete: true } });
+    expect(session.snap.cue.face).toBe('proud');
+    await get(tool('sly'));
+    await get(says('Barakalla, endi qiyinroq savol.'));
+    expect(session.snap.cue.face).toBe('sly');
+  });
+
+  it('ustoz javob bermasa savol bir marta matn bilan qaytariladi, keyin aloqa yangilanadi', async () => {
+    const { session, inner, sent, get, reopen } = talking();
+    inner.activity(true);
+    await get({ serverContent: { inputTranscription: { text: 'Bugun nima o\'rganamiz?' } } });
+    inner.activity(false);
+    expect(session.snap.thinking).toBe(true);
+    await vi.advanceTimersByTimeAsync(LIVE_REPLY_MS + 10);
+    expect(sent.filter((x) => x.realtimeInput?.text)).toEqual([{ realtimeInput: { text: 'Bugun nima o\'rganamiz?' } }]);
+    await vi.advanceTimersByTimeAsync(LIVE_REPLY_MS + 10);
+    expect(reopen).toHaveBeenCalledWith('resume');
+  });
+
+  it('savoldan keyin uzilsa — qayta ulangach savol o\'zi qayta yuboriladi, gap o\'rtasida uzilsa — gap davom etadi', async () => {
+    const setup = { setupComplete: {} };
+    const cut = async (stop: boolean, text = '') => {
+      const { session, inner, sent, get } = talking();
+      const raw = LiveSession.prototype as unknown as { reopen: (how: string) => Promise<void> };
+      inner.reopen = raw.reopen.bind(session);
+      (inner as unknown as { token: () => Promise<null> }).token = async () => null;
+      const ws = inner.ws, voice = inner as unknown as { sendAudio: (p: Uint8Array) => void; vad: { on: boolean } };
+      inner.activity(true);
+      voice.sendAudio(new Uint8Array([1, 2]));
+      if (text) await get({ serverContent: { inputTranscription: { text } } });
+      if (stop) inner.activity(false);
+      inner.lost(1006);
+      expect(session.snap).toMatchObject({ phase: 'connecting', userTalking: false });
+      sent.length = 0;
+      inner.ws = ws;
+      await get(setup);
+      const kinds = sent.map((x) => Object.keys(x.realtimeInput ?? {})[0]);
+      return { session, sent, kinds, vad: voice.vad };
+    };
+    const asked = await cut(true);
+    expect(asked.kinds).toEqual(['activityStart', 'audio', 'activityEnd']);
+    expect(asked.session.snap.thinking).toBe(true);
+    const known = await cut(true, 'Menga kofe kerak');
+    expect(known.sent).toEqual([{ realtimeInput: { text: 'Menga kofe kerak' } }]);
+    expect(known.session.snap.turns).toHaveLength(1);
+    const middle = await cut(false, 'Menga');
+    expect(middle.kinds).toEqual(['activityStart', 'audio']);
+    expect(middle.vad.on).toBe(true);
+    expect(middle.session.snap).toMatchObject({ userTalking: true, turns: [] });
+  });
+
+  it('faqat shovqin eshitilgan bo\'lsa — hech narsa yuborilmaydi, tinglash davom etadi', async () => {
+    const { session, inner, sent, reopen } = talking();
+    inner.activity(true);
+    inner.activity(false);
+    await vi.advanceTimersByTimeAsync(LIVE_REPLY_MS + 10);
+    expect(session.snap.thinking).toBe(false);
+    expect(sent.some((x) => x.realtimeInput?.text)).toBe(false);
+    expect(reopen).not.toHaveBeenCalled();
+  });
+
+  it('limit tugasa yoki ketma-ket uzilsa — suhbat oddiy rejimga topshiriladi', () => {
+    const quota = talking();
+    quota.inner.lost(1011, 'You exceeded your current quota');
+    expect(quota.session.snap).toMatchObject({ phase: 'ended', dropped: true });
+    expect(quota.reopen).not.toHaveBeenCalled();
+
+    const weak = talking();
+    weak.inner.lost(1006);
+    weak.inner.lost(1006);
+    expect(weak.reopen).toHaveBeenCalledTimes(2);
+    expect(weak.session.snap.phase).not.toBe('ended');
+    weak.inner.lost(1006);
+    expect(weak.session.snap).toMatchObject({ phase: 'ended', dropped: true });
   });
 });

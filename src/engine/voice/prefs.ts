@@ -67,7 +67,8 @@ export const DEFAULT_PREFS: VoicePrefs = {
   customRole: '',
   lang: 'en',
   voiceId: '',
-  inputMode: 'ptt',
+  // Yangi o'quvchi hech narsa bosmasdan gapiradi; shovqinli joyda suhbat ekranidagi «Bosib gapirish» bir bosishda yoqiladi.
+  inputMode: 'handsfree',
   stt: 'auto',
   micLang: 'auto',
   subtitles: true,

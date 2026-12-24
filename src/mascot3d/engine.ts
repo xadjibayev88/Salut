@@ -19,7 +19,15 @@ const VISEME: Record<MouthShape, { layer: string; jaw: number; wide: number }> =
   o: { layer: 'yuz_ogiz_o', jaw: 0.8, wide: 0 },
   e: { layer: 'yuz_ogiz_kichik', jaw: 0.75, wide: 0.6 },
 };
+/** Jahl, xafalik va shubhada og'iz quvnoq ochilmaydi: bo'g'inlar «o» qatlamidan, kengligi o'zgarib yasaladi. */
+const VISEME_GRAVE: Record<MouthShape, { layer: string; jaw: number; wide: number }> = {
+  a: { layer: 'yuz_ogiz_o', jaw: 0.95, wide: 1.1 },
+  o: { layer: 'yuz_ogiz_o', jaw: 0.7, wide: 0 },
+  e: { layer: 'yuz_ogiz_o', jaw: 0.05, wide: 1.5 },
+};
 const SHUT = 'yuz_ogiz_tabassum';
+/** Klipning o'z yopiq og'zi: bo'g'inlar orasida tuyg'u yuzda qoladi (jahlda tabassum chiqib ketmaydi). */
+const OWN_SHUT = new Set([SHUT, 'yuz_ogiz_tekis', 'yuz_ogiz_hm', 'yuz_ogiz_tolqin', 'yuz_ogiz_xafa', 'yuz_ogiz_tish']);
 const OPEN_FROM = 0.07;
 type Scale = { node: Object3D; at: Interpolant };
 type Eye = { list: number[]; x: number; y: number; shut: number; base: [number, number]; last: [number, number] };
@@ -133,8 +141,9 @@ export class Engine {
 
   /** Klipning o'z og'zi yashiriladi, ovozga mos og'iz ko'rsatiladi: istalgan imo-ishora bilan birga gapira oladi. */
   private speak({ level, shape }: { level: number; shape: MouthShape }): void {
-    const v = VISEME[shape];
-    const layer = level < OPEN_FROM ? SHUT : v.layer;
+    const own = this.jaws.find((j) => j.node.scale.x > 0 && OWN_SHUT.has(j.node.name))?.node.name ?? SHUT;
+    const v = (own === SHUT ? VISEME : VISEME_GRAVE)[shape];
+    const layer = level < OPEN_FROM ? own : v.layer;
     for (const j of this.jaws) {
       const on = j.node.name === layer;
       j.node.scale.setScalar(on ? 1 : 0);

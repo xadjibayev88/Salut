@@ -8,6 +8,7 @@
 import { askForAiConsent } from '../../state/ai-consent';
 import { VoiceMeter, syllables, type MouthShape } from './level';
 import { displayText, langSegments, speechText } from './markers';
+import type { ViviCueFace } from '../../shared/vivi-cue';
 
 export type TtsEngine = 'elevenlabs' | 'browser' | 'text';
 
@@ -43,6 +44,8 @@ const SILENT_WAV = (() => {
   return 'data:audio/wav;base64,' + btoa(bin);
 })();
 
+const TTS_WAIT_MS = 11_000;
+
 export class TtsQueue {
   private items: Item[] = [];
   private playing = false;
@@ -58,6 +61,8 @@ export class TtsQueue {
   voiceId = '';
   /** Kimning ovozida: server ovoz va ohangni shundan oladi. */
   character = '';
+  /** Shu javobning tuyg'usi: server ovoz ohangini shunga moslaydi. */
+  mood: ViviCueFace = 'neutral';
   rate = 1;
   explainLang = 'uz';
   audioTags = false;
@@ -152,21 +157,23 @@ export class TtsQueue {
       if (budget <= 0) break;
       if (!it.audio) {
         it.ac = new AbortController();
-        it.audio = this.fetchAudio(it.raw, it.ac.signal);
+        it.audio = this.fetchAudio(it.raw, it.ac);
       }
       budget--;
     }
   }
 
-  private async fetchAudio(raw: string, signal: AbortSignal): Promise<Blob | null> {
+  private async fetchAudio(raw: string, ac: AbortController): Promise<Blob | null> {
     const text = speechText(raw, this.audioTags);
     if (!/[\p{L}\p{N}]/u.test(text)) return null;
+    // Ovoz juda kechiksa jim kutmaymiz: shu gap telefon ovozida o'qiladi.
+    const timer = globalThis.setTimeout(() => ac.abort(), TTS_WAIT_MS);
     try {
       const res = await fetch('./api/tts', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text, raw: raw.slice(0, 900), voice: this.voiceId, ...(this.character ? { character: this.character } : {}) }),
-        signal,
+        body: JSON.stringify({ text, raw: raw.slice(0, 900), voice: this.voiceId, ...(this.character ? { character: this.character } : {}), ...(this.mood !== 'neutral' ? { mood: this.mood } : {}) }),
+        signal: ac.signal,
       });
       if (res.status === 429 || res.status === 503) {
         const b = (await res.json().catch(() => ({}))) as { code?: string };
@@ -189,6 +196,8 @@ export class TtsQueue {
     } catch (e) {
       if ((e as Error).name !== 'AbortError') this.onFail?.('tts_failed');
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -202,7 +211,7 @@ export class TtsQueue {
     this.playing = true;
     if (this.engine === 'elevenlabs' && !item.audio) {
       item.ac = new AbortController();
-      item.audio = this.fetchAudio(item.raw, item.ac.signal);
+      item.audio = this.fetchAudio(item.raw, item.ac);
     }
     this.prefetch(); // keyingi gap ovozi shu gap ijro etilayotganda tayyorlanadi
     try {

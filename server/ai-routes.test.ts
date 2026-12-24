@@ -279,8 +279,8 @@ describe('AI route consent/quota middleware', () => {
     expect(state.status).toBe(200);
     expect(state.headers['content-type']).toContain('text/event-stream');
     expect(events).toEqual([
-      { t: '[fr]Oui[/fr]' },
       { cue: { state: 'idle', face: 'neutral' } },
+      { t: '[fr]Oui[/fr]' },
       { done: true },
     ]);
     expect(harness.providerCalls).toHaveLength(1);

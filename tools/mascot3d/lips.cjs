@@ -1,17 +1,17 @@
 // Tayyor rasm uchun og'iz shakllari: npx vite (port 5199) ishlab turganda `node tools/mascot3d/lips.cjs`. Avval posters.cjs ishlatiladi.
-// Rasm bilan bir xil kadr (AT) har shaklda chiziladi, farq qilgan joy kesiladi va chetlari yumshatiladi.
+// Rasm bilan bir xil kadr (TIME) har shaklda chiziladi, farq qilgan joy kesiladi va chetlari yumshatiladi.
 const fs = require('fs'), path = require('path');
 const { chromium } = (() => { try { return require('playwright'); } catch { return require('/opt/node22/lib/node_modules/playwright'); } })();
-const AT = { classic: 'explaining', strict: 'teaching', kind: 'heart', witty: 'excited', adult: 'sunglasses' };
-const MOOD = ['happy', 'laughing', 'curious', 'confused', 'surprised', 'encouraging', 'proud'];
-const TIME = { confused: 0.3 };
+const WHO = { classic: 'explaining', strict: 'teaching', kind: 'heart', witty: 'excited', adult: 'sunglasses' };
+const MOOD = ['happy', 'laughing', 'curious', 'confused', 'surprised', 'encouraging', 'proud', 'sad', 'skeptical', 'unimpressed', 'angry', 'nervous', 'sly', 'calm'];
+const TIME = { confused: 0.3, angry: 0.17, nervous: 0.33, sly: 0.17 }; // posters.cjs dagi AT bilan bir xil
 const SHAPES = ['yopiq', 'a1', 'a2', 'a3', 'o1', 'o2', 'e1'];
 const LIPS = [['a', 0], ['a', 0.25], ['a', 0.6], ['a', 1], ['o', 0.45], ['o', 1], ['e', 0.8]];
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const g = await b.newPage(); g.on('pageerror', (e) => console.log('XATO', e.message));
-  await g.goto('http://localhost:5199/tools/mascot3d/posters.html'); await g.waitForFunction('window.ready', null, { timeout: 60000 });
-  const clips = [...Object.values(AT), ...MOOD];
+  await g.goto(`http://localhost:${process.env.PORT ?? 5199}/tools/mascot3d/posters.html`); await g.waitForFunction('window.ready', null, { timeout: 60000 });
+  const clips = [...Object.values(WHO), ...MOOD];
   const r = await g.evaluate(async ({ clips, LIPS, TIME }) => {
     const S = 320, PAD = 7, SOFT = 6;
     const pix = async (url) => { const i = new Image(); i.src = url; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, S, S); };

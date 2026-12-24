@@ -289,8 +289,8 @@ describe('Task 7 French tutor behavior contract', () => {
     expect(reply.cue).toEqual({ state: 'idle', face: 'neutral' });
     const events = tutorSseEvents(reply).map((event) => JSON.parse(event.match(/^data: (.*)\n\n$/)![1]));
     expect(events).toEqual([
+      { cue: { state: 'idle', face: 'neutral' } }, // avval tuyg'u: maskot gapdan oldin o'zgaradi
       { t: '[fr]Je voudrais un café.[/fr]' },
-      { cue: { state: 'idle', face: 'neutral' } },
       { done: true },
     ]);
   });

@@ -1,8 +1,9 @@
 export const VIVI_CUE_SCHEMA_VERSION = 1 as const;
 
 export const VIVI_CUE_STATES = ['idle', 'listening', 'thinking', 'speaking'] as const;
-export const VIVI_CUE_FACES = ['neutral', 'happy', 'amused', 'curious', 'confused', 'surprised', 'supportive', 'proud'] as const;
-export const VIVI_CUE_ACTIONS = ['blink', 'head_tilt', 'ear_perk', 'tail_wag', 'giggle', 'hop', 'wave'] as const;
+/** Gapning tuyg'usi. Yangi qiymat faqat oxiriga qo'shiladi: eski ilova uni tanimasa, neytral ko'rsatadi. */
+export const VIVI_CUE_FACES = ['neutral', 'happy', 'amused', 'curious', 'confused', 'surprised', 'supportive', 'proud', 'excited', 'skeptical', 'unimpressed', 'fired_up', 'nervous', 'sad', 'sly', 'calm'] as const;
+export const VIVI_CUE_ACTIONS = ['blink', 'head_tilt', 'ear_perk', 'tail_wag', 'giggle', 'hop', 'wave', 'nod', 'head_shake', 'lean_in'] as const;
 export const VIVI_CUE_ORNAMENTS = ['sparkle', 'thought_dots', 'heart'] as const;
 
 export type ViviCueState = (typeof VIVI_CUE_STATES)[number];

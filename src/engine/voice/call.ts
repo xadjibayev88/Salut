@@ -10,11 +10,18 @@ import { voiceLevel } from './level';
 import { Mic, type MicError } from './mic';
 import { cloudSttSupported, CloudStt, type ReviewedStt, type SttError, type SttResult } from './stt';
 import { TtsQueue } from './tts';
-import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from '../../shared/vivi-cue';
+import { moodFromText, moodOf } from '../../shared/mood';
+import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue, type ViviCueFace } from '../../shared/vivi-cue';
 import type { InputMode, SessionRecord, SttEngine } from './prefs';
 
-/** Must exceed the server's free-tier retry plan (see server/gemini-api-provider.ts). */
-export const VOICE_REPLY_WATCHDOG_MS = 28_000;
+/**
+ * Javob shuncha kutiladi, keyin savol bir marta o'zi qayta yuboriladi (server sekin modelni 3 s dan keyin boshqasi bilan almashtiradi,
+ * shuning uchun bundan uzoq jimlik — tiqilib qolgan so'rov). Ikkinchi urinish uzunroq: serverning butun rejasini qamraydi.
+ */
+export const VOICE_REPLY_WATCHDOG_MS = 16_000;
+export const VOICE_RETRY_WATCHDOG_MS = 26_000;
+/** Qayta urinish foydasiz bo'lgan xatolar: limit, rozilik, mavzu, sozlama. */
+const FINAL_CODES = new Set(['ai_consent_required', 'voice_limit', 'daily_limit', 'ai_quota_exhausted', 'rate_limited', 'rate', 'blocked', 'config', 'auth', 'origin', 'bad_request', 'ai_kill_switch']);
 
 export type Phase = 'connecting' | 'ready' | 'user' | 'review' | 'thinking' | 'speaking' | 'ended';
 export type Notice =
@@ -113,6 +120,7 @@ export interface Snapshot {
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
+const GREET_CUE: ViviCue = Object.freeze({ state: 'speaking', face: 'happy', action: 'wave' });
 
 export class VoiceCall {
   snap: Snapshot;
@@ -183,6 +191,7 @@ export class VoiceCall {
   private set(p: Partial<Snapshot>) {
     if (this.disposed) return;
     this.snap = { ...this.snap, ...p };
+    this.mic.guard = this.snap.phase === 'speaking';
     this.onUpdate?.(this.snap);
   }
 
@@ -219,7 +228,11 @@ export class VoiceCall {
     // A saved-memory greeting stays local and silent; only a confirmed learner turn may call the tutor.
     if (this.o.carry?.length) {
       this.set({ turns: this.o.carry.map((t) => ({ id: uid(), ...t })) });
+      // Rejim almashganda javobsiz qolgan savol yo'qolmaydi: unga shu yerda javob beriladi.
+      const last = this.snap.turns.at(-1)!;
+      if (last.role === 'user') { this.draftTurnId = last.id; this.draftSubmitted = true; return void this.ask(last.text); }
       this.set({ phase: 'ready' });
+      this.arm();
       return;
     }
     const memory = (this.o.context() as { memory?: string })?.memory;
@@ -227,12 +240,14 @@ export class VoiceCall {
     const greet = greetIn(this.o.lang, role.id, this.o.name, role.voiceGreet(this.o.name));
     this.addTurn('tutor', greet);
     if (memory && memory.trim()) {
-      this.set({ phase: 'ready', live: '', cue: { ...NEUTRAL_VIVI_CUE } });
+      this.set({ phase: 'ready', live: '', cue: GREET_CUE });
+      this.arm();
       return;
     }
     // Salomlashish: LLM kutmasdan darhol gapiradi.
-    this.set({ phase: 'speaking', live: '' });
+    this.set({ phase: 'speaking', live: '', cue: GREET_CUE });
     this.tts.reset();
+    this.tts.mood = GREET_CUE.face;
     this.tts.push(greet);
     this.tts.end();
   }
@@ -398,7 +413,14 @@ export class VoiceCall {
     if (this.snap.phase === 'ended') return;
     this.mic.resetVad();
     this.set({ phase: 'ready', live: '' });
+    this.arm();
     if (this.finishing || Date.now() - this.startedAt >= this.snap.limitMs) this.end('limit');
+  }
+
+  /** Navbat o'quvchida: qo'lsiz rejimda yozuv oldindan yoqiladi, gapining birinchi bo'g'ini ham yozilsin. */
+  private arm() {
+    if (this.o.inputMode === 'handsfree' && !this.snap.muted && this.snap.phase === 'ready') this.stt?.arm();
+    else this.stt?.disarm();
   }
 
   // ---------- Vivi javobi ----------
@@ -407,28 +429,27 @@ export class VoiceCall {
     return this.snap.turns.filter((t) => t.id !== this.draftTurnId).slice(-20).map((t) => ({ role: t.role, text: t.text }));
   }
 
-  private async ask(message: string): Promise<void> {
+  private async ask(message: string, again = false): Promise<void> {
     const seq = ++this.requestSeq;
     this.ac?.abort();
     const ac = new AbortController();
     this.ac = ac;
     this.tts.reset();
     this.tts.rate = this.o.rate;
-    this.set({ phase: 'thinking', live: '', cue: { ...NEUTRAL_VIVI_CUE } });
+    // Tuyg'u saqlanadi: yangi javob kelgunicha maskot oxirgi gapining kayfiyatida qoladi.
+    this.set({ phase: 'thinking', live: '' });
     const split = new SentenceSplitter();
     let acc = '';
+    let cue: ViviCue = NEUTRAL_VIVI_CUE;
     let responseComplete = false;
     const weak = window.setTimeout(() => !acc && this.notice('weak'), 3500);
-    // If no reply arrives in time, abort once and leave retry to the learner. The server may spend up to
-    // ~25 s retrying an overloaded Gemini model (it answers in one piece, not token by token), so the
-    // watchdog must outlast that plan or a reply the server did obtain would be thrown away.
     let stalled = false;
     const watchdog = window.setTimeout(() => {
       if (!acc && !ac.signal.aborted) {
         stalled = true;
         ac.abort();
       }
-    }, VOICE_REPLY_WATCHDOG_MS);
+    }, again ? VOICE_RETRY_WATCHDOG_MS : VOICE_REPLY_WATCHDOG_MS);
     try {
       const res = await fetch('./api/tutor', {
         method: 'POST',
@@ -467,10 +488,12 @@ export class VoiceCall {
           if (ev.error) throw Object.assign(new Error(ev.message ?? 'upstream'), { code: ev.error });
           if (ev.t) {
             clearTimeout(watchdog);
+            // Qayta urinish ish berdi: «Aloqa uzildi» xabari darhol yo'qoladi.
+            if (this.snap.notice === 'reconnecting') this.set({ notice: null, noticeText: '' });
             acc += ev.t;
             this.set({ live: displayText(acc) });
           }
-          if (Object.prototype.hasOwnProperty.call(ev, 'cue')) this.set({ cue: validateViviCue(ev.cue) });
+          if (Object.prototype.hasOwnProperty.call(ev, 'cue')) cue = validateViviCue(ev.cue);
           if (ev.done) responseComplete = true;
         }
         if (done) break;
@@ -480,6 +503,9 @@ export class VoiceCall {
       if (!responseComplete) throw Object.assign(new Error('Tutor response ended before done event'), { code: 'incomplete_response' });
       if (!acc.trim()) throw Object.assign(new Error('Tutor javobi bo‘sh. Qayta urinib ko‘ring.'), { code: 'empty_response' });
       if (ac.signal.aborted || seq !== this.requestSeq || this.snap.phase !== 'thinking') return;
+      const face = moodOf(cue.face, displayText(acc));
+      this.set({ cue: Object.freeze({ ...cue, state: 'speaking', face }) });
+      this.tts.mood = face;
       for (const s of split.push(acc)) this.tts.push(s);
       for (const s of split.flush()) this.tts.push(s);
       this.addTurn('tutor', acc.trim());
@@ -493,16 +519,23 @@ export class VoiceCall {
       clearTimeout(weak);
       clearTimeout(watchdog);
       if (seq !== this.requestSeq || this.snap.phase === 'ended') return;
+      const failed = e as { code?: string; http?: number; name?: string };
+      if (ac.signal.aborted && !stalled) return;
+      // Birinchi nosozlikni o'quvchi sezmaydi: o'sha savol bir marta o'zi qayta ketadi.
+      if (!again && !FINAL_CODES.has(failed.code ?? '') && !(failed.http && failed.http < 500)) {
+        this.notice('reconnecting');
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        if (seq !== this.requestSeq || (this.snap.phase as Phase) !== 'thinking') return;
+        return this.ask(message, true);
+      }
       if (stalled) {
         this.notice('upstream', 'Vivi javob bermadi — matnni tekshirib, qayta yuboring.', 6000);
         this.responseWaitingForDrain = false;
         this.set({ phase: this.draftSubmitted ? 'review' : 'ready', draft: this.draftSubmitted ? this.snap.draft || message : this.snap.draft, retryAvailable: this.draftSubmitted, live: '' });
         return;
       }
-      if (ac.signal.aborted || (e as Error).name === 'AbortError') return;
-      const code = (e as { code?: string }).code;
-      if (!responseComplete || !acc.trim()) this.set({ live: '', cue: { ...NEUTRAL_VIVI_CUE } });
-      if (responseComplete && acc.trim()) this.addTurn('tutor', acc.trim());
+      const code = failed.code;
+      this.set({ live: '' });
       this.tts.end();
       if (code === 'ai_consent_required') return this.stopForConsent();
       if (code === 'voice_limit') {
@@ -523,7 +556,7 @@ export class VoiceCall {
     this.ac?.abort();
     this.requestSeq++;
     this.responseWaitingForDrain = false;
-    this.set({ live: '', cue: { ...NEUTRAL_VIVI_CUE } });
+    this.set({ live: '' });
   }
 
   private addTurn(role: 'user' | 'tutor', text: string) {
@@ -564,6 +597,7 @@ export class VoiceCall {
   private listen() {
     this.mic.vadEnabled = this.o.inputMode === 'handsfree' && !this.snap.muted;
     this.mic.resetVad();
+    this.arm();
   }
 
   /** Qo'lsiz rejimda tinglashni to'xtatib turish. */
@@ -581,10 +615,15 @@ export class VoiceCall {
     this.dropTurn();
     this.interrupt();
     this.addTurn('tutor', text);
-    this.set({ phase: 'speaking' });
+    this.speakAs(moodFromText(text));
     this.tts.reset();
     this.tts.push(text);
     this.tts.end();
+  }
+
+  private speakAs(face: ViviCueFace) {
+    this.set({ phase: 'speaking', cue: Object.freeze({ state: 'speaking', face }) });
+    this.tts.mood = face;
   }
 
   /** Oxirgi gapini qayta aytadi (AI so'rovisiz); `slow` — sekinroq. */

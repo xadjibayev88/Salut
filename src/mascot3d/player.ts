@@ -7,6 +7,8 @@ import { voiceLevel } from '../engine/voice/level';
 
 const FADE_S = 0.28;
 const REST_S = 5;
+/** Suhbatda tinglash: yuz shu tuyg'uda qoladi, harakat esa bir aylanadi va dam oladi. */
+const QUIET_S = 2.6;
 const FPS = 30;
 const SLOW_MS = 26;
 const TOO_SLOW_MS = 90;
@@ -32,6 +34,8 @@ export type View = {
   gaze: [number, number]; look: [number, number]; level: number | null;
   /** Gapiryapti: og'iz har kadrda ovozdan olinadi, maskot tinchimaydi. */
   talking: boolean;
+  /** Tuyg'usi saqlanadi, lekin to'xtovsiz qimirlamaydi. */
+  quiet?: boolean;
   onLive: () => void; onRest?: () => void;
 };
 
@@ -103,7 +107,8 @@ export function setClip(v: View, clip: Emotion, restart = false): void {
   Object.assign(v, { prev: v.clip, prevT: v.t, fade: 0, clip, t: 0, left: budget(clip, v.loop), rest: 0, dirty: true });
   wake();
 }
-export function patch(v: View, p: Partial<Pick<View, 'dress' | 'bust' | 'yaw' | 'speed' | 'loop' | 'gaze' | 'level' | 'talking' | 'visible'>>): void {
+export function patch(v: View, p: Partial<Pick<View, 'dress' | 'bust' | 'yaw' | 'speed' | 'loop' | 'gaze' | 'level' | 'talking' | 'visible' | 'quiet'>>): void {
+  if (v.quiet && p.quiet === false) v.rest = 0; // gap boshlandi — dam olayotgan maskot darhol uyg'onadi
   Object.assign(v, p, { dirty: true });
   if (p.loop !== undefined) v.left = budget(v.clip, p.loop);
   wake();
@@ -135,6 +140,12 @@ export function advance(v: View, dt: number): boolean {
     if (v.fade === 1) v.prev = null;
   }
   const t = v.t + dt * v.speed;
+  // Bir martalik klip (masalan, hayrat) eng ifodali paytida, aylanma klip esa aylanish oxirida dam oladi.
+  const nap = meta(v.clip).loop ? s : s * 0.45;
+  if (v.quiet && !v.talking && v.t < nap && t >= nap) {
+    Object.assign(v, { t: meta(v.clip).loop ? 0 : nap, rest: QUIET_S, dirty: false });
+    return true;
+  }
   v.left -= dt * v.speed;
   v.dirty = false;
   if (v.clip === REST && t >= s) {

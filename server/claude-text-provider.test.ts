@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { AiProvider } from './ai-provider.ts';
-import { chatBody, claudeTextConfigFromEnv, withClaudeText } from './claude-text-provider.ts';
+import { CLAUDE_REJECTED_PAUSE_MS, CLAUDE_VOICE_BUDGET_MS, chatBody, claudeTextConfigFromEnv, withClaudeText } from './claude-text-provider.ts';
 
 const prompt = {
   systemInstruction: 'Sen ustozsan.',
@@ -81,5 +81,40 @@ describe('Claude matn qatlami', () => {
     const p = withClaudeText(b, cfg(), (async () => { fetched++; return reply('{"text":"c"}'); }) as typeof fetch);
     expect(await p.generateJsonLite!(prompt)).toEqual({ text: 'gemini' });
     expect(fetched).toBe(0);
+  });
+
+  it('kalit rad etilsa (401) bir muddat to‘g‘ridan-to‘g‘ri Gemini ishlaydi', async () => {
+    const b = base();
+    let calls = 0;
+    let t = 1000;
+    const p = withClaudeText(b, cfg(), (async () => { calls++; return reply('', 401); }) as unknown as typeof fetch, () => undefined, () => t);
+    await p.generateJson(prompt);
+    await p.generateJson(prompt);
+    expect(calls).toBe(1); // ikkinchi model ham, ikkinchi so'rov ham bekorga urinmaydi
+    expect(b.calls).toBe(2);
+    t += CLAUDE_REJECTED_PAUSE_MS + 1;
+    await p.generateJson(prompt);
+    expect(calls).toBe(2);
+    t += CLAUDE_REJECTED_PAUSE_MS + 1; // har rad etilganda dam uzayadi
+    await p.generateJson(prompt);
+    expect(calls).toBe(2);
+    t += CLAUDE_REJECTED_PAUSE_MS * 6;
+    await p.generateJson(prompt);
+    expect(calls).toBe(3);
+  });
+
+  it('ovozli suhbatda sekin Claude kutilmaydi: qisqa vaqtdan keyin Gemini', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const b = base();
+      const f = (async (_u: string, init: RequestInit) => { vi.setSystemTime(Date.now() + CLAUDE_VOICE_BUDGET_MS); void init; return reply('', 500); }) as unknown as typeof fetch;
+      let n = 0;
+      const p = withClaudeText(b, cfg(), ((u: string, i: RequestInit) => { n++; return (f as unknown as (u: string, i: RequestInit) => Promise<Response>)(u, i); }) as unknown as typeof fetch);
+      await p.generateJson({ ...prompt, generationConfig: { maxOutputTokens: 320 } });
+      expect(n).toBe(1); // ikkinchi modelga vaqt qolmadi
+      expect(b.calls).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

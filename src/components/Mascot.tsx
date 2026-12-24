@@ -1,12 +1,13 @@
 // Vivi — ilovaning original maskoti: yoqimtoy parijlik mushukcha.
 import { Mascot3D, type Emotion } from '../mascot3d';
+import { TALK_MOOD } from '../mascot3d/events';
 import { validateViviCue, type ViviCue } from '../shared/vivi-cue';
 
 export type Mood = 'happy' | 'sad' | 'cheer' | 'think' | 'sleep';
 
 /** Eski «kayfiyat» va AI'dan kelgan cue → 3D Vivi'ning emotsiyasi. */
 const MOOD: Record<Mood, Emotion> = { happy: 'smiling', sad: 'concerned', cheer: 'celebrating', think: 'curious', sleep: 'sleeping' };
-const FACE: Record<ViviCue['face'], Emotion> = { neutral: 'idle', happy: 'happy', amused: 'laughing', curious: 'curious', confused: 'confused', surprised: 'surprised', supportive: 'encouraging', proud: 'proud' };
+const FACE: Record<ViviCue['face'], Emotion> = { ...(TALK_MOOD as Record<ViviCue['face'], Emotion>), neutral: 'idle' };
 const ACTION: Partial<Record<NonNullable<ViviCue['action']>, Emotion>> = { giggle: 'laughing', hop: 'jumping', wave: 'greeting' };
 
 export function emotionForCue(raw: unknown): Emotion {

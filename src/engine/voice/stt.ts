@@ -26,6 +26,9 @@ export interface ReviewedStt {
   start(lang: string): void;
   stop(): void;
   abort(): void;
+  /** Tinglash paytida oldindan yozib turish (qo'lsiz rejim). */
+  arm(): void;
+  disarm(): void;
   onPartial?: (text: string) => void;
   onFinal?: (result: SttResult) => void;
   onError?: (e: SttError, message?: string) => void;
@@ -153,10 +156,18 @@ async function blobToBase64(b: Blob): Promise<string> {
   return btoa(s);
 }
 
+type Take = { rec: MediaRecorder; chunks: Blob[]; at: number; mime: string };
+/** Oldindan yozish shuncha vaqtda yangilanadi va almashganda eskisi yana biroz turadi: gap boshi hech qachon kesilmaydi. */
+const WARM_MS = 2600, WARM_KEEP_MS = 900;
+/** Bitta so'rov shundan uzoq javob bermasa — bekor qilinadi va shu yozuv bir marta qayta yuboriladi. */
+const STT_TIMEOUT_MS = 14_000;
+
 export class CloudStt implements ReviewedStt {
   readonly kind = 'cloud' as const;
-  private rec: MediaRecorder | null = null;
-  private chunks: Blob[] = [];
+  private take: Take | null = null;
+  private warm: Take | null = null;
+  private older: Take | null = null;
+  private warmTimer: ReturnType<typeof setTimeout> | undefined;
   private cancelled = false;
   private startedAt = 0;
   private ac: AbortController | null = null;
@@ -169,19 +180,68 @@ export class CloudStt implements ReviewedStt {
 
   constructor(private stream: () => MediaStream | null, private maxMs = 60_000) {}
 
+  private record(stream: MediaStream): Take {
+    const mime = pickMime();
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
+    const take: Take = { rec, chunks: [], at: Date.now(), mime: rec.mimeType || mime };
+    rec.ondataavailable = (e) => { if (e.data.size) take.chunks.push(e.data); };
+    rec.start(250);
+    return take;
+  }
+
+  private drop(take: Take | null) {
+    if (!take) return;
+    take.rec.ondataavailable = null;
+    take.rec.onstop = null;
+    if (take.rec.state !== 'inactive') take.rec.stop();
+  }
+
+  /**
+   * Qo'lsiz rejim: nutq aniqlangunicha ~0.2 s o'tadi, yozish o'shanda boshlansa birinchi bo'g'in yo'qoladi.
+   * Shuning uchun tinglash paytida yozuv oldindan yoqiq turadi; gap boshlanmasa — tashlab yuboriladi, hech qayerga ketmaydi.
+   */
+  arm() {
+    if (this.warm || this.take) return;
+    const turn = () => {
+      const stream = this.stream();
+      if (!stream) return this.disarm();
+      try {
+        this.drop(this.older);
+        this.older = this.warm;
+        this.warm = this.record(stream);
+        const old = this.older;
+        if (old) globalThis.setTimeout(() => { if (this.older === old) { this.drop(old); this.older = null; } }, WARM_KEEP_MS);
+        this.warmTimer = globalThis.setTimeout(turn, WARM_MS);
+      } catch {
+        this.disarm(); // bu telefon ikki yozuvni birga ko'tarmaydi — oddiy tartibda ishlaydi
+      }
+    };
+    turn();
+  }
+
+  disarm() {
+    clearTimeout(this.warmTimer);
+    this.drop(this.warm);
+    this.drop(this.older);
+    this.warm = this.older = null;
+  }
+
   start(lang: string) {
     const stream = this.stream();
     if (!stream) return this.onError?.('failed', "Mikrofon ochilmagan");
+    const ready = this.older ?? this.warm;
+    if (ready === this.older) this.older = null; else this.warm = null;
     this.abort();
     this.cancelled = false;
-    this.chunks = [];
-    const mime = pickMime();
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
-    rec.ondataavailable = (e) => e.data.size && this.chunks.push(e.data);
-    rec.onstop = () => void this.finish(rec.mimeType || mime, lang);
-    this.rec = rec;
+    let take: Take;
+    try {
+      take = ready && ready.rec.state === 'recording' ? ready : this.record(stream);
+    } catch {
+      return this.onError?.('failed', 'Mikrofon yozuvi boshlanmadi');
+    }
+    this.take = take;
+    take.rec.onstop = () => void this.finish(take, lang);
     this.startedAt = Date.now();
-    rec.start(250);
     this.onPartial?.('…');
     this.limitTimer = window.setTimeout(() => {
       this.onError?.('too-long');
@@ -189,22 +249,36 @@ export class CloudStt implements ReviewedStt {
     }, this.maxMs);
   }
 
-  private async finish(mime: string, lang: string) {
+  /** Yozuvni yuboradi; tarmoq uzilsa, javob kechiksa yoki server band bo'lsa — o'sha yozuv bir marta qayta ketadi. */
+  private async send(body: string): Promise<Response> {
+    for (let last = false; ; last = true) {
+      const ac = new AbortController();
+      this.ac = ac;
+      const timer = globalThis.setTimeout(() => ac.abort(), STT_TIMEOUT_MS);
+      try {
+        const res = await fetch('./api/stt', { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: ac.signal });
+        if (last || res.status < 500) return res;
+      } catch (e) {
+        if (last || this.cancelled) throw e;
+      } finally {
+        clearTimeout(timer);
+      }
+      if (this.cancelled) throw new DOMException('Aborted', 'AbortError');
+    }
+  }
+
+  private async finish(take: Take, lang: string) {
     clearTimeout(this.limitTimer);
-    if (this.cancelled) return;
-    const blob = new Blob(this.chunks, { type: mime });
+    if (this.cancelled || this.take !== take) return;
+    this.take = null;
+    const mime = take.mime;
+    const blob = new Blob(take.chunks, { type: mime });
     if (Date.now() - this.startedAt < 350 || blob.size < 1200) {
       const languageCodes = lang.startsWith('fr') ? ['fr-FR'] : lang.startsWith('uz') ? ['uz-UZ'] : [];
       return this.onFinal?.(reviewSttResult({ text: '', languageCodes }));
     }
-    this.ac = new AbortController();
     try {
-      const res = await fetch('./api/stt', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ audio: await blobToBase64(blob), mime: mime.split(';')[0], hint: lang === 'auto' ? 'auto' : lang.startsWith('fr') ? 'fr' : lang.startsWith('uz') ? 'uz' : 'auto', context: this.context().slice(-600) }),
-        signal: this.ac.signal,
-      });
+      const res = await this.send(JSON.stringify({ audio: await blobToBase64(blob), mime: mime.split(';')[0], hint: lang === 'auto' ? 'auto' : lang.startsWith('fr') ? 'fr' : lang.startsWith('uz') ? 'uz' : 'auto', context: this.context().slice(-600) }));
       const body = (await res.json().catch(() => ({}))) as { text?: unknown; detectedLanguage?: unknown; confidence?: unknown; alternatives?: unknown; reviewReasons?: unknown; code?: string; message?: string };
       if (this.cancelled) return;
       if (askForAiConsent(body.code)) return this.onError?.('consent', body.message);
@@ -231,20 +305,21 @@ export class CloudStt implements ReviewedStt {
         reviewReasons,
       });
     } catch (e) {
-      if (!this.cancelled && (e as Error).name !== 'AbortError') this.onError?.('network');
+      if (!this.cancelled) this.onError?.((e as Error).name === 'AbortError' ? 'failed' : 'network');
     }
   }
 
   stop() {
-    if (this.rec && this.rec.state !== 'inactive') this.rec.stop();
+    if (this.take && this.take.rec.state !== 'inactive') this.take.rec.stop();
   }
 
   abort() {
     this.cancelled = true;
     clearTimeout(this.limitTimer);
     this.ac?.abort();
-    if (this.rec && this.rec.state !== 'inactive') this.rec.stop();
-    this.rec = null;
+    this.drop(this.take);
+    this.take = null;
+    this.disarm();
   }
 }
 

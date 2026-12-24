@@ -92,8 +92,8 @@ export class Talk {
       if (this.liveS !== s) return;
       const n = v.turns.filter((t) => t.role === 'user').length;
       if (n > users) for (; users < n; users++) this.onUserTurn?.();
-      // Jonli rejim umuman ochilmadi — shu ekranning o'zida oddiy rejim davom etadi.
-      if (v.phase === 'ended' && v.neverConnected && this.o.callOk) return this.swap(false, 'Jonli rejim ulanmadi — oddiy rejimda davom etamiz.');
+      // Jonli rejim ochilmadi yoki o'rtada uzilib tiklanmadi — shu ekranning o'zida, shu joyidan oddiy rejim davom etadi.
+      if (v.phase === 'ended' && (v.neverConnected || v.dropped) && this.o.callOk) return this.swap(false, 'Jonli rejim ulanmadi — oddiy rejimda davom etamiz.');
       this.set({
         live: true,
         phase: v.phase === 'ended' || v.phase === 'connecting' ? v.phase : v.userTalking ? 'listening' : v.phase === 'speaking' ? 'speaking' : v.thinking ? 'thinking' : 'ready',
@@ -135,7 +135,7 @@ export class Talk {
   private swap(live: boolean, notice = '') {
     this.close();
     this.o.live = live;
-    this.set({ live, phase: 'connecting', error: null, endReason: null, cue: { ...NEUTRAL_VIVI_CUE }, tutorNow: '', userNow: '', draft: '', image: null, muted: false, notice: notice ? 'upstream' : null, noticeText: notice });
+    this.set({ live, phase: 'connecting', error: null, endReason: null, tutorNow: '', userNow: '', draft: '', image: null, muted: false, notice: notice ? 'upstream' : null, noticeText: notice });
     if (notice) globalThis.setTimeout(() => this.snap.noticeText === notice && this.set({ notice: null, noticeText: '' }), 4500);
     void (live ? this.openLive() : this.openCall());
   }

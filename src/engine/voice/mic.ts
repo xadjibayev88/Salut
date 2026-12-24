@@ -20,6 +20,9 @@ export interface VadOptions {
   endMs?: number;
 }
 
+/** Gap tugadi deyish uchun jimlik: qisqa javobda tez, uzun gapda sabrliroq — o'quvchi o'ylab to'xtaganda gapi kesilmaydi. */
+export const quietMs = (spokenMs: number, base = 800) => Math.min(base + 450, base + spokenMs * 0.09);
+
 export class Mic {
   stream: MediaStream | null = null;
   private ctx: AudioContext | null = null;
@@ -34,13 +37,18 @@ export class Mic {
   private speaking = false;
   private aboveSince = 0;
   private belowSince = 0;
+  private spokeAt = 0;
+  /** Shu gapning o'rtacha balandligi. */
+  private voice = 0;
   level = 0;
   onLevel?: (level: number) => void;
   onSpeechStart?: () => void;
   onSpeechEnd?: () => void;
-  vad: Required<VadOptions> = { ratio: 3.2, startMs: 220, endMs: 850 };
+  vad: Required<VadOptions> = { ratio: 3.2, startMs: 200, endMs: 800 };
   /** VAD vaqtincha o'chirilishi mumkin (masalan, bosib gapirish rejimida). */
   vadEnabled = true;
+  /** Ustoz gapirayapti: karnaydagi o'z ovozi «o'quvchi gapirdi» deb tushunilmasin — chegara balandroq, faqat aniq gap uni bo'ladi. */
+  guard = false;
 
   static supported(): boolean {
     return typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
@@ -89,19 +97,25 @@ export class Mic {
       this.level = Math.min(1, rms / Math.max(0.02, this.noise * 8));
       this.onLevel?.(this.level);
       if (!this.vadEnabled) return;
-      const threshold = Math.max(0.012, this.noise * this.vad.ratio);
+      let threshold = this.guard && !this.speaking ? Math.max(0.055, this.noise * this.vad.ratio * 2) : Math.max(0.012, this.noise * this.vad.ratio);
+      // To'xtovsiz uzun gapda «shovqin» gapning o'zidan o'lchanib qoladi — chegara gap balandligidan oshib, uni o'rtasida kesmasin.
+      // Bir tekis fon (ventilyator, mashina) esa gap emas: unda cheklov yo'q va tinglash o'zi tugaydi.
+      if (this.speaking && Math.max(...this.mins) > Math.min(...this.mins) * 1.6) threshold = Math.min(threshold, Math.max(0.012, this.voice * 0.4));
       if (rms > threshold) {
+        this.voice = this.voice ? this.voice * 0.97 + rms * 0.03 : rms;
         this.belowSince = 0;
         if (!this.aboveSince) this.aboveSince = now;
-        if (!this.speaking && now - this.aboveSince >= this.vad.startMs) {
+        if (!this.speaking && now - this.aboveSince >= this.vad.startMs + (this.guard ? 120 : 0)) {
           this.speaking = true;
+          this.spokeAt = this.aboveSince;
+          this.voice = rms;
           this.onSpeechStart?.();
         }
       } else {
         this.aboveSince = 0;
         if (this.speaking) {
           if (!this.belowSince) this.belowSince = now;
-          if (now - this.belowSince >= this.vad.endMs) {
+          if (now - this.belowSince >= quietMs(this.belowSince - this.spokeAt, this.vad.endMs)) {
             this.speaking = false;
             this.onSpeechEnd?.();
           }

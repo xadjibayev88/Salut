@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { VoiceCall, VOICE_REPLY_WATCHDOG_MS, type CallOptions } from './call';
+import { VoiceCall, VOICE_REPLY_WATCHDOG_MS, VOICE_RETRY_WATCHDOG_MS, type CallOptions } from './call';
 import type { SttResult, SttReviewReason } from './stt';
 
 const result = (text: string, reviewReasons: SttReviewReason[] = []): SttResult => ({
@@ -56,11 +56,11 @@ describe('VoiceCall speech review', () => {
     const internal = call as unknown as {
       mic: { open: () => Promise<void> };
       setupStt: (preference: string) => void;
-      stt: { abort: () => void } | null;
+      stt: { abort: () => void; arm: () => void; disarm: () => void } | null;
       tts: { unlock: () => void; push: (text: string) => void };
     };
     vi.spyOn(internal.mic, 'open').mockResolvedValue();
-    vi.spyOn(internal, 'setupStt').mockImplementation(() => { internal.stt = { abort: vi.fn() }; });
+    vi.spyOn(internal, 'setupStt').mockImplementation(() => { internal.stt = { abort: vi.fn(), arm: vi.fn(), disarm: vi.fn() }; });
     vi.spyOn(internal.tts, 'unlock').mockImplementation(() => undefined);
     const push = vi.spyOn(internal.tts, 'push');
 
@@ -72,6 +72,28 @@ describe('VoiceCall speech review', () => {
     expect(call.snap.turns).toHaveLength(1);
     expect(call.snap.turns[0]).toMatchObject({ role: 'tutor' });
     call.dispose();
+  });
+
+  it('answers the question that was left unanswered when Live dropped', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ code: 'blocked', message: 'blocked' }), { status: 403 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const open = async (carry: CallOptions['carry']) => {
+      const call = new VoiceCall({ ...options(), carry });
+      const internal = call as unknown as { mic: { open: () => Promise<void> }; setupStt: () => void; stt: unknown; tts: { unlock: () => void } };
+      vi.spyOn(internal.mic, 'open').mockResolvedValue();
+      vi.spyOn(internal, 'setupStt').mockImplementation(() => { internal.stt = { abort: vi.fn(), arm: vi.fn(), disarm: vi.fn() }; });
+      vi.spyOn(internal.tts, 'unlock').mockImplementation(() => undefined);
+      await call.start();
+      return call;
+    };
+    const answered = await open([{ role: 'user', text: 'Salom' }, { role: 'tutor', text: 'Salom!' }]);
+    expect(fetchMock).not.toHaveBeenCalled();
+    answered.dispose();
+    const waiting = await open([{ role: 'tutor', text: 'Salom!' }, { role: 'user', text: 'Menga kofe kerak' }]);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toMatchObject({ message: 'Menga kofe kerak', history: [{ role: 'tutor', text: 'Salom!' }] });
+    expect(waiting.snap.turns).toHaveLength(2);
+    waiting.dispose();
   });
 
   it('keeps recognized speech editable instead of sending it immediately (autoSend off)', async () => {
@@ -220,7 +242,7 @@ describe('VoiceCall speech review', () => {
     call.dispose();
   });
 
-  it('sends at most one POST after a first-token stall and retries only after the learner asks', async () => {
+  it('repeats a stalled question once by itself, then waits for the learner', async () => {
     vi.useFakeTimers();
     const fetchMock = vi.fn((_input: RequestInfo | URL, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
       const signal = init?.signal;
@@ -233,36 +255,65 @@ describe('VoiceCall speech review', () => {
     call.snap = { ...call.snap, phase: 'review', draft: 'Qayta tekshiriladigan matn' };
 
     call.submitDraft();
-    await vi.advanceTimersByTimeAsync(VOICE_REPLY_WATCHDOG_MS);
+    await vi.advanceTimersByTimeAsync(VOICE_REPLY_WATCHDOG_MS + 600);
+    expect(call.snap.phase).toBe('thinking');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(call.snap.turns.filter((turn) => turn.role === 'user')).toHaveLength(1);
 
+    await vi.advanceTimersByTimeAsync(VOICE_RETRY_WATCHDOG_MS);
     expect(call.snap.phase).toBe('review');
     expect(call.snap.retryAvailable).toBe(true);
     expect(call.snap.draft).toBe('Qayta tekshiriladigan matn');
-    expect(fetchMock).toHaveBeenCalledOnce();
-    await vi.advanceTimersByTimeAsync(20_000);
-    expect(fetchMock).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 
     call.submitDraft();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     call.dispose();
   });
 
-  it('does not automatically repeat an ambiguous network failure before the first token', async () => {
+  it('recovers from one network failure without the learner noticing, and stops after the second', async () => {
     vi.useFakeTimers();
-    const fetchMock = vi.fn(async () => { throw new TypeError('network'); });
+    let up = true;
+    const fetchMock = vi.fn(async () => {
+      if (up && fetchMock.mock.calls.length % 2 === 0) return new Response('data: {"cue":{"state":"speaking","face":"proud"}}\n\ndata: {"t":"Zo\'r!"}\n\ndata: {"done":true}\n\n', { headers: { 'content-type': 'text/event-stream' } });
+      throw new TypeError('network');
+    });
     vi.stubGlobal('fetch', fetchMock);
     const call = new VoiceCall(options());
+    vi.spyOn((call as unknown as { tts: { push: (text: string) => void } }).tts, 'push').mockImplementation(() => undefined);
     call.snap = { ...call.snap, phase: 'review', draft: 'Tasdiqlangan matn' };
-
     call.submitDraft();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(call.snap.phase).toBe('review');
-    expect(call.snap.retryAvailable).toBe(true);
-    expect(call.snap.draft).toBe('Tasdiqlangan matn');
-    expect(fetchMock).toHaveBeenCalledOnce();
-    await vi.advanceTimersByTimeAsync(10_000);
-    expect(fetchMock).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(700);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(call.snap.cue.face).toBe('proud');
     call.dispose();
+
+    up = false;
+    const down = new VoiceCall(options());
+    down.snap = { ...down.snap, phase: 'review', draft: 'Tasdiqlangan matn' };
+    down.submitDraft();
+    await vi.advanceTimersByTimeAsync(700);
+    expect(down.snap.phase).toBe('review');
+    expect(down.snap.retryAvailable).toBe(true);
+    expect(down.snap.draft).toBe('Tasdiqlangan matn');
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    down.dispose();
+  });
+
+  it('never repeats a refusal that a second try cannot change', async () => {
+    vi.useFakeTimers();
+    for (const [code, http] of [['daily_limit', 429], ['voice_limit', 429], ['ai_consent_required', 403], ['ai_quota_exhausted', 503], ['blocked', 422]] as const) {
+      const fetchMock = vi.fn(async () => new Response(JSON.stringify({ code, message: 'x' }), { status: http, headers: { 'content-type': 'application/json' } }));
+      vi.stubGlobal('fetch', fetchMock);
+      const call = new VoiceCall(options());
+      call.snap = { ...call.snap, phase: 'review', draft: 'Matn' };
+      call.submitDraft();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(fetchMock, code).toHaveBeenCalledOnce();
+      call.dispose();
+    }
   });
 });
 
@@ -330,7 +381,7 @@ describe('Task 7 sequential text and cue handling', () => {
       [{ done: true }],
       [{ t: '' }, { done: true }],
       [{ t: ' \n\t ' }, { done: true }],
-    ];
+    ].flatMap((reply) => [reply, reply]); // bo'sh javob bir marta o'zi qayta so'raladi
     const fetchMock = vi.fn(async () => {
       const events = cases.shift()!;
       return new Response(events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''), {
@@ -346,7 +397,7 @@ describe('Task 7 sequential text and cue handling', () => {
       const push = vi.spyOn(queue, 'push');
 
       call.submitDraft();
-      await vi.waitFor(() => expect(call.snap.phase).toBe('review'));
+      await vi.waitFor(() => expect(call.snap.phase).toBe('review'), 2000);
 
       expect(call.snap.draft).toBe('Je voudrais un café.');
       expect(call.snap.retryAvailable).toBe(true);
@@ -356,7 +407,7 @@ describe('Task 7 sequential text and cue handling', () => {
       expect(push).not.toHaveBeenCalled();
       call.dispose();
     }
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
   });
 
   it('discards an in-flight partial tutor response when the learner interrupts', async () => {
@@ -380,7 +431,6 @@ describe('Task 7 sequential text and cue handling', () => {
     call.submitDraft();
     await vi.waitFor(() => {
       expect(call.snap.live).toContain('Bonjour !');
-      expect(call.snap.cue).toEqual({ state: 'speaking', face: 'happy', action: 'hop' });
     });
     call.interrupt();
 

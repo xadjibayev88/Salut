@@ -11,7 +11,7 @@ describe('voice-mode prompt', () => {
     const s = systemInstruction(r);
     expect(s).toContain('Uslub — hozirjavob');
     expect(s).toContain('rus tilida');
-    expect(s).toContain("OG'ZAKI USLUB");
+    expect(s).toContain("OG'ZAKI JAVOB");
     expect(s).toContain('VIVI CUE');
     expect(s).toContain('state=idle|listening|thinking|speaking');
     expect(s).not.toContain('[[shape:');

@@ -33,6 +33,8 @@ export type Mascot3DProps = {
   loop?: boolean;
   /** Gapiryapti: og'iz ovoz shinasidan (engine/voice/level.ts), imo-ishora esa `emotion` dan. */
   talking?: boolean;
+  /** Yuzi `emotion` da qoladi, harakati orasida dam oladi (o'quvchi gapirayotganda). */
+  quiet?: boolean;
   /** Bir martalik reaksiya: `key` o'zgarganda o'ynab, `emotion` ga qaytadi. */
   react?: { emotion: Emotion; key: string } | null;
   yaw?: number;
@@ -59,14 +61,14 @@ function Linked({ emotion, talks, turn, ...p }: Mascot3DProps) {
 
 const clampYaw = (y: number): number => Math.min(WHO.yaw[1], Math.max(WHO.yaw[0], y));
 
-function Figure({ emotion, size = 120, interactive = false, onTap, turn = 0, dress, frame, level = null, speed = 1, loop = false, talking = false, react = null, yaw = 0, live: allowLive = true, onRest, className = '', style, label, children }: Omit<Mascot3DProps, 'emotion' | 'talks'> & { emotion: Emotion; children?: React.ReactNode }) {
+function Figure({ emotion, size = 120, interactive = false, onTap, turn = 0, dress, frame, level = null, speed = 1, loop = false, talking = false, quiet = false, react = null, yaw = 0, live: allowLive = true, onRest, className = '', style, label, children }: Omit<Mascot3DProps, 'emotion' | 'talks'> & { emotion: Emotion; children?: React.ReactNode }) {
   const worn = useDress();
   const wear = dress === undefined ? worn : dress;
   const bust = (frame ?? (size < BUST_UNDER_PX ? 'bust' : 'full')) === 'bust';
   const [own, setOwn] = useState<Emotion | null>(null);
   const now = own ?? emotion;
   const [back, setBack] = useState(0);
-  const loops = (loop || talking) && !own;
+  const loops = (loop || talking || quiet) && !own;
   const box = useRef<HTMLSpanElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const view = useRef<View | null>(null);
@@ -119,7 +121,7 @@ function Figure({ emotion, size = 120, interactive = false, onTap, turn = 0, dre
 
   useEffect(() => { if (view.current) setClip(view.current, now); }, [now, back]);
   useEffect(() => { if (view.current && turn) setClip(view.current, cb.current.now, true); }, [turn]);
-  useEffect(() => { if (view.current) patch(view.current, { dress: wear, bust, speed, loop: loops, talking, level, yaw: clampYaw(yaw) }); }, [wear, bust, speed, loops, talking, level, yaw, runs, size]);
+  useEffect(() => { if (view.current) patch(view.current, { dress: wear, bust, speed, loop: loops, talking, quiet: quiet && !own, level, yaw: clampYaw(yaw) }); }, [wear, bust, speed, loops, talking, quiet, own, level, yaw, runs, size]);
 
   // Nigoh: barmoq yoki sichqoncha tomonga qaraydi (faqat katta maskot, tinch holatda sezilarli).
   useEffect(() => {
