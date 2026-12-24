@@ -1,5 +1,5 @@
 // Ulashish (Telegram ichida): ilova chizgan rasm vaqtincha shu yerda turadi, chunki Telegram uni faqat ochiq havoladan oladi —
-// chatga yuborish (savePreparedInlineMessage), hikoya va «saqlash» oynasi uchun. Rasm diskka yozilmaydi, ikki soatdan keyin o'chadi.
+// chatga yuborish (savePreparedInlineMessage), hikoya va «saqlash» oynasi uchun. Bu nusxa xotirada ikki soat turadi; ochiq sahifa — share-page.ts.
 // So'rov kimdan kelgani Telegram imzosi (initData) bilan tekshiriladi.
 import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -18,6 +18,8 @@ interface Deps {
   telegramUser: (initData: string) => { id: string } | null;
   /** Bot API chaqiruvi. */
   telegram: (method: string, body: Record<string, unknown>) => Promise<unknown>;
+  /** Rasmli ochiq sahifa; saqlab bo'lmasa — null. */
+  page?: (data: Buffer, host: string) => string | null;
   fileName: string;
   button: string;
   now?: () => number;
@@ -58,7 +60,9 @@ export function shareRoutes(d: Deps): Record<string, Route> {
       const limited = d.limited(req);
       if (limited) return d.json(res, 429, { message: limited });
       const b = (await d.readBody(req, SHARE_MAX_BYTES * 1.5).catch(() => null)) as Record<string, unknown> | null;
-      const user = b && typeof b.initData === 'string' ? d.telegramUser(b.initData.slice(0, 8192)) : null;
+      // Yangilanishdan oldin ochilgan ilova imzoni sarlavhada yuboradi.
+      const init = b && typeof b.initData === 'string' ? b.initData : String(req.headers['x-tg-init'] ?? '');
+      const user = init ? d.telegramUser(init.slice(0, 8192)) : null;
       if (!b || !user) return d.json(res, 401, { message: 'Telegram orqali oching' });
       const data = jpegOf(b.image);
       const host = String(req.headers.host ?? '');
@@ -79,7 +83,13 @@ export function shareRoutes(d: Deps): Record<string, Route> {
           ...(link ? { reply_markup: { inline_keyboard: [[{ text: text(b.button, 40) || d.button, url: link }]] } } : {}),
         },
       }).then((r) => (typeof (r as { id?: unknown })?.id === 'string' ? (r as { id: string }).id : null)).catch(() => null);
-      d.json(res, 200, { url, msg });
+      let page: string | null = null;
+      try {
+        page = d.page?.(data, host) ?? null;
+      } catch (e) {
+        console.error('ulashish sahifasi:', e instanceof Error ? e.name : 'xato'); // disk to'la bo'lsa ham rasm yuboriladi
+      }
+      d.json(res, 200, { url, msg, page });
     },
     'GET /api/share/card.jpg': (req, res) => {
       const q = new URL(req.url ?? '/', 'http://x').searchParams;

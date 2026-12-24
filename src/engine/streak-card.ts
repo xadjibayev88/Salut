@@ -23,7 +23,8 @@ export async function streakCard(days: number, label: string, still: string): Pr
   g.addColorStop(1, '#2A62F2');
   c.fillStyle = g;
   c.beginPath();
-  c.roundRect(60, 560, W - 120, H - 620, 80);
+  if (c.roundRect) c.roundRect(60, 560, W - 120, H - 620, 80);
+  else c.rect(60, 560, W - 120, H - 620); // eski WebView
   c.fill();
   c.textAlign = 'center';
   c.fillStyle = '#FFC53D';

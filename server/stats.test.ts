@@ -15,7 +15,7 @@ beforeEach(() => {
 
 describe('admin statistics', () => {
   it('counts devices per day, online and by source; ignores bad ids', () => {
-    const now = Date.now();
+    const now = Date.parse('2026-12-02T07:00:00Z'); // Toshkentda 12:00 — kun chegarasidan uzoq
     expect(recordVisit('bad id', null, 'web', now)).toBe(false);
     recordVisit('deviceAAAAAAAAAA', null, 'web', now);
     recordVisit('deviceAAAAAAAAAA', null, 'web', now + 1000); // bir kunda bir marta sanaladi

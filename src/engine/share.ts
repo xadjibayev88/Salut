@@ -14,7 +14,7 @@ export interface ShareJob {
   text: string;
 }
 /** Telegram uchun serverga qo'yilgan rasm: ochiq havola va tayyor xabar. */
-export interface Uploaded { url: string; msg: string | null }
+export interface Uploaded { url: string; msg: string | null; page?: string | null }
 export type Shared = 'sent' | 'copied' | 'cancelled' | 'failed';
 
 // ---------- Oyna ----------
@@ -119,12 +119,13 @@ export const canStory = (): boolean => !!tgCan('7.8', 'shareToStory') && /^(andr
 /** Chatga: rasmli tayyor xabar, u bo'lmasa — matn va havola. */
 export function sendToChat(up: Uploaded | null, text: string, link: string): Promise<Shared> {
   const tg = up?.msg ? tgCan('8.0', 'shareMessage') : null;
-  if (!tg || !up?.msg) return shareText(text, link);
+  const plain = () => shareText(up?.page ? `${text}\n${link}` : text, up?.page ?? link); // havolada rasm ko'rinadi
+  if (!tg || !up?.msg) return plain();
   return new Promise((done) => {
     try {
       tg.shareMessage!(up.msg!, (sent) => done(sent ? 'sent' : 'cancelled'));
     } catch {
-      void shareText(text, link).then(done);
+      void plain().then(done);
     }
   });
 }
