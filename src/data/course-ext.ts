@@ -1247,10 +1247,10 @@ export const COURSE_EXT: Unit[] = [
      },
      {
       "fr": "soixante-dix",
-      "uz": "etmish",
+      "uz": "yetmish",
       "emoji": "7️⃣0",
       "alt": [
-       "son etmish"
+       "son yetmish"
       ]
      },
      {

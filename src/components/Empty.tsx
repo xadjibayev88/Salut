@@ -1,5 +1,6 @@
 // Bo'sh va xato holatlar: Vivi matn yonida turadi. Bo'lim kutilmaganda yiqilsa ham ilova oq ekran bo'lib qolmaydi.
 import { Component, type ReactNode } from 'react';
+import { reloadIfStale } from '../engine/chunk';
 import type { Emotion } from '../mascot3d';
 import { poster } from '../mascot3d/posters';
 import { Mascot } from './Mascot';
@@ -11,7 +12,7 @@ export function Empty({ mood, children }: { mood: Emotion; children: ReactNode }
 export class PaneGuard extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(e: unknown) { console.warn('[sahifa] ochilmadi:', e); }
+  componentDidCatch(e: unknown) { if (!reloadIfStale(e)) console.warn('[sahifa] ochilmadi:', e); }
   render() {
     if (!this.state.failed) return this.props.children;
     return (

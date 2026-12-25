@@ -15,6 +15,7 @@ import { cleanCode } from './friends.ts';
 import { dueFriendHelp, dueReminders, markBlocked, markSent, markTold, reachable, setReminderOptOut } from './retention.ts';
 import { callText } from './saver.ts';
 import { PLANS, hikeAt, hikeActive, activePlan, toUsd, usdRate, createCardOrder, createOrder, decideOrder, oldPriceUzs, onGrant, plansPayload, priceUzs, providers, visiblePlans, type PlanId } from './billing.ts';
+import { sendCard } from './wordcard.ts';
 
 type Tg = (method: string, body: Record<string, unknown>) => Promise<any>;
 type From = { id: number; first_name?: string; last_name?: string; username?: string };
@@ -628,7 +629,7 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
     try {
       for (const r of dueReminders()) {
         markSent(r.userId); // avval belgilanadi: xato bo'lsa ham bir kechada ikki marta yozilmaydi
-        await tg('sendMessage', { chat_id: r.chat, text: r.text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: r.kind === 'streak' ? '🔥 Seriyani saqlash' : '🚀 Darsni boshlash', web_app: { url: appUrl() } }], [{ text: '🔕 Eslatmasin', callback_data: 'rem_off' }]] } })
+        await sendCard(tg, r.chat, r.card, r.text, { inline_keyboard: [[{ text: r.kind === 'streak' ? '🔥 Seriyani saqlash' : '🚀 Darsni boshlash', web_app: { url: appUrl() } }], [{ text: '🔕 Eslatmasin', callback_data: 'rem_off' }]] })
           .catch((e) => { if ((e as { code?: number }).code === 403) markBlocked(r.userId); });
         await new Promise((ok) => setTimeout(ok, 60));
       }

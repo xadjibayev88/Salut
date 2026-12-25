@@ -2254,5 +2254,14 @@
  "Bugungi o'yin XP'si:": "Today's game XP:",
  "Zo'r o'yin!": "Great game!",
  "Ovoz balandligi": "Volume",
- "Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.": "If your phone's buttons don't lower the voice during a call, adjust it here."
+ "Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.": "If your phone's buttons don't lower the voice during a call, adjust it here.",
+ "Takrorlash rejasi": "Review plan",
+ "Bugun {0} ta so'z": "{0} words today",
+ "Bugun hammasi esingizda": "You remember them all today",
+ "Har so'z unutilishidan oldin qaytadi.": "Each word comes back just before you forget it.",
+ "3 ta jon": "3 lives",
+ "6 raund": "6 rounds",
+ "30 soniya": "30 seconds",
+ "60 soniya": "60 seconds",
+ "Yana bir urinib ko‘ring": "Try once more"
 }

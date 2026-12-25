@@ -2262,5 +2262,14 @@
  "Bugungi o'yin XP'si:": "Сегодняшняя игра XP:",
  "Zo'r o'yin!": "Отличная игра!",
  "Ovoz balandligi": "Громкость",
- "Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.": "Если кнопки телефона не убавляют звук во время разговора, настройте его здесь."
+ "Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.": "Если кнопки телефона не убавляют звук во время разговора, настройте его здесь.",
+ "Takrorlash rejasi": "План повторения",
+ "Bugun {0} ta so'z": "Сегодня слов: {0}",
+ "Bugun hammasi esingizda": "Сегодня вы помните всё",
+ "Har so'z unutilishidan oldin qaytadi.": "Каждое слово возвращается раньше, чем вы его забудете.",
+ "3 ta jon": "3 жизни",
+ "6 raund": "6 раундов",
+ "30 soniya": "30 секунд",
+ "60 soniya": "60 секунд",
+ "Yana bir urinib ko‘ring": "Попробуйте ещё раз"
 }

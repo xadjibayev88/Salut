@@ -1,0 +1,74 @@
+{
+ "lang": "fr",
+ "name": "Voilà",
+ "icon": "icon.png",
+ "word": "CardW",
+ "line": "CardC",
+ "looks": [
+  {
+   "bg": "#0D0923",
+   "glow": [
+    "#5A3FF0",
+    "#1F5EFF"
+   ],
+   "ink": "#F3F4FF",
+   "soft": "rgba(238,240,255,0.76)",
+   "hot": "#A594FF",
+   "panel": "rgba(255,255,255,0.09)",
+   "edge": "rgba(255,255,255,0.17)",
+   "ghost": "rgba(238,240,255,0.07)"
+  },
+  {
+   "bg": "#F5F3FF",
+   "glow": [
+    "#CFC2FF",
+    "#BFD4FF"
+   ],
+   "ink": "#1A1240",
+   "soft": "#5B5480",
+   "hot": "#5A3FF0",
+   "panel": "#FFFFFF",
+   "edge": "rgba(26,22,64,0.08)",
+   "ghost": "rgba(90,63,240,0.11)"
+  },
+  {
+   "bg": "#5A3FF0",
+   "grad": [
+    "#5A3FF0",
+    "#1F5EFF"
+   ],
+   "glow": [
+    "#7C66FF",
+    "#4C86FF"
+   ],
+   "ink": "#FFFFFF",
+   "soft": "rgba(255,255,255,0.88)",
+   "hot": "#DCE6FF",
+   "panel": "rgba(13,9,35,0.3)",
+   "edge": "rgba(255,255,255,0.22)",
+   "ghost": "rgba(255,255,255,0.13)"
+  }
+ ],
+ "fonts": {
+  "CardB": [
+   "Onest",
+   500,
+   "L"
+  ],
+  "CardC": [
+   "Onest",
+   700,
+   "L"
+  ],
+  "CardD": [
+   "Onest",
+   800,
+   "L"
+  ],
+  "CardW": [
+   "Unbounded",
+   800,
+   "L"
+  ]
+ }
+}

@@ -6,6 +6,7 @@
 import { db } from './db.ts';
 import { ensureFriends, friendDone, friendList, learnerOf } from './friends.ts';
 import { firstName, helpText, saverText } from './saver.ts';
+import { cardAt, type DayCard } from './wordcard.ts';
 
 const TZ_MS = 5 * 3600_000;
 const H = 3600_000;
@@ -43,7 +44,7 @@ export function setReminderOptOut(chatId: string, off: boolean): boolean {
 }
 
 export type ReminderKind = 'streak' | 'comeback' | 'friend';
-export interface Reminder { chat: string; userId: string; text: string; kind: ReminderKind }
+export interface Reminder { chat: string; userId: string; text: string; kind: ReminderKind; card?: DayCard | null }
 
 /** Kechki oyna boshlangan vaqt yoki null. */
 function eveningOf(now: number): number | null {
@@ -67,18 +68,21 @@ export function dueReminders(now = Date.now(), limit = 300): Reminder[] {
       WHERE i.provider = 'telegram' AND COALESCE(r.optout, 0) = 0 AND COALESCE(r.last_sent, 0) < ? AND p.updated_at > ?
       LIMIT ?`).all(start, now - 32 * D, limit) as { chat: string; uid: string; name: string }[];
   const day = Math.floor((now + TZ_MS) / D);
+  // Kun so'zi rasm-karta bo'lib shu xabarning o'zida boradi (alohida xabar yuborilmaydi).
+  const card = cardAt(day);
+  const word = card ? `\n\n📖 Kun so'zi: <b>${card.word.w}</b> — ${card.word.m}` : '';
   const out: Reminder[] = [];
   for (const r of rows) {
     const me = learnerOf(r.uid, now);
     if (me.today) continue;
     const first = firstName(me.name || r.name);
     if (me.streak > 0) {
-      out.push({ chat: r.chat, userId: r.uid, kind: 'streak', text: saverText({ uid: r.uid, first, streak: me.streak, day, mascot: 'Vivi', friend: friendDone(r.uid, now) }) });
+      out.push({ chat: r.chat, userId: r.uid, kind: 'streak', text: saverText({ uid: r.uid, first, streak: me.streak, day, mascot: 'Vivi', friend: friendDone(r.uid, now) }) + word, card });
       continue;
     }
     const last = [...me.on].sort().pop();
     const away = last ? day - Math.floor(Date.parse(last) / D) : 0;
-    if (BACK_DAYS.includes(away)) out.push({ chat: r.chat, userId: r.uid, kind: 'comeback', text: backText(first, away) });
+    if (BACK_DAYS.includes(away)) out.push({ chat: r.chat, userId: r.uid, kind: 'comeback', text: backText(first, away) + word, card });
   }
   return out;
 }

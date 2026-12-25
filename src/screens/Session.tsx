@@ -14,6 +14,7 @@ import {
   type Reward,
   type SessionResult,
 } from '../engine/game';
+import { dueToday } from '../engine/memory';
 import { playSfx, speak, ttsSupported } from '../engine/audio';
 import { sample, shuffle } from '../engine/random';
 import { useStore } from '../state/store';
@@ -77,7 +78,7 @@ function weakest(vocab: Word[], state: ReturnType<typeof useStore>['state'], now
   return shuffle(vocab).sort((a, b) => score(a.fr) - score(b.fr));
   function score(fr: string) {
     const st = state.words[fr];
-    return st ? wordRecall(st, now) : 0.5;
+    return st ? wordRecall(st, now) + (dueToday(st, now) ? 0 : 1) : 0.85; // avval muddati kelganlar, eng ko'p unutilgani birinchi
   }
 }
 

@@ -12,6 +12,8 @@ WORKDIR /app
 COPY --from=build /app/package.json ./
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
+# Bot kartalarini chizadigan yagona kutubxona (server/wordcard.ts)
+COPY --from=build /app/node_modules/@resvg ./node_modules/@resvg
 COPY --from=build /app/src/engine/voice/stt-result.ts ./src/engine/voice/stt-result.ts
 COPY --from=build /app/src/shared ./src/shared
 RUN mkdir -p /data

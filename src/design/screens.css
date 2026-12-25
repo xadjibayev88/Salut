@@ -261,3 +261,17 @@ html:not([lang='uz']) .super .kinetic { font-size: clamp(15px, 4.1vw, 19px); }
 /* Super sahifasi tepasi ko'rinib turganda burchakdagi Vivi yashirinadi (sahifada katta Vivi bor). */
 .super { position: relative; }
 .super-top { position: absolute; inset: 0 0 auto; height: 300px; pointer-events: none; }
+
+/* Takrorlash rejasi (FSRS): keyingi 7 kun. Bitta rang, bugungi ustun to'q. */
+.mp { display: grid; gap: 10px; flex: 1 0 100%; padding-top: 14px; border-top: 1px solid var(--line); }
+.mp-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; font-size: 14px; }
+.mp-h b { font-weight: 700; } .mp-h span { color: var(--muted); }
+.mp-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 104px; }
+.mp-bars span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; min-width: 0; min-height: 0; }
+.mp-bars b { font: 600 12.5px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--muted); }
+.mp-bars i { width: 100%; max-width: 26px; min-height: 4px; border-radius: 7px 7px 3px 3px; background: color-mix(in srgb, var(--primary) 30%, var(--surface)); transform-origin: 50% 100%; animation: ui-grow 600ms var(--ease) calc(120ms + var(--i) * 40ms) backwards; }
+.mp-bars small { flex: none; font-size: 12px; color: var(--muted); }
+.mp-bars .now i { background: var(--primary); } .mp-bars .now b, .mp-bars .now small { color: var(--text); font-weight: 700; }
+.mp-note { font-size: 12.5px; color: var(--muted); }
+html.weak .mp-bars i { animation: none; }
+.pr-hero { flex-wrap: wrap; } .pr-hero-text { flex: 1; }
