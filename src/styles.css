@@ -3281,7 +3281,7 @@ html:not([data-theme='light']) .authx-legal a, html:not([data-theme='light']) .a
 @media (min-width: 1000px) { .lmap-down { bottom: 28px; } }
 @media (prefers-reduced-motion: reduce) { .lmap-down.on svg { animation: none; } }
 /* ===== Mikro-interaksiyalar ===== */
-.hold-btn { position: relative; overflow: hidden; width: 100%; min-height: 50px; padding: 12px 18px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, #FF6B9A 55%, transparent); background: color-mix(in srgb, #FF6B9A 8%, transparent); color: #e11d48; font-weight: 800; font-size: 15px; user-select: none; -webkit-user-select: none; touch-action: none; transition: transform .15s; }
+.hold-btn { position: relative; overflow: hidden; width: 100%; min-height: 50px; padding: 12px 18px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, #FF6B9A 55%, transparent); background: color-mix(in srgb, #FF6B9A 8%, transparent); color: #BE123C; font-weight: 800; font-size: 15px; user-select: none; -webkit-user-select: none; touch-action: none; transition: transform .15s; }
 html:not([data-theme='light']) .hold-btn { color: #FF8FAE; }
 .hold-btn:active { transform: scale(.98); }
 .hb-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #FF6B9A, #e11d48); transform-origin: 0 50%; transform: scaleX(0); transition: transform .35s cubic-bezier(.3, 0, .2, 1); }

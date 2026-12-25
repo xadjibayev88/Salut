@@ -1052,7 +1052,7 @@ export const COURSE_EXT: Unit[] = [
      {
       "fr": "le vendeur",
       "uz": "sotuvchi",
-      "emoji": "👨‍\ud83d",
+      "emoji": "👨‍💼",
       "alt": [
        "do'konchi"
       ]
@@ -3034,7 +3034,7 @@ export const COURSE_EXT: Unit[] = [
      {
       "fr": "l'employé",
       "uz": "xodim",
-      "emoji": "👨‍\ud83d",
+      "emoji": "👨‍💻",
       "alt": [
        "ishchi"
       ]
@@ -4123,12 +4123,12 @@ export const COURSE_EXT: Unit[] = [
      {
       "fr": "l'acteur",
       "uz": "aktyor",
-      "emoji": "👨‍\ud83c"
+      "emoji": "👨‍🎤"
      },
      {
       "fr": "l'actrice",
       "uz": "aktrisa",
-      "emoji": "👩‍\ud83c"
+      "emoji": "👩‍🎤"
      },
      {
       "fr": "la comédie",
@@ -6360,7 +6360,7 @@ export const COURSE_EXT: Unit[] = [
      {
       "fr": "l'expert",
       "uz": "mutaxassis",
-      "emoji": "👨‍\ud83d"
+      "emoji": "👨‍🔬"
      },
      {
       "fr": "le modèle",
@@ -6591,7 +6591,7 @@ export const COURSE_EXT: Unit[] = [
      {
       "fr": "le maître",
       "uz": "o'qituvchi",
-      "emoji": "👨‍\ud83c",
+      "emoji": "👨‍🏫",
       "alt": [
        "ustoz"
       ]
@@ -13506,7 +13506,7 @@ export const COURSE_EXT: Unit[] = [
      {
       "fr": "la poétesse",
       "uz": "shoira",
-      "emoji": "👩‍\ud83d",
+      "emoji": "✍️",
       "alt": [
        "ayol shoir"
       ]
@@ -13877,7 +13877,7 @@ export const COURSE_EXT: Unit[] = [
      {
       "fr": "le directeur",
       "uz": "direktor",
-      "emoji": "👨‍\ud83d",
+      "emoji": "👨‍💼",
       "alt": [
        "rahbar",
        "mudir"
@@ -13886,7 +13886,7 @@ export const COURSE_EXT: Unit[] = [
      {
       "fr": "la secrétaire",
       "uz": "kotiba",
-      "emoji": "👩‍\ud83d",
+      "emoji": "👩‍💼",
       "alt": [
        "yordamchi"
       ]
@@ -15598,7 +15598,7 @@ export const COURSE_EXT: Unit[] = [
      {
       "fr": "le lecteur",
       "uz": "kitobxon",
-      "emoji": "👨‍\ud83c",
+      "emoji": "👨‍🎓",
       "alt": [
        "o'quvchi"
       ]

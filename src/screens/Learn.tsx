@@ -3,6 +3,7 @@ import { GiftOpen, GiftStill } from '../components/GiftBox';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { COURSE, type Cefr, type Unit } from '../data/course';
+import { useCourseContent } from '../data/course-content';
 import { buildPath, isLessonUnlocked, nodeState, spinWheel, type PathNode, type WheelPrize } from '../engine/game';
 import { playSfx, speak } from '../engine/audio';
 import { motionAllowed } from '../engine/motion';
@@ -203,6 +204,7 @@ function Track({
 
 function NodeSheet({ node, onClose, onStart }: { node: PathNode; onClose: () => void; onStart: (c: SessionConfig) => void }) {
   const { state } = useStore();
+  useCourseContent();
   const st = nodeState(state, node);
   const unit = COURSE[node.unitIndex];
   const times = node.type === 'lesson' ? state.lessonsDone[node.id] ?? 0 : 0;
@@ -325,6 +327,7 @@ function BoxModal({ node, onClose }: { node: PathNode; onClose: () => void }) {
 }
 
 function GuideModal({ unit, onClose }: { unit: Unit; onClose: () => void }) {
+  useCourseContent();
   const vocab = unit.lessons.flatMap((l) => l.words);
   const [sheet, setSheet] = useState<number | null>(null);
   return (

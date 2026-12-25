@@ -1,5 +1,6 @@
 // Ko'rinishlar navbati: qaysi maskot ekranda, qaysi klip va vaqt. Three.js faqat birinchi jonli maskot kerak bo'lganda yuklanadi.
 // Ishora tugagach maskot tinch turadi: chizish to'xtaydi, vaqti-vaqti bilan bir nafas oladi. Ko'rinmaydigani chizilmaydi.
+import { whenCalm } from '../engine/calm';
 import type { Engine } from './engine';
 import { gestureSeconds, holds, meta, type Emotion } from './emotions';
 import { reducedMotion } from '../engine/reduce-motion';
@@ -95,7 +96,8 @@ export function mount(canvas: HTMLCanvasElement, init: Pick<View, 'dress' | 'bus
   if (!ctx) return null;
   const v: View = { ctx, ...init, t: 0, prev: null, prevT: 0, fade: 1, left: budget(init.clip, false), rest: 0, visible: false, dirty: true, yaw: 0, speed: 1, loop: false, gaze: [0, 0], look: [0, 0], level: null, talking: false };
   views.add(v);
-  void preload();
+  // Model og'ir: birinchi ekran chizilguncha maskotning tinch rasmi turadi.
+  if (engine) wake(); else whenCalm(() => { if (views.has(v)) void preload(); });
   return v;
 }
 export const unmount = (v: View): void => void views.delete(v);

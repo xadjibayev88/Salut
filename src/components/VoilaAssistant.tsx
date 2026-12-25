@@ -7,6 +7,7 @@ import { askTutor, learnerContext, parseRich, TutorError } from '../engine/tutor
 import { loadPrefs } from '../engine/voice/prefs';
 import { playSfx } from '../engine/audio';
 import { useStore } from '../state/store';
+import { courseContent } from '../data/course-content';
 import { Ic } from './Icons';
 
 const goTab = (tab: string) => {
@@ -17,6 +18,7 @@ export function VoilaAssistant({ hidden }: { hidden?: boolean }) {
   const { state } = useStore();
   const ask: ZiyoAsk = async (q, history, onDelta, signal) => {
     try {
+      await courseContent().catch(() => undefined); // o'rganilgan so'zlar tarjimasi kontekstga kiradi
       await askTutor(
         {
           scenario: 'assistant',

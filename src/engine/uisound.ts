@@ -1,3 +1,4 @@
+import { whenCalm } from './calm';
 // Interfeys ovozlari: tugma, bo'lim, almashtirgich, oyna va natija. Bitta to'plam — public/sfx/ui (Pixabay, tools/sfx/ui_pack.py).
 // Fayllar oldindan ochib qo'yiladi (dekodlangan), shuning uchun bosilganda kechikmaydi. Hech narsa tasodifiy emas:
 // qaysi element bosilsa — o'sha turdagi ovoz. Profil → «Ovoz effektlari» o'chirilsa, hammasi jim.
@@ -34,7 +35,7 @@ export function audioCtx(): AudioContext | null {
 
 export function setUiSound(on: boolean): void {
   enabled = on;
-  if (on) preload();
+  if (on) whenCalm(() => { if (enabled) preload(); });
 }
 
 function preload(): void {
@@ -88,8 +89,5 @@ export function soundFor(el: Element, dock = '.ui-dock'): UiSound | null {
 
 export function installUiSound(): void {
   if (typeof window === 'undefined') return;
-  const idle = (window as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
-  const go = () => enabled && preload();
-  if (idle) idle(go, { timeout: 3000 });
-  else window.setTimeout(go, 1500);
+  whenCalm(() => { if (enabled) preload(); });
 }

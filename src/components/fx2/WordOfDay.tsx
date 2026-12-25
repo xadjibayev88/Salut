@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ALL_LESSONS } from '../../data/course';
+import { useCourseContent } from '../../data/course-content';
 import { speak, ttsSupported } from '../../engine/audio';
 import { useStore } from '../../state/store';
 
@@ -10,7 +11,9 @@ const DAY = () => Math.floor(Date.now() / 86_400_000);
 
 export function WordOfDay() {
   const { state } = useStore();
-  const pool = useMemo(() => ALL_LESSONS.flatMap((l) => l.words).filter((w) => w.fr && w.uz), []);
+  const ready = useCourseContent();
+  // Matn to'liq kelguncha kutamiz: aks holda kun so'zi ko'z oldida almashib qolardi.
+  const pool = useMemo(() => (ready ? ALL_LESSONS.flatMap((l) => l.words).filter((w) => w.fr && w.uz) : []), [ready]);
   const [shift, setShift] = useState(0);
   const [flipped, setFlipped] = useState(false);
   if (!pool.length) return null;

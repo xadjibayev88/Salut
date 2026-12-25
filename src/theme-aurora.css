@@ -839,7 +839,7 @@ html[data-theme='dark'] .sf-hero { background: var(--surface, #1A2027); }
   background: var(--c-main); overflow: hidden; position: relative;
 }
 .dict-entry b { display: block; font-size: 19px; }
-.dict-entry small { display: block; opacity: .85; font-size: 13px; line-height: 1.35; }
+.dict-entry small { display: block; font-size: 13px; line-height: 1.35; }
 .dict-entry > span:last-child { font-size: 26px; opacity: .8; }
 .dict-entry-cards { position: relative; width: 58px; height: 64px; perspective: 400px; }
 .dict-entry-cards i {
@@ -1550,7 +1550,7 @@ html body .lock-screen > * { position: relative; z-index: 1; }
   background: var(--c-main); overflow: hidden; position: relative;
 }
 .dict-entry b { display: block; font-size: 19px; }
-.dict-entry small { display: block; opacity: .85; font-size: 13px; line-height: 1.35; }
+.dict-entry small { display: block; font-size: 13px; line-height: 1.35; }
 .dict-entry > span:last-child { font-size: 26px; opacity: .8; }
 .dict-entry-cards { position: relative; width: 58px; height: 64px; perspective: 400px; }
 .dict-entry-cards i {

@@ -65,7 +65,7 @@ export function HomeHero({ onStart, onLocate }: { onStart: (c: SessionConfig) =>
         <div className="today-goal">
           <b>{share >= 1 ? 'Bugungi maqsad bajarildi' : 'Bugungi maqsad'}</b>
           <span>{today} / {state.dailyGoal} XP</span>
-          <div className="bar" role="progressbar" aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${share})` }} /></div>
+          <div className="bar" role="progressbar" aria-label="Kunlik maqsad" aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${share})` }} /></div>
         </div>
         <WeekStrip />
       </section>

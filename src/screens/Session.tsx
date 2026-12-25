@@ -245,7 +245,7 @@ export function Session({ config, onExit }: { config: SessionConfig; onExit: (co
         <button type="button" className="icon-btn" aria-label="Chiqish" onClick={() => setShowQuit(true)}>
           <Ic name="close" size={20} />
         </button>
-        <div className="progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+        <div className="progress" role="progressbar" aria-label="Mashqlar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
           <span className="ui-prog"><i style={{ transform: `scaleX(${Math.max(0.03, progress)})` }} /></span>
           {evaluation?.correct && <span className="ui-prog-tip" key={`p-${solved}`} style={{ left: `${progress * 100}%` }} aria-hidden="true" />}
           {combo >= 3 && <span className="combo"><Ic name="bolt" size={14} /> {combo}x</span>}

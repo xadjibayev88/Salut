@@ -12,6 +12,7 @@ import { Mascot } from '../components/Mascot';
 import type { SessionConfig } from './Session';
 import { SwipeRow, UndoStrip } from '../components/SwipeRow';
 import { useCallback, useState, type ReactNode } from 'react';
+import { useCourseContent } from '../data/course-content';
 import { WordOfDay } from '../components/fx2/WordOfDay';
 
 /** So'zga bog'liq barqaror rang (har so'z o'z rangida). */
@@ -36,6 +37,7 @@ const initial = (fr: string) => {
 
 export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
   const { state, update } = useStore();
+  useCourseContent(); // so'zlar kelgach ro'yxat to'ladi
   const learned = [
     ...ALL_LESSONS.filter((l) => state.lessonsDone[l.id]).flatMap((l) => l.words),
     ...state.customWords.map((w) => ({ fr: w.fr, uz: w.uz, emoji: undefined as string | undefined })),

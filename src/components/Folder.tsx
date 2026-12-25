@@ -32,7 +32,7 @@ export function Folder({
           <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <div className="folder-body" id={id} role="region" aria-hidden={!open}>
+      <div className="folder-body" id={id} role="region" {...(open ? {} : { inert: '' })}>
         <div className="folder-inner">
           {Children.map(children, (child) =>
             isValidElement(child) ? (

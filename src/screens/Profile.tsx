@@ -72,7 +72,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
             </div>
           </div>
         </div>
-        <div className="pf-acc" aria-hidden={!accOpen}>
+        <div className="pf-acc" {...(accOpen ? {} : { inert: '' })}>
           <div className="pf-acc-inner">
             <AccountCard onManageAiConsent={onManageAiConsent} />
           </div>

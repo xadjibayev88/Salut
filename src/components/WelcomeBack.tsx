@@ -1,5 +1,6 @@
 // Ilova qaytib ochilganda maskot sahnasi (egasi 2026-12-19): oxirgi kirishdan 20 soatdan ko'p o'tgan bo'lsa.
 import { useEffect, useState } from 'react';
+import { whenCalm } from '../engine/calm';
 import { Celebrate, preloadCelebrateSounds, setCelebrateMuted } from './Celebrate';
 import type { ZiyoVariant } from '../shared/ziyo/ZiyoMascot';
 
@@ -12,7 +13,7 @@ type Gift = { days: number; gems: number } | null;
 export function WelcomeBack({ app, variant, hidden, title, sub, lost, muted, earn, gift, skip }: { app: string; variant: ZiyoVariant; hidden?: boolean; title?: string; sub?: (days: number) => string; lost?: Lost; muted?: boolean; /** Uzilgan seriya bugungi mashqlar bilan bepul qaytadimi. */ earn?: boolean; gift?: Gift; /** Boshqa xabar chiqadi — oddiy «qaytdingiz» sahnasi kerak emas. */ skip?: boolean }) {
   const [away, setAway] = useState(0);
   useEffect(() => { setCelebrateMuted(!!muted); }, [muted]);
-  useEffect(() => { const t = window.setTimeout(() => void preloadCelebrateSounds(), 2500); return () => clearTimeout(t); }, []);
+  useEffect(() => whenCalm(() => void preloadCelebrateSounds()), []);
   // Seriya uzilgani — bir uzilish uchun bir marta, «qaytdingiz» sahnasi o'rniga ko'rsatiladi.
   const [lostShow, setLostShow] = useState<Lost>(null);
   useEffect(() => {

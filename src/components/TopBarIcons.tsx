@@ -1,6 +1,9 @@
 // Yuqori panel belgilari. Tanga, olov, baliqcha va chaqmoq — 3D render (tools/hud3d → public/hud), ranglar MOTION.md dan.
 // Tinch holatda qimirlamaydi: harakat faqat `play` qiymati o'zgarganda (hisob oshdi yoki kamaydi) bir marta o'ynaydi.
 
+import { useEffect, useState } from 'react';
+import { thrifty, whenCalm } from '../engine/calm';
+
 /** Dumaloq Fransiya bayrog'i nishoni, ustida shisha yaltirog'i. */
 export function FlagIcon() {
   return (
@@ -27,9 +30,28 @@ export function FlagIcon() {
 
 type Hud = 'coin' | 'flame' | 'fish' | 'bolt';
 
+/** Lentalar (har biri 28 kadr, 50–90 KB) birinchi ekran tinchigach yuklanadi; shungacha bitta kadr turadi. */
+const strips = new Map<Hud, Promise<boolean>>();
+const strip = (name: Hud) => {
+  let p = strips.get(name);
+  if (!p) {
+    p = new Promise<boolean>((ok) => { const im = new Image(); im.onload = () => ok(true); im.onerror = () => { strips.delete(name); ok(false); }; im.src = `./hud/${name}.webp`; });
+    strips.set(name, p);
+  }
+  return p;
+};
+
 /** `play` berilsa — ko'p kadrli lenta: ochilganda va qiymat o'zgarganda bir marta o'ynaydi. Berilmasa — bitta kadr. */
 function Icon3D({ name, off = false, play }: { name: Hud; off?: boolean; play?: number }) {
-  const live = play !== undefined && !off;
+  const [ready, setReady] = useState(false);
+  const wants = play !== undefined && !off;
+  useEffect(() => {
+    if (!wants || ready || thrifty()) return;
+    let on = true;
+    const cancel = whenCalm(() => void strip(name).then((ok) => { if (on && ok) setReady(true); }));
+    return () => { on = false; cancel(); };
+  }, [wants, ready, name]);
+  const live = wants && ready;
   const src = `./hud/${name}${off ? '-off' : ''}${live ? '' : '-1'}.webp`;
   return (
     <span className={`tbi ic3 tbi-${name} ${live ? 'live' : ''} ${off ? 'off' : ''}`} aria-hidden="true">

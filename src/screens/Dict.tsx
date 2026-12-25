@@ -133,7 +133,7 @@ export function Dict() {
 
       <label className="dict-search">
         <Ic name="search" size={18} />
-        <input type="search" placeholder="So'z qidirish (o'zbekcha yoki chet tilda)" value={q} onChange={(e) => { setQ(e.target.value); reset(); }} />
+        <input type="search" placeholder="Qidiruv" aria-label="So'z qidirish (o'zbekcha yoki chet tilda)" value={q} onChange={(e) => { setQ(e.target.value); reset(); }} />
       </label>
 
       <div className="dict-chips" role="group" aria-label="Daraja">

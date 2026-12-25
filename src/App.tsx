@@ -7,6 +7,8 @@ import { SEARCH_EVENT, openSearch } from './components/openSearch';
 import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
 import { telegramBack } from './engine/telegram';
+import { whenCalm } from './engine/calm';
+import { withCourse } from './data/course-content';
 import { closeTopSheet, onSheetChange, sheetOpen } from './engine/sheetExit';
 import { openAtTop } from './engine/scrollTop';
 import { PaneGuard } from './components/Empty';
@@ -43,13 +45,13 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { VoilaAssistant } from './components/VoilaAssistant';
 // Og'ir sahifalar alohida yuklanadi (birinchi ochilish tezroq), bo'sh paytda oldindan olib qo'yiladi.
 const loaders = {
-  Tutor: () => import('./screens/Tutor').then((m) => ({ default: m.Tutor })),
+  Tutor: withCourse(() => import('./screens/Tutor').then((m) => ({ default: m.Tutor }))),
   Leagues: () => import('./screens/Leagues').then((m) => ({ default: m.Leagues })),
   Profile: () => import('./screens/Profile').then((m) => ({ default: m.Profile })),
   Shop: () => import('./screens/Shop').then((m) => ({ default: m.Shop })),
   About: () => import('./screens/About').then((m) => ({ default: m.About })),
   Admin: () => import('./screens/Admin').then((m) => ({ default: m.Admin })),
-  Session: () => import('./screens/Session').then((m) => ({ default: m.Session })),
+  Session: withCourse(() => import('./screens/Session').then((m) => ({ default: m.Session }))),
 };
 const Tutor = lazy(loaders.Tutor);
 const Leagues = lazy(loaders.Leagues);
@@ -57,14 +59,14 @@ const Profile = lazy(loaders.Profile);
 const Shop = lazy(loaders.Shop);
 const About = lazy(loaders.About);
 const Admin = lazy(loaders.Admin);
-const Games = lazy(() => import('./screens/Games').then((m) => ({ default: m.Games })));
-const Dict = lazy(() => import('./screens/Dict').then((m) => ({ default: m.Dict })));
+const Games = lazy(withCourse(() => import('./screens/Games').then((m) => ({ default: m.Games }))));
+const Dict = lazy(withCourse(() => import('./screens/Dict').then((m) => ({ default: m.Dict }))));
 const Session = lazy(loaders.Session);
 const Wardrobe = lazy(() => import('./screens/Wardrobe').then((m) => ({ default: m.Wardrobe })));
-const SearchSheet = lazy(() => import('./components/SearchSheet'));
+const SearchSheet = lazy(withCourse(() => import('./components/SearchSheet')));
 if (typeof window !== 'undefined') {
-  const idle = (window as Window & { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
-  idle(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
+  // Birinchi ekran, shrift va rasmlar navbatini egallamasin: qolgan sahifalar kodi keyin yuklanadi.
+  whenCalm(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
 }
 
 /** Ekran kengligi sharti (o'ng/chap panellar faqat kompyuterda chiziladi). */

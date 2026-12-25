@@ -168,7 +168,7 @@ function Figure({ emotion, size = 120, interactive = false, onTap, turn = 0, dre
   const touch = interactive || !!onTap;
   return (
     <span ref={box} className={`m3 ${live ? 'is-live' : ''} ${WHO.ground && !bust ? 'm3-ground' : ''} ${className}`} style={{ width: size, height: size, ...style }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label || touch || children ? undefined : true} data-emotion={now}>
-      <img className="m3-still" src={poster(now, bust)} alt="" width={size} height={size} draggable={false} decoding="async" />
+      <img className="m3-still" src={poster(now, bust)} alt="" width={size} height={size} draggable={false} decoding="async" fetchPriority={size >= 100 ? 'high' : 'low'} />
       {still && <canvas ref={lips} className="m3-lips" width={320} height={320} />}
       {runs && <canvas ref={cv} className="m3-cv" width={px} height={px} />}
       {touch && (
