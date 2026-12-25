@@ -5,6 +5,7 @@ import { currentLang, dateLang } from '../i18n';
 import { ACHIEVEMENTS, pendingLevel, type Reward } from '../engine/game';
 import { dayKey, addDays, WEEKDAYS_SHORT, parseDay } from '../engine/time';
 import { useStore } from '../state/store';
+import { usePraise } from '../engine/praise';
 import { Celebrate, type CelebrateProps } from '../components/Celebrate';
 import { RewardScene, type RewardSceneProps } from '../components/RewardScene';
 import type { SessionConfig } from './Session';
@@ -44,6 +45,7 @@ export function Result({ reward, config, onDone }: { reward: Reward; config: Ses
     else won.forEach((a) => list.push({ t: 'reward', p: { kind: 'award', id: a.id, title: a.title, desc: a.desc } }));
     return list;
   });
+  usePraise(state.settings.sound, !!reward.perfect, Object.keys(state.lessonsDone).length, state.settings.ttsRate);
   const [si, setSi] = useState(0);
   const scene = scenes[si];
   const next = useCallback(() => setSi((n) => n + 1), []);
