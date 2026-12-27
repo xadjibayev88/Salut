@@ -105,3 +105,8 @@ html.lite .session-foot { -webkit-backdrop-filter: none; backdrop-filter: none; 
 .sidebar, html[data-theme] .sidebar { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* Fondagi uchuvchi samolyot boshqa ilovaniki edi, Voilà'da yo'q */
 .shell::after { content: none; }
+
+/* Suhbat tahlili: raqamlar bitta shisha kartada */
+.fv-facts { background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / 28px; border-radius: 28px; box-shadow: var(--fall); gap: 0; } .fv-facts > div { background: none; } .fv-facts b { font-weight: 600; } .fv-facts > div:nth-child(3n + 2) { border-inline: .8px solid var(--line); }
+.fv-marks { color: var(--t1); background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / 28px; border-radius: 28px; box-shadow: var(--fall); } .fv-marks > small { color: var(--t2); } .fv-marks-h span { background: var(--pill); box-shadow: var(--pill-edge); } .fv-mark i { background: var(--well); box-shadow: var(--well-edge); } .fv-mark u { background: var(--liq); }
+.fb-card { color: var(--t1); background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / 28px; border-radius: 28px; box-shadow: var(--fall); }

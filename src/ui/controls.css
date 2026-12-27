@@ -45,3 +45,13 @@ input[type='checkbox'], input[type='checkbox'][class], html[data-theme='light'] 
 input[type='checkbox']:checked, html[data-theme='light'] input[type='checkbox']:checked { background: var(--gloss), var(--liq-up); }
 input[type='checkbox']::before, input[type='checkbox']:checked::before { content: ''; position: absolute; left: 3px; top: 3px; width: 34px; height: 30px; border-radius: 15px; background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .82) 60%, #fff); box-shadow: 0 3px 8px rgba(10, 8, 60, .42), inset 0 -5px 8px -5px rgba(86, 96, 255, .55); transform: none; translate: 0 0; transition: translate .5s var(--jelly); }
 input[type='checkbox']:checked::before { translate: 22px 0; } input[type='checkbox']::after { content: none; }
+
+/* Surgich (ovoz balandligi, tezlik): suyuqlik barmoq ostidagi tomchigacha to'ladi. `--p` — components/Micro.tsx */
+.range-val { width: 100%; min-height: 44px; }
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+input[type='range']::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; background: var(--liq) 0 0 / var(--p, 50%) 100% no-repeat, var(--well); box-shadow: var(--well-edge); }
+input[type='range']::-moz-range-track { height: 16px; border-radius: 8px; background: var(--well); box-shadow: var(--well-edge); } input[type='range']::-moz-range-progress { height: 16px; border-radius: 8px; background: var(--liq); }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 36px; height: 30px; margin-top: -7px; border: 0; border-radius: 15px; background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .86) 60%, #fff); box-shadow: 0 4px 10px rgba(10, 8, 60, .42), inset 0 -5px 8px -5px rgba(86, 96, 255, .55); transition: transform .3s var(--jelly); }
+input[type='range']::-moz-range-thumb { width: 36px; height: 30px; border: 0; border-radius: 15px; background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .86) 60%, #fff); box-shadow: 0 4px 10px rgba(10, 8, 60, .42); }
+input[type='range']:active::-webkit-slider-thumb { transform: scale(1.12, .94); }
+.rv-bubble { color: var(--main-ink); font-weight: 600; background: var(--main); }
