@@ -25,6 +25,11 @@ export interface VadOptions {
 /** Gap tugadi deyish uchun jimlik: qisqa javobda tez, uzun gapda sabrliroq — o'quvchi o'ylab to'xtaganda gapi kesilmaydi. */
 export const quietMs = (spokenMs: number, base = 800) => Math.min(base + 450, base + spokenMs * 0.09);
 
+/** Shuncha jimlikdan keyin javob oldindan so'raladi; gap tugagani esa `quietMs` bilan aniqlanadi. */
+const PAUSE_MS = 360;
+/** Nutq chegarasining shu ulushidan baland tovush shuncha davom etsa — o'quvchi hali gapiryapti. */
+const STIR_RATIO = 0.6, STIR_MS = 90;
+
 export class Mic {
   stream: MediaStream | null = null;
   private ctx: AudioContext | null = null;
@@ -46,6 +51,13 @@ export class Mic {
   onLevel?: (level: number) => void;
   onSpeechStart?: () => void;
   onSpeechEnd?: () => void;
+  /** O'quvchi jim bo'ldi, lekin gap tugadi deyishga hali erta: javobni oldindan so'rab qo'yish mumkin. */
+  onPause?: () => void;
+  /** Jimlik buzildi (sekin aytilgan so'z ham): oldindan so'ralgan javob eskirdi. */
+  onResume?: () => void;
+  private paused = false;
+  private stirSince = 0;
+  private stillSince = 0;
   vad: Required<VadOptions> = { ratio: 3.2, startMs: 200, endMs: 800 };
   /** VAD vaqtincha o'chirilishi mumkin (masalan, bosib gapirish rejimida). */
   vadEnabled = true;
@@ -103,6 +115,7 @@ export class Mic {
       if (this.speaking && Math.max(...this.mins) > Math.min(...this.mins) * 1.6) threshold = Math.min(threshold, Math.max(0.012, this.voice * 0.4));
       if (rms > threshold) {
         this.voice = this.voice ? this.voice * 0.97 + rms * 0.03 : rms;
+        this.stirred();
         this.belowSince = 0;
         if (!this.aboveSince) this.aboveSince = now;
         if (!this.speaking && now - this.aboveSince >= this.vad.startMs + (this.guard ? 120 : 0)) {
@@ -114,10 +127,15 @@ export class Mic {
       } else {
         this.aboveSince = 0;
         if (this.speaking) {
-          if (!this.belowSince) this.belowSince = now;
+          if (!this.belowSince) this.belowSince = this.stillSince = now;
+          // Gap oxiri pastroq ovozda aytilishi mumkin: chegaradan past, lekin fondan baland tovush ham jimlik emas.
+          if (rms <= threshold * STIR_RATIO) this.stirSince = 0;
+          else if (now - (this.stirSince ||= now) >= STIR_MS) { this.stillSince = now; this.stirred(); }
+          if (!this.paused && now - this.stillSince >= PAUSE_MS) { this.paused = true; this.onPause?.(); }
           if (now - this.belowSince >= quietMs(this.belowSince - this.spokeAt, this.vad.endMs)) {
             this.speaking = false;
             this.onSpeechEnd?.();
+            this.paused = false;
           }
         }
       }
@@ -125,8 +143,15 @@ export class Mic {
     loop();
   }
 
+  private stirred() {
+    if (!this.paused) return;
+    this.paused = false;
+    this.onResume?.();
+  }
+
   resetVad() {
-    this.speaking = false;
+    this.speaking = this.paused = false;
+    this.stirSince = 0;
     this.aboveSince = 0;
     this.belowSince = 0;
   }

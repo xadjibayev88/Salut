@@ -19,6 +19,7 @@ import {
   type TranslateRequest,
 } from './voice.ts';
 import type { AiUsage } from './ai-quota.ts';
+import { createTalkStream } from './talk-stream.ts';
 import { spokenStyle } from './talk-guide.ts';
 import { VIVI_CUE_FACES, type ViviCueFace } from './vivi-cues.ts';
 import { reviewSttResult } from '../src/engine/voice/stt-result.ts';
@@ -78,6 +79,15 @@ function tutorPrompt(request: TutorRequest): AiPrompt {
     safetySettings: SAFETY,
   });
 }
+
+/** `heard` birinchi yoziladi: model javobdan oldin aytilganini aniq tanlab oladi va u ekranda darhol ko'rinadi. */
+const TALK_RESPONSE_SCHEMA = Object.freeze({
+  ...TUTOR_RESPONSE_SCHEMA,
+  properties: { heard: { type: 'STRING' }, ...TUTOR_RESPONSE_SCHEMA.properties },
+  required: ['heard', ...TUTOR_RESPONSE_SCHEMA.required],
+  propertyOrdering: ['heard', ...TUTOR_RESPONSE_SCHEMA.propertyOrdering],
+});
+const VOICE_NOTE = '(O\'quvchi ovozda gapirdi — audio ilova qilingan.)';
 
 function operation<T>(options: {
   readonly maxBodyBytes: number;
@@ -223,6 +233,35 @@ export function createAiRouteOperations(options: { readonly geminiAudioHints?: b
       });
     },
   });
+  // Ovozni eshitish va javob — bitta so'rovda, oqim bilan: ikki marta borib-kelish va butun javobni kutish yo'q.
+  const talk: AiRouteOperation = Object.freeze({
+    maxBodyBytes: stt.maxBodyBytes,
+    prepare(body: unknown): AiRoutePrepared | string {
+      const clip = stt.prepare(body);
+      if (typeof clip === 'string') return clip;
+      const asked = tutor.prepare({ ...(body as Record<string, unknown>), message: VOICE_NOTE, mode: 'voice' });
+      if (typeof asked === 'string') return asked;
+      return Object.freeze({
+        input: Object.freeze({ clip: clip.input, asked: asked.input }),
+        usage: withUsage(asked.usage.tokens, { sttAudioSeconds: clip.usage.sttAudioSeconds }),
+      });
+    },
+    minimize(input: unknown): unknown {
+      const { clip, asked } = input as { clip: SttRequest; asked: TutorRequest };
+      const prompt = tutorPrompt(asked);
+      const config = prompt.generationConfig ?? {};
+      return Object.freeze({
+        prompt: Object.freeze({ ...prompt, generationConfig: Object.freeze({ ...config, maxOutputTokens: Number(config.maxOutputTokens) + 400, responseSchema: TALK_RESPONSE_SCHEMA }) }),
+        audio: Uint8Array.from(Buffer.from(clip.audio, 'base64')),
+        mimeType: clip.mime,
+      });
+    },
+    async run(_input: unknown, context: AiRouteExecutionContext): Promise<AiRouteResult> {
+      const reply = createTalkStream((event) => context.emit?.(event));
+      await context.providerCall((delta) => reply.push(delta));
+      return { status: 200, body: null, sseEvents: reply.finish() };
+    },
+  });
   const tts = operation<{ text: string; voice?: string; style?: string }>({
     maxBodyBytes: 8 * 1024,
     parse: (body) => {
@@ -265,5 +304,6 @@ export function createAiRouteOperations(options: { readonly geminiAudioHints?: b
     'POST /api/tutor/memory': memory,
     'POST /api/stt': stt,
     'POST /api/tts': tts,
+    'POST /api/talk': talk,
   });
 }

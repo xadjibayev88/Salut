@@ -60,4 +60,22 @@ describe('gap boshi va oxiri', () => {
     run(600, 0.12);
     expect(said).toHaveLength(1);
   });
+
+  it("jimlik boshida javob oldindan so'raladi, davom etgan (past ovozda ham) gap uni bekor qiladi", async () => {
+    const { mic, said, run, talk } = await listen();
+    const marks: string[] = [];
+    mic.onPause = () => marks.push('pauza');
+    mic.onResume = () => marks.push('davom');
+    talk(5000); // bo'g'inlar orasidagi qisqa jimlik pauza emas
+    expect(marks).toEqual([]);
+    run(450, 0.003);
+    expect(marks).toEqual(['pauza']);
+    run(200, 0.022); // gap oxiri past ovozda: nutq chegarasidan past, fondan baland
+    expect(marks).toEqual(['pauza', 'davom']);
+    run(450, 0.003);
+    expect(marks).toEqual(['pauza', 'davom', 'pauza']);
+    talk(600); run(1400, 0.003);
+    expect(marks).toEqual(['pauza', 'davom', 'pauza', 'davom', 'pauza']);
+    expect(said).toHaveLength(2);
+  });
 });

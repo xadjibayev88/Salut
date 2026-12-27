@@ -90,6 +90,13 @@ export interface SynthesisResult {
 }
 
 /** Server-side Google adapter with explicit consent/disclosure identities for its supported services. */
+/** Ovozli savol: `prompt` ning oxirgi xabariga shu yozuv ilova qilinadi va javob bir so'rovda keladi. */
+export interface TalkRequest {
+  readonly prompt: AiPrompt;
+  readonly audio: Uint8Array;
+  readonly mimeType: string;
+}
+
 export interface AiProvider {
   readonly name: AiProviderName;
   readonly serviceNames: readonly AiProviderName[];
@@ -97,6 +104,8 @@ export interface AiProvider {
   generateJson(prompt: AiPrompt, signal?: AbortSignal): Promise<unknown>;
   /** Arzon matn yo'li (tarjima, fikr, xotira). Berilmasa generateJson ishlatiladi. */
   generateJsonLite?(prompt: AiPrompt, signal?: AbortSignal): Promise<unknown>;
+  /** Ovozni eshitib, javobini oqim bilan beradi. Bo'lmasa ilova eski yo'l bilan ishlaydi (avval matn, keyin javob). */
+  talk?(request: TalkRequest, onText: (delta: string) => void, signal?: AbortSignal): Promise<void>;
   transcribe(request: TranscriptionRequest, signal?: AbortSignal): Promise<TranscriptionResult>;
   synthesize(request: SynthesisRequest, signal?: AbortSignal): Promise<SynthesisResult>;
 }

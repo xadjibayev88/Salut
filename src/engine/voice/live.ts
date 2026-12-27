@@ -94,7 +94,7 @@ const LIMIT_GRACE_MS = 8000;
 /** O'quvchi gapirib bo'lgach ustoz ovozi shuncha vaqtda kelmasa — savol qayta beriladi, keyin aloqa yangilanadi. */
 export const LIVE_REPLY_MS = 9000;
 /** Shuncha jimlikdan keyin gap tugagan hisoblanadi (uzun gapda biroz ko'proq kutiladi). Shoshilsa — tomchini bosadi. */
-const LIVE_END_MS = 560;
+const LIVE_END_MS = 480;
 /** Tuyg'u chaqiruviga javob shuncha kutiladi: ovoz boshlansa — jim tasdiq, boshlanmasa — «davom et» tasdig'i. */
 const TOOL_WAIT_MS = 600;
 

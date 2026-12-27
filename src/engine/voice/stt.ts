@@ -29,6 +29,10 @@ export interface ReviewedStt {
   /** Tinglash paytida oldindan yozib turish (qo'lsiz rejim). */
   arm(): void;
   disarm(): void;
+  /** Tugagan yozuvni matnga aylantirmasdan olish; `peek` — gap davom etayotganda shu paytgacha yozilgani. */
+  onClip?: (clip: Clip) => void;
+  peek?(): Promise<Clip | null>;
+  transcribe?(clip: Clip): Promise<void>;
   onPartial?: (text: string) => void;
   onFinal?: (result: SttResult) => void;
   onError?: (e: SttError, message?: string) => void;
@@ -156,6 +160,11 @@ async function blobToBase64(b: Blob): Promise<string> {
   return btoa(s);
 }
 
+/** Yuborishga tayyor yozuv. */
+export interface Clip { audio: string; mime: string; hint: 'auto' | 'uz' | 'fr' }
+
+const hintOf = (lang: string): Clip['hint'] => (lang.startsWith('fr') ? 'fr' : lang.startsWith('uz') ? 'uz' : 'auto');
+
 type Take = { rec: MediaRecorder; chunks: Blob[]; at: number; mime: string };
 /** Oldindan yozish shuncha vaqtda yangilanadi va almashganda eskisi yana biroz turadi: gap boshi hech qachon kesilmaydi. */
 const WARM_MS = 2600, WARM_KEEP_MS = 900;
@@ -177,6 +186,9 @@ export class CloudStt implements ReviewedStt {
   onError?: (e: SttError, message?: string) => void;
   /** Ustozning oxirgi gapi — server aniqroq tanishi uchun kontekst. */
   context: () => string = () => '';
+  /** Berilsa, tugagan yozuv alohida matnga aylantirilmaydi — to'g'ridan-to'g'ri shu yerga beriladi. */
+  onClip?: (clip: Clip) => void;
+  private lang = 'auto';
 
   constructor(private stream: () => MediaStream | null, private maxMs = 60_000) {}
 
@@ -240,6 +252,7 @@ export class CloudStt implements ReviewedStt {
       return this.onError?.('failed', 'Mikrofon yozuvi boshlanmadi');
     }
     this.take = take;
+    this.lang = lang;
     take.rec.onstop = () => void this.finish(take, lang);
     this.startedAt = Date.now();
     this.onPartial?.('…');
@@ -277,8 +290,35 @@ export class CloudStt implements ReviewedStt {
       const languageCodes = lang.startsWith('fr') ? ['fr-FR'] : lang.startsWith('uz') ? ['uz-UZ'] : [];
       return this.onFinal?.(reviewSttResult({ text: '', languageCodes }));
     }
+    const clip: Clip = { audio: await blobToBase64(blob), mime: mime.split(';')[0], hint: hintOf(lang) };
+    if (this.cancelled) return;
+    if (this.onClip) return this.onClip(clip);
+    await this.transcribe(clip);
+  }
+
+  /**
+   * Gap hali davom etishi mumkin, lekin o'quvchi jim turibdi: shu paytgacha yozilgani (yozuv to'xtamaydi).
+   * MP4 yozuvi to'xtatilmaguncha o'qilmaydi — unda oldindan yuborilmaydi.
+   */
+  async peek(): Promise<Clip | null> {
+    const take = this.take;
+    if (!take || take.rec.state !== 'recording' || !/webm|ogg/.test(take.mime) || Date.now() - this.startedAt < 350) return null;
+    await new Promise<void>((resolve) => {
+      const timer = globalThis.setTimeout(resolve, 150);
+      take.rec.addEventListener('dataavailable', () => { clearTimeout(timer); resolve(); }, { once: true });
+      take.rec.requestData();
+    });
+    if (this.take !== take || this.cancelled) return null;
+    const blob = new Blob(take.chunks, { type: take.mime });
+    if (blob.size < 1200) return null;
+    return { audio: await blobToBase64(blob), mime: take.mime.split(';')[0], hint: hintOf(this.lang) };
+  }
+
+  /** Yozuvni matnga aylantirish (natija `onFinal` ga). */
+  async transcribe(clip: Clip) {
+    this.cancelled = false;
     try {
-      const res = await this.send(JSON.stringify({ audio: await blobToBase64(blob), mime: mime.split(';')[0], hint: lang === 'auto' ? 'auto' : lang.startsWith('fr') ? 'fr' : lang.startsWith('uz') ? 'uz' : 'auto', context: this.context().slice(-600) }));
+      const res = await this.send(JSON.stringify({ ...clip, context: this.context().slice(-600) }));
       const body = (await res.json().catch(() => ({}))) as { text?: unknown; detectedLanguage?: unknown; confidence?: unknown; alternatives?: unknown; reviewReasons?: unknown; code?: string; message?: string };
       if (this.cancelled) return;
       if (askForAiConsent(body.code)) return this.onError?.('consent', body.message);

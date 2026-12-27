@@ -1,6 +1,6 @@
 // Production wiring: env → verified Google provider config, and the single upstream-call hook used by
 // the gated AI routes. Every value is explicit; anything missing keeps the provider unavailable.
-import type { AiPrompt, AiProvider, AiProviderName, SynthesisRequest, TranscriptionRequest } from './ai-provider.ts';
+import { AiProviderError, type AiPrompt, type AiProvider, type AiProviderName, type SynthesisRequest, type TalkRequest, type TranscriptionRequest } from './ai-provider.ts';
 import type { AiRouteKey } from './ai-routes.ts';
 import type { GoogleCloudProviderConfig } from './google-cloud-provider.ts';
 import type { GeminiApiProviderConfig } from './gemini-api-provider.ts';
@@ -70,7 +70,7 @@ export function geminiApiProviderConfigFromEnv(env: NodeJS.ProcessEnv): GeminiAp
 
 /** Route → provider method. Text routes use JSON mode (each prompt carries its own response schema). */
 export function createProviderCall(provider: AiProvider) {
-  return async (route: AiRouteKey, providerName: AiProviderName, payload: unknown, signal: AbortSignal): Promise<unknown> => {
+  return async (route: AiRouteKey, providerName: AiProviderName, payload: unknown, signal: AbortSignal, onText: (delta: string) => void = () => {}): Promise<unknown> => {
     if (!provider.serviceNames.includes(providerName)) throw new Error('provider identity mismatch');
     switch (route) {
       case 'POST /api/tutor':
@@ -81,6 +81,9 @@ export function createProviderCall(provider: AiProvider) {
         return (provider.generateJsonLite ?? provider.generateJson).call(provider, payload as AiPrompt, signal);
       case 'POST /api/stt':
         return provider.transcribe(payload as TranscriptionRequest, signal);
+      case 'POST /api/talk':
+        if (!provider.talk) throw new AiProviderError('provider_unavailable');
+        return provider.talk(payload as TalkRequest, onText, signal);
       case 'POST /api/tts':
         return provider.synthesize(payload as SynthesisRequest, signal);
       default:

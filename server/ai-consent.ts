@@ -53,7 +53,10 @@ export interface AiConsent {
   readonly revokedAt: number | null;
 }
 
-export interface AiRouteRequirement extends AiGrant {}
+export interface AiRouteRequirement extends AiGrant {
+  /** Bitta so'rov ikki vazifani bajarsa (ovozni tanish + javob), ikkalasiga ham rozilik kerak. */
+  readonly also?: readonly AiGrant[];
+}
 
 export function routeRequirementsFor(mode: AiProviderMode): Readonly<Record<string, AiRouteRequirement>> {
   const text: AiProviderName = mode === 'gemini-api' ? 'google-gemini-api' : 'google-agent-platform';
@@ -66,6 +69,7 @@ export function routeRequirementsFor(mode: AiProviderMode): Readonly<Record<stri
     'POST /api/tutor/memory': Object.freeze({ scope: 'memory', provider: text }),
     'POST /api/stt': Object.freeze({ scope: 'microphone_stt', provider: speech }),
     'POST /api/tts': Object.freeze({ scope: 'text_tts', provider: text }),
+    'POST /api/talk': Object.freeze({ scope: 'microphone_stt', provider: speech, also: Object.freeze([Object.freeze({ scope: 'text_tutor', provider: text })]) }),
   }) as Readonly<Record<string, AiRouteRequirement>>;
 }
 
@@ -196,6 +200,11 @@ export function hasAiConsent(
     && consent.policyVersion === policyVersion
     && policyVersion === AI_CONSENT_POLICY_VERSION
     && consent.grants.some((grant) => grant.scope === scope && grant.provider === provider && grant.policyVersion === policyVersion && grant.revokedAt === null);
+}
+
+/** Yo'l talab qiladigan hamma vazifaga amaldagi rozilik bormi. */
+export function hasRouteConsent(subject: AiSubject, requirement: AiRouteRequirement): boolean {
+  return [requirement, ...(requirement.also ?? [])].every((grant) => hasAiConsent(subject, grant.scope, grant.provider));
 }
 
 /** Remove client-supplied saved memory before any tutor prompt is parsed unless its own scope is active. */

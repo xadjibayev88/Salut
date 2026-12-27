@@ -38,7 +38,9 @@ export interface AiRouteExecutionContext {
   readonly providerInput: unknown;
   readonly signal: AbortSignal;
   /** Exactly one upstream attempt is permitted. The middleware does not retry or hedge POST requests. */
-  providerCall(): Promise<unknown>;
+  providerCall(onText?: (delta: string) => void): Promise<unknown>;
+  /** Send one finished SSE frame before the operation ends (streamed replies). */
+  emit?(event: string): void;
 }
 
 export interface AiRouteOperation {
@@ -80,6 +82,7 @@ export interface AiRouteDependencies {
     provider: AiProviderName,
     payload: unknown,
     signal: AbortSignal,
+    onText?: (delta: string) => void,
   ) => Promise<unknown>;
 }
 
@@ -128,14 +131,19 @@ function safeRespondBinary(res: ServerResponse, status: number, binary: NonNulla
   res.end(Buffer.from(binary.data.buffer, binary.data.byteOffset, binary.data.byteLength));
 }
 
-function safeRespondSse(res: ServerResponse, status: number, events: readonly string[]): void {
-  if (res.writableEnded) return;
+function startSse(res: ServerResponse, status: number): void {
   res.writeHead(status, {
     'content-type': 'text/event-stream; charset=utf-8',
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',
+    'x-accel-buffering': 'no',
     connection: 'keep-alive',
   });
+}
+
+function safeRespondSse(res: ServerResponse, status: number, events: readonly string[], started = false): void {
+  if (res.writableEnded) return;
+  if (!started) startSse(res, status);
   for (const event of events) res.write(event);
   res.end();
 }
@@ -223,6 +231,18 @@ export function createAiRoutes(deps: AiRouteDependencies): Readonly<Record<AiRou
       let cancellationReason: 'deadline' | 'disconnect' | null = null;
       let lifecyclePending = false;
       const abortController = new AbortController();
+      let streaming = false;
+      const emit = (event: string): void => {
+        if (abortController.signal.aborted || res.writableEnded) return;
+        if (!streaming) startSse(res, 200);
+        streaming = true;
+        res.write(event);
+      };
+      /** Oqim boshlangan bo'lsa HTTP holati ketib bo'lgan — xato ham oqim ichida aytiladi. */
+      const fail = (status: number, body: { readonly code: string; readonly message: string }): void => {
+        if (!streaming) return safeRespond(res, deps.respond, status, body);
+        safeRespondSse(res, 200, [`data: ${JSON.stringify({ error: body.code, message: body.message })}\n\n`], true);
+      };
       let cancel!: (reason: 'deadline' | 'disconnect') => void;
       const cancelled = new Promise<'deadline' | 'disconnect'>((resolve) => {
         cancel = (reason) => {
@@ -243,12 +263,13 @@ export function createAiRoutes(deps: AiRouteDependencies): Readonly<Record<AiRou
           return operation.run(prepared.input, {
             providerInput,
             signal: abortController.signal,
-            providerCall: async () => {
+            emit,
+            providerCall: async (onText) => {
               if (abortController.signal.aborted) throw new Error('request aborted before provider attempt');
               if (providerAttempts !== 0) throw new Error('multiple provider attempts denied');
               providerAttempts = 1;
               try {
-                return await deps.providerCall(route, requirement.provider, providerPayload, abortController.signal);
+                return await deps.providerCall(route, requirement.provider, providerPayload, abortController.signal, onText);
               } catch (e) {
                 // Faqat xato turi va HTTP holati (matn, kalit yoki foydalanuvchi ma'lumoti yozilmaydi) — sababni loglardan topish uchun.
                 const err = e as { code?: unknown; status?: unknown };
@@ -305,18 +326,17 @@ export function createAiRoutes(deps: AiRouteDependencies): Readonly<Record<AiRou
           lifecycle = { ok: false, reason: 'store_error' };
         }
       }
-      if (lifecycle && !lifecycle.ok) return safeRespond(res, deps.respond, 503, AI_QUOTA_UNAVAILABLE);
+      if (lifecycle && !lifecycle.ok) return fail(503, AI_QUOTA_UNAVAILABLE);
       if (lifecyclePending) {
         if (cancellationReason === 'disconnect') return;
-        return safeRespond(res, deps.respond, 504, AI_TIMEOUT_ERROR);
+        return fail(504, AI_TIMEOUT_ERROR);
       }
       if (cancellationReason === 'disconnect') return;
-      if (cancellationReason === 'deadline') return safeRespond(res, deps.respond, 504, AI_TIMEOUT_ERROR);
+      if (cancellationReason === 'deadline') return fail(504, AI_TIMEOUT_ERROR);
       if (operationFailed) {
-        const body = providerAttempts > 0 ? AI_UPSTREAM_ERROR : AI_EXECUTION_ERROR;
-        return safeRespond(res, deps.respond, 503, body);
+        return fail(503, providerAttempts > 0 ? AI_UPSTREAM_ERROR : AI_EXECUTION_ERROR);
       }
-      if (result?.sseEvents) return safeRespondSse(res, result.status ?? 200, result.sseEvents);
+      if (result?.sseEvents) return safeRespondSse(res, result.status ?? 200, result.sseEvents, streaming);
       if (result?.binary) return safeRespondBinary(res, result.status ?? 200, result.binary);
       return safeRespond(res, deps.respond, result?.status ?? 200, result?.body ?? null);
     };

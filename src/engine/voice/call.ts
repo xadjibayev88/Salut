@@ -8,12 +8,14 @@ import { answerLang, displayText, SentenceSplitter, talkStats } from './markers'
 import { FluencyMeter } from './fluency';
 import { voiceLevel } from './level';
 import { Mic, type MicError } from './mic';
-import { cloudSttSupported, CloudStt, type ReviewedStt, type SttError, type SttResult } from './stt';
+import { ReplyStream } from './reply';
+import { cloudSttSupported, CloudStt, type Clip, type ReviewedStt, type SttError, type SttResult } from './stt';
 import { TtsQueue } from './tts';
 import { moodFromText, moodOf } from '../../shared/mood';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue, type ViviCueFace } from '../../shared/vivi-cue';
 import type { InputMode, SessionRecord, SttEngine } from './prefs';
 import { clampVolume } from './volume';
+import { askForAiConsent } from '../../state/ai-consent';
 
 /**
  * Javob shuncha kutiladi, keyin savol bir marta o'zi qayta yuboriladi (server sekin modelni 3 s dan keyin boshqasi bilan almashtiradi,
@@ -21,6 +23,12 @@ import { clampVolume } from './volume';
  */
 export const VOICE_REPLY_WATCHDOG_MS = 16_000;
 export const VOICE_RETRY_WATCHDOG_MS = 26_000;
+/** Bitta so'rovli yo'lda birinchi gap shuncha kutiladi, keyin o'sha yozuv eski yo'l bilan (avval matn, keyin javob) ketadi. */
+export const TALK_WATCHDOG_MS = 9_000;
+/** Bitta gapda javob shuncha marta oldindan so'raladi: o'ylab-o'ylab gapirsa, bepul limit behuda ketmasin. */
+const MAX_EARLY = 2;
+/** Shuncha marta ishlamasa, suhbat oxirigacha eski yo'l. */
+const MAX_TALK_FAILS = 2;
 /** Qayta urinish foydasiz bo'lgan xatolar: limit, rozilik, mavzu, sozlama. */
 const FINAL_CODES = new Set(['ai_consent_required', 'voice_limit', 'daily_limit', 'ai_quota_exhausted', 'rate_limited', 'rate', 'blocked', 'config', 'auth', 'origin', 'bad_request', 'ai_kill_switch']);
 
@@ -41,6 +49,8 @@ export type Notice =
 export interface VoiceConfig {
   ai: boolean;
   stt: boolean;
+  /** Server ovozli savolga bitta so'rovda, oqim bilan javob bera oladi. */
+  talk?: boolean;
   tts: 'elevenlabs' | 'browser' | 'text';
   audioTags: boolean;
   voices: { id: string; name: string }[];
@@ -156,6 +166,13 @@ export class VoiceCall {
   private responseWaitingForDrain = false;
   private draftSubmitted = false;
   private draftTurnId: string | null = null;
+  /** Gap tugashini kutmasdan so'ralgan javob: o'quvchi davom etsa bekor bo'ladi. */
+  private early: ReplyStream | null = null;
+  private earlies = 0;
+  private guess = 0;
+  private talkFails = 0;
+  /** Aytilayotgan, lekin suhbat matniga hali yozilmagan javob. */
+  private unsaved = '';
   readonly id = uid();
   onUpdate?: (s: Snapshot) => void;
   onUserTurn?: () => void;
@@ -236,6 +253,8 @@ export class VoiceCall {
     };
     this.mic.onSpeechStart = () => this.onVadStart();
     this.mic.onSpeechEnd = () => this.onVadEnd();
+    this.mic.onPause = () => void this.askEarly();
+    this.mic.onResume = () => this.dropEarly();
     this.mic.vadEnabled = this.o.inputMode === 'handsfree';
     this.startedAt = Date.now();
     this.timer = window.setInterval(() => this.tick(), 500);
@@ -272,6 +291,7 @@ export class VoiceCall {
     stt.onPartial = (t) => this.set({ partial: t === '…' ? '' : t });
     stt.onFinal = (result) => void this.onFinal(result);
     stt.onError = (e, m) => this.onSttError(e, m);
+    if (this.o.config.talk && this.o.autoSend !== false) stt.onClip = (clip) => void this.reply(new ReplyStream(clip, this.request()));
     this.stt = stt;
     this.set({ sttKind: 'cloud' });
   }
@@ -318,6 +338,8 @@ export class VoiceCall {
     if (this.snap.phase === 'review') return;
     this.tts.stop();
     this.ac?.abort();
+    this.dropEarly();
+    this.earlies = 0;
     this.turnStart = Date.now();
     this.fluency.turn(true);
     this.set({ phase: 'user', partial: '', live: '', notice: null });
@@ -337,9 +359,32 @@ export class VoiceCall {
     voiceLevel.setMic(0);
     this.speakingMs += Date.now() - this.turnStart;
     this.set({ phase: 'thinking' });
+    const early = this.early;
+    this.early = null;
+    this.guess++;
+    if (early) {
+      this.stt?.abort(); // yozuv yuborib bo'lingan, qolgani — jimlik
+      return void this.reply(early);
+    }
     this.stt?.stop();
     clearTimeout(this.sttSlow);
     this.sttSlow = globalThis.setTimeout(() => this.snap.phase === 'thinking' && this.notice('weak'), STT_SLOW_MS);
+  }
+
+  /** O'quvchi jim bo'ldi: gap tugaganiga ishonch hosil bo'lguncha javob tayyorlana boshlaydi. */
+  private async askEarly() {
+    if (this.snap.phase !== 'user' || this.early || this.earlies >= MAX_EARLY || !this.stt?.onClip || !this.stt.peek) return;
+    const guess = ++this.guess;
+    const clip = await this.stt.peek();
+    if (!clip || guess !== this.guess || this.snap.phase !== 'user') return;
+    this.earlies++;
+    this.early = new ReplyStream(clip, this.request());
+  }
+
+  private dropEarly() {
+    this.guess++;
+    this.early?.abort();
+    this.early = null;
   }
 
   private async onFinal(result: SttResult) {
@@ -348,17 +393,18 @@ export class VoiceCall {
     if (this.snap.phase !== 'thinking' && this.snap.phase !== 'user') return;
     this.draftSubmitted = false;
     this.draftTurnId = null;
-    if (!t) {
-      // Hech narsa eshitilmadi — oynani ochmasdan qayta tinglashga qaytamiz.
-      this.notice('nudgeSilence');
-      this.set({ partial: '', live: '' });
-      this.toReady();
-      return;
-    }
+    if (!t) return this.unheard();
     this.set({ phase: 'review', draft: t, sttResult: result, retryAvailable: false, partial: '', live: '' });
     // Avto-yuborish: gapirgan matn tekshirish oynasisiz darhol Vivi'ga ketadi (suhbat matnida ko'rinadi).
     // Faqat «autoSend: false» bo'lsa, avvalgidek tasdiqlash oynasi qoladi.
     if (this.o.autoSend !== false) this.submitDraft(t);
+  }
+
+  /** Hech narsa eshitilmadi — oynani ochmasdan qayta tinglashga qaytamiz. */
+  private unheard() {
+    this.notice('nudgeSilence');
+    this.set({ partial: '', live: '' });
+    this.toReady();
   }
 
   /** STT matnini tahrirlash oynasida saqlash. */
@@ -440,6 +486,104 @@ export class VoiceCall {
     return this.snap.turns.filter((t) => t.id !== this.draftTurnId).slice(-20).map((t) => ({ role: t.role, text: t.text }));
   }
 
+  /** Savoldan boshqa hammasi: rol, tarix, xotira. */
+  private request() {
+    return {
+      scenario: this.o.role,
+      history: this.history(),
+      context: this.o.context(),
+      mode: 'voice',
+      character: this.o.character,
+      lang: this.o.lang,
+      customRole: this.o.customRole,
+      explicit: !!this.o.explicit,
+      audioTags: this.o.config.audioTags,
+    };
+  }
+
+  /** Ovozli savolga bitta so'rovda javob: eshitilgan gap yoziladi, javobning birinchi gapi kelishi bilan aytiladi. */
+  private async reply(stream: ReplyStream): Promise<void> {
+    clearTimeout(this.sttSlow);
+    const seq = ++this.requestSeq;
+    this.ac?.abort();
+    this.ac = stream.ac;
+    this.tts.reset();
+    this.tts.rate = this.o.rate;
+    this.draftSubmitted = false;
+    this.draftTurnId = null;
+    this.unsaved = '';
+    const mine = () => seq === this.requestSeq && this.snap.phase !== 'ended';
+    const split = new SentenceSplitter();
+    let heard = '';
+    let cue: ViviCue = NEUTRAL_VIVI_CUE;
+    let moody = false;
+    const say = (sentence: string) => {
+      if (!moody) {
+        moody = true;
+        const face = moodOf(cue.face, displayText(this.unsaved));
+        this.set({ cue: Object.freeze({ ...cue, state: 'speaking', face }) });
+        this.tts.mood = face;
+      }
+      this.tts.push(sentence);
+    };
+    const weak = globalThis.setTimeout(() => mine() && !this.unsaved && this.notice('weak'), 3500);
+    const watchdog = globalThis.setTimeout(() => !this.unsaved && stream.abort(), TALK_WATCHDOG_MS);
+    let fault: unknown = null;
+    try {
+      for await (const ev of stream.events()) {
+        if (!mine()) return;
+        if (ev.heard !== undefined) {
+          heard = ev.heard.trim();
+          if (!heard) return stream.abort(), this.unheard();
+          this.draftSubmitted = true;
+          this.draftTurnId = uid();
+          this.set({ partial: '', turns: [...this.snap.turns, { id: this.draftTurnId, role: 'user', text: heard }] });
+          this.onUserTurn?.();
+        }
+        if ('cue' in ev) cue = validateViviCue(ev.cue);
+        if (ev.t) {
+          clearTimeout(weak);
+          this.unsaved += ev.t;
+          this.set({ live: displayText(this.unsaved) });
+          for (const s of split.push(ev.t)) say(s);
+        }
+      }
+    } catch (e) {
+      fault = e;
+    } finally {
+      clearTimeout(weak);
+      clearTimeout(watchdog);
+    }
+    if (!mine()) return;
+    // Javobning boshi aytib bo'lingan bo'lsa, oxiri uzilib qolgani suhbatni to'xtatmaydi.
+    if (!this.unsaved.trim()) return this.replyFailed(stream.clip, heard, fault);
+    for (const s of split.flush()) say(s);
+    const said = this.unsaved.trim();
+    this.unsaved = '';
+    this.addTurn('tutor', said);
+    this.autoMic(said);
+    this.draftSubmitted = false;
+    this.draftTurnId = null;
+    this.responseWaitingForDrain = true;
+    this.tts.end();
+  }
+
+  /** Bitta so'rovli yo'l ishlamadi: savol yo'qolmaydi, o'sha yozuv eski yo'l bilan ketadi. */
+  private replyFailed(clip: Clip, heard: string, e: unknown): void {
+    const failed = (e ?? {}) as { code?: string; message?: string };
+    if (askForAiConsent(failed.code)) return this.stopForConsent();
+    if (FINAL_CODES.has(failed.code ?? '') && failed.code !== 'bad_request') {
+      this.notice('rateLimited', failed.message ?? '', 6000);
+      return this.toReady();
+    }
+    if (++this.talkFails >= MAX_TALK_FAILS && this.stt) this.stt.onClip = undefined;
+    this.notice('reconnecting');
+    if (heard) return void this.ask(heard, true);
+    if (!this.stt?.transcribe) return this.toReady();
+    this.sttSlow = globalThis.setTimeout(() => this.snap.phase === 'thinking' && this.notice('weak'), STT_SLOW_MS);
+    void this.stt.transcribe(clip);
+  }
+
   private async ask(message: string, again = false): Promise<void> {
     const seq = ++this.requestSeq;
     this.ac?.abort();
@@ -465,18 +609,7 @@ export class VoiceCall {
       const res = await fetch('./api/tutor', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          scenario: this.o.role,
-          message,
-          history: this.history(),
-          context: this.o.context(),
-          mode: 'voice',
-          character: this.o.character,
-          lang: this.o.lang,
-          customRole: this.o.customRole,
-          explicit: !!this.o.explicit,
-          audioTags: this.o.config.audioTags,
-        }),
+        body: JSON.stringify({ ...this.request(), message }),
         signal: ac.signal,
       });
       const ct = res.headers.get('content-type') ?? '';
@@ -563,6 +696,7 @@ export class VoiceCall {
 
   /** Vivi gapini bo'lish: ovoz va oqim darhol to'xtaydi. */
   interrupt() {
+    this.keepSaid();
     this.tts.stop();
     this.ac?.abort();
     this.requestSeq++;
@@ -570,12 +704,17 @@ export class VoiceCall {
     this.set({ live: '' });
   }
 
-  /** Tomchi bosildi: Hori jim bo'ladi va yana tinglaydi. */
+  /** Yarmida bo'lingan javob ham suhbat matnida qoladi. */
+  private keepSaid() {
+    this.dropEarly();
+    this.addTurn('tutor', this.unsaved.trim());
+    this.unsaved = '';
+  }
+
+  /** Tomchi bosildi: Vivi jim bo'ladi va yana tinglaydi. */
   hush() {
     if (this.snap.phase !== 'speaking' && this.snap.phase !== 'thinking') return;
-    const said = this.snap.live;
     this.interrupt();
-    if (said) this.addTurn('tutor', said);
     this.toReady();
   }
 
@@ -674,6 +813,7 @@ export class VoiceCall {
   /** O'quvchi gapirayotgan bo'lsa — chala yozuv yuborilmaydi. */
   private dropTurn() {
     if (this.snap.phase !== 'user') return;
+    this.dropEarly();
     clearTimeout(this.turnTimer);
     this.stt?.abort();
     this.fluency.turn(false);
@@ -691,6 +831,7 @@ export class VoiceCall {
     this.finishing = true;
     clearInterval(this.timer);
     clearTimeout(this.turnTimer);
+    this.keepSaid();
     this.stt?.abort();
     this.tts.stop();
     this.ac?.abort();

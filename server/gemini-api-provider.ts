@@ -6,6 +6,7 @@ import {
   type AiProvider,
   type SynthesisRequest,
   type SynthesisResult,
+  type TalkRequest,
   type TranscriptionRequest,
   type TranscriptionResult,
 } from './ai-provider.ts';
@@ -17,8 +18,11 @@ export const GEMINI_API_TEXT_MODELS = new Set(['gemini-3.5-flash-lite', 'gemini-
 const TEXT_ATTEMPT_MS = 8_000;
 const TTS_ATTEMPT_MS = 25_000;
 /** Typical replies take 1–2.5 s; past this the next model starts beside the slow one. */
-const TEXT_HEDGE_MS = 2_800;
-const STT_HEDGE_MS = 3_200;
+const TEXT_HEDGE_MS = 2_000;
+const STT_HEDGE_MS = 1_800;
+/** Ovozli savolga birinchi so'z odatda 1 s ichida keladi; kelmasa — keyingi model yonida boshlanadi. */
+const TALK_HEDGE_MS = 1_500;
+const TALK_ATTEMPT_MS = 14_000;
 export const GEMINI_API_TTS_MODELS = new Set(['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts']);
 
 export interface GeminiApiProviderConfig {
@@ -48,6 +52,13 @@ const STT_INSTRUCTION = `Sen nutqni matnga aylantiruvchisan. Gapiruvchi — fran
 - Ustozning oxirgi gapi faqat ism va so'zlarni to'g'ri yozish uchun beriladi; uni audioda aytilmagan bo'lsa matnga qo'shma, lekin audioda aytilgan gapni u bilan o'xshash deb tashlab ham ketma.
 - Faqat shovqin, musiqa, nafas yoki ustozning o'z ovozi eshitilsa, yoxud nutq umuman tushunarsiz bo'lsa — text bo'sh.
 - language: butunlay o'zbekcha — "uz", butunlay fransuzcha — "fr", qolgan hammasi — "mixed".`;
+
+/** Eshitish va javob bitta so'rovda: o'sha yozish qoidalari faqat `heard` maydoniga tegishli. */
+const TALK_INSTRUCTION = `OVOZLI SAVOL: oxirgi xabar — o'quvchining ovozi (audio). Avval aytganini "heard" ga yoz, keyin unga ustoz sifatida javob ber.
+"heard" qoidalari (faqat shu maydon uchun; javobga tegishli emas):
+${STT_INSTRUCTION.split('\n').filter((line) => line.startsWith('- ') && !line.startsWith('- language')).map((line) => line.replace(/text bo'sh/g, '"heard" bo\'sh')).join('\n')}
+"heard" bo'sh bo'lsa "text" ham bo'sh bo'lsin. Aks holda "text" — shu gapga javobing: o'quvchi so'ragan yoki buyurgan ishni shu yerda bajarasan.
+CHIQISH: faqat {"heard":"aytilgan gap","cue":{"state":"speaking","face":"curious"},"text":"javob"} ko'rinishidagi JSON, maydonlar shu tartibda.`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -91,6 +102,30 @@ function promptBody(prompt: AiPrompt): Record<string, unknown> {
   };
 }
 
+/** `alt=sse` oqimi: har bo'lakdagi matn. Oxirgi (matnsiz) bo'laklar o'tkazib yuboriladi. */
+async function* streamedText(res: Response): AsyncGenerator<string> {
+  if (!res.body) return;
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { value: chunk, done } = await reader.read();
+    if (done) return;
+    buffer += decoder.decode(chunk, { stream: true });
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() ?? '';
+    for (const line of lines) {
+      if (!line.startsWith('data:')) continue;
+      let value: unknown;
+      try { value = JSON.parse(line.slice(5)); } catch { continue; }
+      const candidate = isRecord(value) && Array.isArray(value.candidates) ? value.candidates[0] : undefined;
+      const parts = isRecord(candidate) && isRecord(candidate.content) && Array.isArray(candidate.content.parts) ? candidate.content.parts : [];
+      const text = parts.filter(isRecord).map((part) => (part.thought ? '' : part.text)).filter((t): t is string => typeof t === 'string').join('');
+      if (text) yield text;
+    }
+  }
+}
+
 const AUDIO_MIME = /^audio\/(webm|ogg|mp4|mpeg|wav|x-wav|aac|flac|mp3)$/;
 
 export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchImpl: typeof fetch): AiProvider {
@@ -111,6 +146,7 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
     attemptMs: number,
     hedgeMs: number,
     read: (value: unknown) => T,
+    onText?: (delta: string) => void,
   ): Promise<T> => {
     const key = config.apiKey?.trim();
     if (!key || /[\r\n\s]/.test(key)) throw new AiProviderError('auth_unavailable');
@@ -121,11 +157,14 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
     const report = (problem: AiKeyProblemDetail) => {
       try { config.onKeyProblem?.(problem); } catch { /* alerts never break a request */ }
     };
-    const attempt = async (model: string, ms: number, lane: AbortSignal): Promise<Outcome<T>> => {
+    // Oqimda birinchi bo'lib gapirgan model g'olib: qolgani to'xtatiladi, ikki javob aralashmaydi.
+    let winner: AbortController | null = null;
+    const attempt = async (model: string, ms: number, own: AbortController): Promise<Outcome<T>> => {
+      const lane = own.signal;
       const transient = (status: number): Outcome<T> => ({ ok: false, transient: true, error: new AiProviderError('upstream_error', status) });
       let res: Response;
       try {
-        res = await fetchImpl(`${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+        res = await fetchImpl(`${GEMINI_API_BASE}/${encodeURIComponent(model)}:${onText ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify(body),
@@ -150,6 +189,23 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
         }
         return { ok: false, transient: false, fatal: true, error: new AiProviderError('upstream_error', res.status) };
       }
+      if (onText) {
+        let got = false;
+        try {
+          for await (const piece of streamedText(res)) {
+            if (winner && winner !== own) return transient(499);
+            if (!winner) {
+              winner = own;
+              for (const other of lanes.values()) if (other !== own) other.abort();
+            }
+            got = true;
+            onText(piece);
+          }
+        } catch {
+          return got ? { ok: false, transient: false, fatal: true, error: new AiProviderError('upstream_error', 504) } : transient(504);
+        }
+        return got ? { ok: true, value: read(null) } : { ok: false, transient: false, error: new AiProviderError('invalid_response') };
+      }
       let value: unknown;
       try {
         value = await res.json();
@@ -169,7 +225,7 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
     const launch = (model: string, last: boolean) => {
       const lane = new AbortController();
       // The last fallback is the final chance (and a slower model), so it gets 1.5× the time.
-      const run = attempt(model, last ? Math.round(attemptMs * 1.5) : attemptMs, lane.signal).then((out) => ({ lane, model, out }));
+      const run = attempt(model, last ? Math.round(attemptMs * 1.5) : attemptMs, lane).then((out) => ({ lane, model, out }));
       lanes.set(run, lane);
     };
     const stopAll = () => { for (const lane of lanes.values()) lane.abort(); };
@@ -179,7 +235,7 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
     launch(usable[0], false);
     while (lanes.size) {
       let timer: ReturnType<typeof setTimeout> | undefined;
-      const hedge = hedgeMs > 0 && lanes.size === 1 && fallbacks.length
+      const hedge = hedgeMs > 0 && lanes.size === 1 && fallbacks.length && !winner
         ? [new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), hedgeMs); })]
         : [];
       const done = await Promise.race([...lanes.keys(), ...hedge]);
@@ -217,6 +273,22 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
     },
 
     generateJson,
+
+    async talk(request: TalkRequest, onText: (delta: string) => void, signal?: AbortSignal): Promise<void> {
+      const mime = request.mimeType.split(';')[0];
+      if (!(request.audio instanceof Uint8Array) || request.audio.byteLength === 0 || !AUDIO_MIME.test(mime)) {
+        throw new AiProviderError('provider_unavailable');
+      }
+      const base = promptBody(request.prompt);
+      const contents = base.contents as { role: string; parts: Record<string, unknown>[] }[];
+      const last = contents[contents.length - 1];
+      const body = {
+        ...base,
+        systemInstruction: { parts: [{ text: `${request.prompt.systemInstruction ?? ''}\n\n${TALK_INSTRUCTION}` }] },
+        contents: [...contents.slice(0, -1), { ...last, parts: [{ inlineData: { mimeType: mime, data: Buffer.from(request.audio).toString('base64') } }, ...last.parts] }],
+      };
+      await post(config.textModels, GEMINI_API_TEXT_MODELS, body, signal, config.textAttemptMs ?? TALK_ATTEMPT_MS, config.hedgeMs ?? TALK_HEDGE_MS, () => undefined, onText);
+    },
 
     async transcribe(request: TranscriptionRequest, signal?: AbortSignal): Promise<TranscriptionResult> {
       const mime = (request.mimeType ?? 'audio/webm').split(';')[0];

@@ -29,8 +29,8 @@ export function claudeTextConfigFromEnv(env: NodeJS.ProcessEnv): ClaudeTextConfi
   });
 }
 
-/** Rad etilgan kalit (401/403): birinchi dam 10 daqiqa, keyin har safar 6 baravar uzun — sutkagacha. */
-export const CLAUDE_REJECTED_PAUSE_MS = 10 * 60_000;
+/** Rad etilgan kalit (401/403): birinchi dam 1 soat, keyin har safar 6 baravar uzun — sutkagacha (yangi kalit serverni qayta ishga tushiradi). */
+export const CLAUDE_REJECTED_PAUSE_MS = 60 * 60_000;
 const CLAUDE_REJECTED_MAX_MS = 24 * 3600_000;
 /** Ovozli suhbatda javob shu vaqtda kelmasa — darhol Gemini: jimlik xatodan yomonroq. */
 export const CLAUDE_VOICE_BUDGET_MS = 6_000;
@@ -154,6 +154,7 @@ export function withClaudeText(base: AiProvider, cfg: ClaudeTextConfig, fetchImp
     generateJson,
     // Tarjima, fikr-mulohaza va xotira kabi mayda vazifalar Claude kvotasini yemasin — ular Gemini'da.
     generateJsonLite: base.generateJson.bind(base),
+    ...(base.talk ? { talk: base.talk.bind(base) } : {}),
     transcribe: base.transcribe.bind(base),
     synthesize: base.synthesize.bind(base),
   });

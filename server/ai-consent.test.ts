@@ -8,6 +8,8 @@ import {
   getAiConsent,
   grantAiConsent,
   hasAiConsent,
+  hasRouteConsent,
+  AI_ROUTE_REQUIREMENTS,
   revokeAiConsent,
   sanitizeTutorBodyForMemoryConsent,
   type AiGrant,
@@ -52,6 +54,17 @@ describe('signed-account AI consent', () => {
       .run(first.userId, tutorGrant.scope, tutorGrant.provider, '2025-01-01-v1', 1234);
     expect(getAiConsent(first)?.policyVersion).toBe('2025-01-01-v1');
     expect(hasAiConsent(first, 'text_tutor', 'google-agent-platform')).toBe(false);
+  });
+
+  it('asks for both microphone and tutor consent when one request does both jobs', () => {
+    const talk = AI_ROUTE_REQUIREMENTS['POST /api/talk'];
+    const speechGrant: AiGrant = { scope: talk.scope, provider: talk.provider };
+    grantAiConsent(first, [speechGrant], AI_CONSENT_POLICY_VERSION);
+    expect(hasRouteConsent(first, talk)).toBe(false);
+    grantAiConsent(second, [tutorGrant], AI_CONSENT_POLICY_VERSION);
+    expect(hasRouteConsent(second, talk)).toBe(false);
+    grantAiConsent(second, [tutorGrant, speechGrant], AI_CONSENT_POLICY_VERSION);
+    expect(hasRouteConsent(second, talk)).toBe(true);
   });
 
   it('rejects unknown scopes and providers instead of storing them', () => {

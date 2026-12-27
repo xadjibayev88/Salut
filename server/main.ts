@@ -21,7 +21,7 @@ import { saveShare, shareFile } from './share-page.ts';
 import { reminderState, setReminders } from './retention.ts';
 import { decideReview, myReview, pendingReviews, publicReviews, recentPurchases, stats, submitReview } from './social.ts';
 import { aiConfigProblems, loadAiRuntimeConfig } from './ai-config.ts';
-import { AI_CONSENT_POLICY_VERSION, AI_PROVIDER_MODE, aiConsentRequirements, deleteAiMemory, getAiConsent, grantAiConsent, hasAiConsent, revokeAiConsent, sanitizeTutorBodyForMemoryConsent } from './ai-consent.ts';
+import { AI_CONSENT_POLICY_VERSION, AI_PROVIDER_MODE, aiConsentRequirements, deleteAiMemory, getAiConsent, grantAiConsent, hasAiConsent, hasRouteConsent, revokeAiConsent, sanitizeTutorBodyForMemoryConsent } from './ai-consent.ts';
 import { createAiConsentRoutes, createAiRoutes, deriveTrustedExternalOrigin, effectiveAiRouteReady, enabledAiRoutes, strictRequestOriginAllowed } from './ai-routes.ts';
 import { abortAiUsage, applyFreshKillSwitchFromEnv, isAiQuotaKillSwitchActive, isAiQuotaStorageReady, reserveAiUsage, settleAiUsage } from './ai-quota.ts';
 import { createAiRouteOperations } from './ai-route-operations.ts';
@@ -480,6 +480,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
       ttsTier: ttsReady ? 'gemini' : aiReady ? 'browser' : 'text',
       ttsProvider: ttsReady ? (AI_PROVIDER_MODE === 'gemini-api' ? 'google-gemini-api' : 'google-agent-platform') : null,
       audioTags: false,
+      talk: sttReady && !!googleProvider.talk,
       voices: ttsReady || liveReady() ? [{ name: 'Xarakterga mos', id: '' }, ...VOICE_CHOICES.map((id) => ({ name: id, id }))] : [],
       sessionMinutes: premium ? Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)) : Math.min(SESSION_MIN, FREE_VOICE_MIN) + bonusMin(req),
       rewardMinutes: REWARD_VIVI_MIN,
@@ -851,11 +852,11 @@ const aiRouteOperations = createAiRouteOperations({ geminiAudioHints: AI_PROVIDE
 const aiRouteHandlers = createAiRoutes({
   policyVersion: AI_CONSENT_POLICY_VERSION,
   subject: currentAiSubject,
-  hasConsent: (subject, requirement) => hasAiConsent(subject, requirement.scope, requirement.provider),
+  hasConsent: hasRouteConsent,
   configReady: () => AI_RUNTIME_CONFIG.providerEnabled,
   killSwitchActive: isAiQuotaKillSwitchActive,
   requestOriginAllowed: aiRequestOriginAllowed,
-  sanitizeBody: (route, subject, body) => route === 'POST /api/tutor'
+  sanitizeBody: (route, subject, body) => route === 'POST /api/tutor' || route === 'POST /api/talk'
     ? sanitizeTutorBodyForMemoryConsent(subject, body)
     : body,
   deadlineMs: num('VIVI_AI_ROUTE_DEADLINE_MS', 30_000),
