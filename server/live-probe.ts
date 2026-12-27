@@ -20,11 +20,13 @@ export const LIVE_MODELS = ['gemini-4-live', 'gemini-3.8-live', 'gemini-live-1']
 export const LIVE_MODEL_DEFAULT = LIVE_MODELS[0];
 /** Pullik tarifda (LIVE_PAID=1) tartib boshqa: `gemini-live-1` takroriy kontekstga 95% chegirma beradi, qolganlarida chegirma yo'q. */
 export const LIVE_MODELS_PAID = ['gemini-live-1', 'gemini-4-live', 'gemini-3.8-live'] as const;
+/** Google cheklovi: har modelga daqiqasiga shuncha kirish tokeni (rate-limits sahifasi). Keyingi darajada — LIVE_TPM. */
+export const LIVE_TPM = Object.freeze({ free: 65_000, paid: 250_000 });
 /**
- * Bitta modelga bir vaqtda nechta odam: daqiqasiga 65 000 (bepul) yoki 250 000 (Tier 1) token. O'lchov (2026-12-27):
- * har javobda kontekst ikki marta sanaladi — boshida 5 500, uzoq suhbatda 9–12 ming token, ya'ni bir kishi daqiqasiga ~33 000.
+ * Modelga bir vaqtda nechta odam sig'adi. O'lchov (2026-12-27): uzoq suhbatda kontekst ~5 500 token, daqiqada ~3 javob.
+ * `gemini-live-1` uni har javobda bir marta, qolgan modellar ikki marta sanaydi — shuning uchun unga ikki barobar ko'p sig'adi.
  */
-export const LIVE_PEOPLE = Object.freeze({ free: 2, paid: 7 });
+export const livePeople = (tpm: number) => (model: string): number => Math.max(1, Math.round(tpm / (model === 'gemini-live-1' ? 16_500 : 33_000)));
 
 /** Sinov tartibi: tanlangan model avval, keyin zaxiralar; hech biri til kodi bilan ochilmasa — shu tartib til kodisiz. */
 export function liveCandidates(model: string, rest: readonly string[] = LIVE_MODELS): readonly LiveCandidate[] {
@@ -92,9 +94,9 @@ export const LIVE_BUSY_MS = 90_000;
 /**
  * Har ulanish uchun model tanlaydi. Google bittasini cheklasa, ilova buni aytadi: o'sha odam darhol keyingi modelda
  * davom etadi, boshqalar ham bir muddat zaxiradan boshlaydi — hech kim «limit tugadi» ga urilmaydi.
- * Limit har model uchun alohida: bittasida `perModel` kishi bo'lsa, yangi odam keyingisidan boshlaydi (avval bo'sh joy, cheklovga urilish emas).
+ * Limit har model uchun alohida: bittasida joy (`perModel`) to'lsa, yangi odam keyingisidan boshlaydi (avval bo'sh joy, cheklovga urilish emas).
  */
-export function createLivePicker(model: string, rest: readonly string[] = LIVE_MODELS, now: () => number = Date.now, perModel = Infinity) {
+export function createLivePicker(model: string, rest: readonly string[] = LIVE_MODELS, now: () => number = Date.now, perModel: (model: string) => number = () => Infinity) {
   const models = [...new Set([model, ...rest])];
   const busy = new Map<string, number>();
   let first: LiveCandidate = { model, version: 'v1alpha' };
@@ -114,7 +116,7 @@ export function createLivePicker(model: string, rest: readonly string[] = LIVE_M
       const free = [first, ...models.filter((m) => m !== first.model).map((m): LiveCandidate => ({ model: m, version: 'v1alpha' }))].filter((c) => !bad.has(c.model));
       const open = free.filter((c) => (busy.get(c.model) ?? 0) <= now());
       const least = open.length ? Math.min(...open.map((c) => people(c.model))) : 0;
-      return open.find((c) => people(c.model) < perModel) ?? open.find((c) => people(c.model) === least) ?? free[0] ?? null;
+      return open.find((c) => people(c.model) < perModel(c.model)) ?? open.find((c) => people(c.model) === least) ?? free[0] ?? null;
     },
   };
 }

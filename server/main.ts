@@ -33,7 +33,7 @@ import { claudeTextConfigFromEnv, withClaudeText } from './claude-text-provider.
 import { createAiKeyAlerter } from './ai-alerts.ts';
 import { createLiveQuota, liveUseLine } from './live-quota.ts';
 import { createLiveEndRoute, createLiveTokenRoute, liveSetup, mintGeminiLiveToken } from './live-route.ts';
-import { createLivePicker, LIVE_MODELS, LIVE_MODELS_PAID, LIVE_PEOPLE, liveCandidates, pickLive, probeLive, voiceRefused } from './live-probe.ts';
+import { createLivePicker, LIVE_MODELS, LIVE_MODELS_PAID, LIVE_TPM, liveCandidates, livePeople, pickLive, probeLive, voiceRefused } from './live-probe.ts';
 import { CHARACTERS, personaVoice, VOICE_CHOICES } from './personas.ts';
 import { liveInstruction, parseTutorRequest } from './tutor.ts';
 import { adsConfigScript, appAdsTxt, createKeyCache, verifySsv } from './admob-ssv.ts';
@@ -889,7 +889,7 @@ const gatedAiRoutes = enabledAiRoutes(aiRouteHandlers, {
 const LIVE_PAID = env.LIVE_PAID === '1';
 const LIVE_ORDER = LIVE_PAID ? LIVE_MODELS_PAID : LIVE_MODELS;
 const LIVE_MODEL = env.GEMINI_LIVE_MODEL || LIVE_ORDER[0];
-const LIVE_PER_MODEL = Math.max(1, Number(env.LIVE_PEOPLE_PER_MODEL) || (LIVE_PAID ? LIVE_PEOPLE.paid : LIVE_PEOPLE.free));
+const LIVE_PER_MODEL = livePeople(Number(env.LIVE_TPM) || (LIVE_PAID ? LIVE_TPM.paid : LIVE_TPM.free));
 // Kalit faqat AI sozlamalari modulidan olinadi (main.ts o'zi provayder kalitlarini o'qimaydi).
 const LIVE_API_KEY = geminiApiProviderConfigFromEnv(process.env).apiKey ?? '';
 function liveReady(): boolean {

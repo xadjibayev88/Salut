@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createLivePicker, LIVE_BUSY_MS, LIVE_MODELS, LIVE_MODELS_PAID, liveCandidates, liveWsUrl, pickLive, probeLive, voiceRefused } from './live-probe.ts';
+import { createLivePicker, LIVE_BUSY_MS, LIVE_MODELS, LIVE_MODELS_PAID, LIVE_TPM, liveCandidates, livePeople, liveWsUrl, pickLive, probeLive, voiceRefused } from './live-probe.ts';
 
 type Handlers = { onopen?: () => void; onmessage?: (e: { data: unknown }) => void; onclose?: (e: { code: number; reason: string }) => void };
 
@@ -73,7 +73,7 @@ describe('Jonli model tanlash', () => {
 describe("Odamlarni modellarga bo'lish", () => {
   it("birinchi modelda joy to'lsa — keyingisi, hammasi to'lsa — eng bo'shi", () => {
     const on: Record<string, number> = { a: 2, b: 0, c: 0 };
-    const p = createLivePicker('a', ['b', 'c'], () => 0, 3), people = (m: string) => on[m];
+    const p = createLivePicker('a', ['b', 'c'], () => 0, () => 3), people = (m: string) => on[m];
     expect(p.pick([], people)?.model).toBe('a');
     on.a = 3;
     expect(p.pick([], people)?.model).toBe('b');
@@ -85,6 +85,8 @@ describe("Odamlarni modellarga bo'lish", () => {
 
   it("pullik tarifda chegirmali model birinchi", () => {
     expect(LIVE_MODELS_PAID[0]).toBe('gemini-live-1');
+    expect(livePeople(LIVE_TPM.paid)('gemini-live-1')).toBe(15);
+    expect(livePeople(LIVE_TPM.free)('gemini-4-live')).toBe(2);
     expect([...LIVE_MODELS_PAID].sort()).toEqual([...LIVE_MODELS].sort());
   });
 
