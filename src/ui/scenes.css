@@ -1,0 +1,52 @@
+/* To'liq ekran sahnalar: ovozli suhbat (screens/voice/TalkScreen.tsx) va mukofotlar. Yorug'lik faqat chetda (voice/aura.ts), yozuv ostida hech narsa suzmaydi. */
+.tk {
+  --vb: radial-gradient(130% 58% at 50% 106%, #17184F 0, #0B0C2B 54%, #07081C 100%);
+  --text: var(--t1); --muted: var(--t2); --surface: rgba(var(--ink), .08); --surface-2: rgba(var(--ink), .09); --card: rgba(var(--ink), .08);
+  z-index: 340; height: 100dvh; color: var(--t1); background: var(--vb); color-scheme: inherit; padding: calc(var(--safe-t) + 10px) 0 calc(var(--safe-b) + 12px); animation: tk-in .26s ease-out; -webkit-touch-callout: none;
+}
+@keyframes tk-in { from { opacity: 0; } }
+[data-skin='light'] .tk { --vb: radial-gradient(130% 58% at 50% 106%, #DFE3FF 0, #F0F2FE 54%, #F6F7FF 100%); }
+.tk::before, .tk::after { content: none; } .tk > :not(.modal-back) { position: relative; z-index: 2; } .tk > .modal-back { z-index: 5; } .tk.fold { pointer-events: none; }
+.tk > canvas.tk-aura { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; margin: 0; pointer-events: none; }
+.tk.plain > canvas.tk-aura { display: none; } .tk.plain::before { content: ''; position: absolute; z-index: 0; inset: 0; left: 0; top: 0; right: 0; width: auto; height: auto; max-width: none; max-height: none; border-radius: 0; opacity: .5; background: none; transform: none; box-shadow: inset 0 0 0 2px rgba(120, 140, 255, .7), inset 0 0 44px rgba(84, 92, 255, .55), inset 0 -60px 90px -50px rgba(53, 198, 255, .6); transition: opacity .4s; } .tk.plain:is(.is-listening, .is-speaking)::before { opacity: 1; transform: none; }
+.tk-ib, .tk-round { color: var(--t1); background: var(--body), var(--tint); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); --gr: 24px; } .tk-round { --gr: 29px; }
+.tk-round.on { color: var(--t1); background: var(--drop); } .tk-round.end { color: #fff; background: linear-gradient(178deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 42%), linear-gradient(120deg, #E0436F, #C42452); }
+.tk-who b { font: 600 17px/1.3 var(--f); } .tk-who span { color: var(--t2); } .tk-who span.low { color: var(--gold); }
+.ui-seg.tk-mode, html[data-theme] .ui-seg.tk-mode, .ui-seg.tk-way, html[data-theme] .ui-seg.tk-way { overflow: visible; background: var(--body), var(--tint); }
+.tk .ui-seg:is(.tk-mode, .tk-way) > i, html[data-theme] .tk .ui-seg:is(.tk-mode, .tk-way) > i { background: var(--drop); box-shadow: var(--drop-fall); }
+.tk .ui-seg:is(.tk-mode, .tk-way) button { color: var(--t2); } .tk .ui-seg:is(.tk-mode, .tk-way) button.on { color: var(--t1); }
+.tk-label { color: var(--t1); font: 500 16px/1.3 var(--f); }
+.tk-cap { color: var(--t1); border: 0; border-radius: 28px; background: var(--body), var(--card); border-image: var(--qirra) 84 fill / 28px; box-shadow: var(--fall); } .tk-cap-hori { font: 500 18px/1.46 var(--f); } .tk-cap-me { color: var(--sky); } .tk-cap p + p { border-top-color: var(--line); } html[data-theme] .tk .fr-chip { color: var(--sky); background: var(--pill); }
+.tk-asks button { color: var(--t1); font-weight: 500; background: var(--pill); border: 0; box-shadow: var(--pill-edge); } .tk-asks button svg { color: var(--sky); }
+.tk-note { color: var(--t1); font-weight: 500; background: var(--body), var(--pane); border-image: var(--qirra) 84 fill / 22px; }
+.tk-review textarea { color: var(--t1); background: var(--well); border: 0; box-shadow: var(--well-edge); } .tk-review ul { color: var(--gold); }
+/* Gapirish tugmasi — menyudagi tomchining o'zi (bitta jonli tuval, ui/dropLive.ts) */
+.tk .tk-talk, .tk .tk-talk:is(.on, .off, :disabled) { width: 92px; height: 92px; color: #fff; background: none; border: 0; border-image: none; box-shadow: none; transition: scale .5s var(--jelly); } .tk .tk-talk::before { content: none; }
+.tk.is-listening .tk-talk { scale: 1.09; } .tk.fold .tk-talk { scale: 1 !important; transition-duration: .2s; } .tk-talk.off .dropl { filter: saturate(.25) brightness(.8); } .tk-talk > .ic, .tk-talk > svg { position: absolute; z-index: 1; }
+.dropl { position: relative; display: block; } .dropl img { position: absolute; inset: 0; width: 100%; height: 100%; } .dropl canvas { position: absolute; inset: -7%; width: 114%; height: 114%; } .dropl[data-live] img { visibility: hidden; }
+.tk .sheet, html[data-theme='light'] .tk .sheet { color: var(--t1); background: var(--body), var(--pane); } .tk-lines p { background: var(--pill); } .tk-lines p.me { color: var(--main-ink); background: var(--main); } .tk-write { position: sticky; bottom: 0; margin-top: 4px; } .tk-hub { width: 100%; }
+.tk-chips button, .tk-people button { border: 0; background: var(--pill); box-shadow: var(--pill-edge); font-weight: 500; } .tk-chips button.on, .tk-people button.on { color: var(--t1); background: var(--drop); box-shadow: var(--drop-fall), 0 0 0 2px var(--focus); }
+.tk-live, .tk-sheet .tk-live { border: 0; background: var(--body), var(--card); border-image: var(--qirra) 84 fill / 26px; }
+:is(.tk-live, .tk-toggles, .tk-pill) .sw { width: 54px; height: 32px; border-radius: 16px; background: var(--well); box-shadow: var(--well-edge); } :is(.tk-live, .tk-toggles, .tk-pill) .sw.on, .tk-pill .sw.on { background: var(--gloss), var(--liq-up) !important; } :is(.tk-live, .tk-toggles, .tk-pill) .sw::after { width: 28px; height: 26px; border-radius: 13px; transition: transform .5s var(--jelly); }
+@media (max-height: 700px) { .tk .tk-talk, .tk .tk-talk:is(.on, .off, :disabled) { width: 78px; height: 78px; } .tk .tk-talk .dropl { zoom: .848; } }
+/* Mukofot, yil yakuni va tantana: doim tungi aurora (yozuvlar oq, tangalar yorqin); tokenlari ui/tokens.css dagi tun ro'yxatida */
+.rw, .rw.yr, .cb { color: var(--t1); background: var(--bg) url('/ui/fon-tun.webp') 50% 50% / cover no-repeat; } .in { color: var(--t1); background: var(--bg) var(--fon) 50% 50% / cover no-repeat; }
+.vault-err { color: var(--neg); }
+
+/* Tanishuv sahnasi (components/Intro.tsx): aurora fonda jonli tomchi tushib, Horiga aylanadi */
+.in { color: var(--t1); background: var(--bg) var(--fon) center / cover no-repeat; }
+.in-bloom { background: radial-gradient(circle, rgba(255, 255, 255, .62) 0, rgba(124, 219, 255, .34) 30%, rgba(155, 139, 255, .16) 50%, transparent 68%); } .in-sky { display: none; }
+[data-skin='dark'] .in-bloom { background: radial-gradient(circle, rgba(124, 219, 255, .42) 0, rgba(90, 70, 230, .3) 34%, transparent 66%); }
+.in-orb { width: 124px; height: 124px; margin: -62px 0 0 -62px; background: url('/ui/tomchi-sm.webp') center / 100% 100% no-repeat; box-shadow: none; }
+/* Tomchi kirish pardasidagi joyidan (ekran o'rtasi) ko'tariladi; matn uni kutmaydi */
+.in-wait * { animation-play-state: paused; }
+.in-bloom { animation-delay: 0s; }
+.in-orb { animation: in-rise 1.05s cubic-bezier(.5, 0, .2, 1) .08s both, in-orb-out .35s ease 1.1s both; } @keyframes in-rise { from { transform: translateY(98%) scale(1.19); } to { transform: translateY(-62%) scale(1.15, 1.08); } }
+.in-mascot { animation-delay: 1s; } .in-bob { animation-delay: 2.1s; }
+.in-copy h1 { animation-delay: .42s; } .in-copy p { animation-delay: .52s; } .in-foot { animation-delay: .62s; } .in-btn { animation-delay: .8s; }
+.in-bubble { padding: 11px 18px; border: 0; border-radius: 22px; color: var(--t1); font: 500 15px/1.35 var(--f); background: var(--body), var(--pane); border-image: var(--qirra) 84 fill / 22px; box-shadow: var(--fall); }
+.in-copy h1 { font: 500 32px/1.14 var(--f); letter-spacing: -.028em; color: var(--t1); } .in-copy p { font: 400 17px/1.46 var(--f); color: var(--t2); } .in-foot small { font-size: 14px; color: var(--t2); text-wrap: balance; }
+.in-btn, .in-btn:active { min-height: 58px; padding: 0 22px; color: var(--main-ink); font: 500 18px/1 var(--f); background: var(--gloss), var(--main); border-image: var(--qirra) 84 fill / 29px; box-shadow: var(--main-fall); transform: none; } @keyframes in-enable { from { opacity: .5; } }
+
+/* Seriya oynasi: «Davom etish» doim ko'rinadi, pastgacha surish shart emas */
+.st-sheet > .btn-lg:last-child { position: sticky; z-index: 3; bottom: 0; flex: none; }

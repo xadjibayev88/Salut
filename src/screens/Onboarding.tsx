@@ -12,10 +12,10 @@ import type { Cefr } from '../data/course';
 
 /** Ilova haqida qisqa tanishtiruv kartalari. */
 const FEATURES: { icon: Item3DName; title: string; text: string; c1: string; c2: string }[] = [
-  { icon: 'compass', title: 'Darslar xaritasi', text: "A1 dan C2 gacha 50 ta liniya: bekatma-bekat o'tib, yulduz yig'asiz.", c1: '#7FE3FF', c2: '#B49CFF' },
-  { icon: 'chat', title: 'Vivi AI — jonli ustoz', text: "Ovozli va matnli suhbat, xatolar tahlili. Gemini Live bilan real vaqtda (Super).", c1: '#B49CFF', c2: '#FF8FD0' },
+  { icon: 'compass', title: 'Darslar xaritasi', text: "A1 dan C2 gacha 50 ta liniya: bekatma-bekat o'tib, yulduz yig'asiz.", c1: '#7FE3FF', c2: '#B9AEFF' },
+  { icon: 'chat', title: 'Vivi AI — jonli ustoz', text: "Ovozli va matnli suhbat, xatolar tahlili. Gemini Live bilan real vaqtda (Super).", c1: '#B9AEFF', c2: '#7CDBFF' },
   { icon: 'trophy', title: 'Turnir va seriya', text: "Har hafta 20 kishilik guruh: Kurtak ligasidan Afsonagacha ko'tariling.", c1: '#FFD23F', c2: '#FF6B9A' },
-  { icon: 'gift', title: 'Sirli qutilar va baliqchalar', text: "Bekatlardagi qutilarda sovg'alar. Baliqchalar — Vivining «joni», xato qilsangiz kamayadi.", c1: '#FF8FD0', c2: '#9B5CFF' },
+  { icon: 'gift', title: 'Sirli qutilar va baliqchalar', text: "Bekatlardagi qutilarda sovg'alar. Baliqchalar — Vivining «joni», xato qilsangiz kamayadi.", c1: '#7CDBFF', c2: '#9B5CFF' },
 ];
 
 /** Daraja so'rovi: A1 dan yuqorisi tanlansa — tanishtiruvdan keyin o'sha darajaga qisqa test (o'tsa — oldingi darslar ochiladi). */

@@ -1,7 +1,7 @@
 // Vivi ustoz: prompt qurish, kiruvchi ma'lumotni tekshirish va Gemini oqimi.
 // Faqat Node standart kutubxonasi (fetch) ishlatiladi.
 import { CHARACTERS, PERSONAS, type Character } from './personas.ts';
-import { moodGuide, replyGuide, roleGuide, understandGuide, type TalkTarget } from './talk-guide.ts';
+import { LIVE_MOOD, moodGuide, replyGuide, roleGuide, understandGuide, type TalkTarget } from './talk-guide.ts';
 import { VIVI_CUE_ACTIONS, VIVI_CUE_FACES, VIVI_CUE_ORNAMENTS, VIVI_CUE_STATES, NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from './vivi-cues.ts';
 
 export const SCENARIOS = ['free', 'cafe', 'meet', 'grammar', 'mistakes', 'shop', 'hotel', 'exam', 'custom', 'assistant'] as const;
@@ -615,7 +615,7 @@ export async function* streamTutorWithFallback(req: TutorRequest, opts: StreamOp
 
 // ---------- Gemini Live (real vaqtli ovozli suhbat) ----------
 // Live model ovozni o'zi eshitadi va o'zi gapiradi — matnli belgilar ([[shape]], [fr]) aytilib qolmasligi kerak.
-export function liveInstruction(req: TutorRequest): string {
+export function liveInstruction(req: TutorRequest, react = true): string {
   const p = PERSONAS[req.character];
   const learner = {
     name: req.context.name || 'unknown',
@@ -640,7 +640,7 @@ export function liveInstruction(req: TutorRequest): string {
     roleGuide(TARGET),
     replyGuide(TARGET, true),
     "O'quvchi fransuzcha gapirsa — avval ma'nosiga javob ber, keyin kerak bo'lsa bitta tuzatish. Talaffuzi noaniq bo'lsa, o'sha so'zni sekin ayt va takrorlat. Ko'proq u gapirsin.",
-    moodGuide(true),
+    react ? moodGuide(true) : LIVE_MOOD,
     "O'quvchi gapni bo'lsa darhol to'xtab, uni tingla. Hech qanday JSON, matn belgisi, animation buyrug'i yoki ovoz effektini ovoz chiqarib aytma va bajariladigan buyruqqa aylantirma. «[SUHBAT BOSHLANDI]» — ilova belgisi: uni o'qima, o'z xarakteringda gap boshla. «[SOZLAMA ALMASHDI]» — o'quvchi hozir xarakteringni, ovozingni yoki mavzuni almashtirdi: uni o'qima, yangi xarakteringda bitta qisqa gap bilan o'zingni bildir va suhbatni yangi mavzuda davom ettir.",
   ].join('\n\n');
 }

@@ -73,5 +73,5 @@ html[data-motion='reduce'] .content { transform: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   :is(.krua-orb i, .hold-btn, .hb-burst i, .hb-ring, .tear-page) { animation: none !important; }
   .tear-page { display: none; }
-  .content { transform: none !important; transition: none; }
+  .content { transition: none; }
 }

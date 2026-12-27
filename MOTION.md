@@ -1,5 +1,7 @@
 # MOTION.md — Voilà!
 
+> **Ilova interfeysi (egasi 2026-12-27):** ilovaning o'zi endi «Aurora Shisha» ko'rinishida: ranglar, shrift (Onest) va vaqtlar `src/ui/tokens.css` dan olinadi. Quyidagi qiymatlar reels, bot kartalari va reklama videolari uchun amal qiladi.
+
 Har qanday video, animatsiya yoki harakatli grafika qilishdan oldin shu faylni to'liq o'qing. Ranglar `brand.md` dan, harakat qoidalari shu yerdan olinadi. Namuna kadrlar: `media/motion-examples/ref-1…5.jpg`.
 
 ## 1. Ranglar (egasi 2026-12-23: binafsha + elektr ko'k)

@@ -1,3 +1,4 @@
+@layer eski.mavzu {
 /* Maskot va gap pufakchasi. Kirish 380 ms, chiqish 260 ms, eksponensial tugash (MOTION.md). */
 .m3 { position: relative; display: inline-block; flex: none; line-height: 0; vertical-align: middle; user-select: none; -webkit-user-select: none; }
 .m3-still, .m3-cv, .m3-lips { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
@@ -21,3 +22,4 @@
 @keyframes m3-say-out { to { transform: scale(.88); opacity: 0; } }
 :root[data-motion='reduce'] .m3-say > span { animation: m3-dim 160ms linear backwards; }
 @keyframes m3-dim { from { opacity: 0; } }
+}

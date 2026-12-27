@@ -3391,14 +3391,6 @@ html.lite .vivi-cue-motion * { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .vivi-cue-motion,
   .vivi-cue-motion * { animation: none !important; transition: none !important; }
-  .vivi-cue-motion .vivi-cue-body,
-  .vivi-cue-motion .vivi-cue-head,
-  .vivi-cue-motion .vivi-cue-tail,
-  .vivi-cue-motion .vivi-cue-wave-paw,
-  .vivi-cue-motion .vivi-look-up,
-  .vivi-cue-motion .vivi-cue-ornament,
-  .vivi-cue-motion .krua-glow,
-  .vivi-cue-motion::after { transform: none !important; }
   .vivi-cue-motion .krua-glow { opacity: .2; }
 }
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }

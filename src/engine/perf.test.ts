@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { perfTier, webviewFromUa } from './perf';
 
 describe('qurilma darajasi', () => {
-  it("Telegram Android WebView'da o'tishlar o'chmaydi (lite, weak emas)", () => {
+  it("o'zimizning APK'da o'tishlar o'chmaydi (lite, weak emas)", () => {
     expect(perfTier({ memory: 4, cores: 8, webview: true, saved: null })).toBe('lite');
   });
   it('juda kuchsiz qurilma — weak', () => {

@@ -1,15 +1,16 @@
 import { SafeMount } from './components/pal/SafeMount';
 import { LeagueBadge } from './components/LeagueBadge';
-import { MascotDock } from './components/MascotDock';
 import { bindMascot, mascot } from './mascot3d';
-import { openAssistant } from './shared/ziyo/ZiyoCard';
 import { SEARCH_EVENT, openSearch } from './components/openSearch';
 import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
 import { telegramBack } from './engine/telegram';
 import { whenCalm } from './engine/calm';
 import { withCourse } from './data/course-content';
-import { closeTopSheet, onSheetChange, sheetOpen } from './engine/sheetExit';
+import { closeTopSheet, onSheetChange, sheetOpen } from './engine/leave';
+import { loadVoice, openVoice, VOICE_EVENT } from './voice/open';
+import { loadVoiceConfig } from './screens/voice/useTalkSetup';
+import { SideAi } from './components/SideAi';
 import { openAtTop } from './engine/scrollTop';
 import { PaneGuard } from './components/Empty';
 import { StreakSheet, WeekRecapScene } from './components/StreakSheet';
@@ -64,9 +65,10 @@ const Dict = lazy(withCourse(() => import('./screens/Dict').then((m) => ({ defau
 const Session = lazy(loaders.Session);
 const Wardrobe = lazy(() => import('./screens/Wardrobe').then((m) => ({ default: m.Wardrobe })));
 const SearchSheet = lazy(withCourse(() => import('./components/SearchSheet')));
+const Voice = lazy(loadVoice);
 if (typeof window !== 'undefined') {
   // Birinchi ekran, shrift va rasmlar navbatini egallamasin: qolgan sahifalar kodi keyin yuklanadi.
-  whenCalm(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
+  whenCalm(() => [...Object.values(loaders), loadVoice].forEach((l) => void l().catch(() => undefined)));
 }
 
 /** Ekran kengligi sharti (o'ng/chap panellar faqat kompyuterda chiziladi). */
@@ -144,26 +146,19 @@ type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'ab
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'learn', label: 'Darslar', icon: '🚇' },
-  { id: 'tutor', label: 'Vivi', icon: '🐱' },
   { id: 'practice', label: 'Mashq', icon: '🏋️' },
+  { id: 'tutor', label: 'Vivi AI', icon: '🐱' }, // jonli tomchi: doim o'rtada
   { id: 'leagues', label: 'Turnir', icon: '🗼' },
   { id: 'shop', label: "Do'kon", icon: '🛍️' },
   { id: 'profile', label: 'Profil', icon: '👤' },
 ];
 
-const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t.label, icon: (on: boolean) => <TabIcon id={t.id} on={on} /> }));
+const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t.label, icon: (on: boolean) => <TabIcon id={t.id} on={on} />, drop: t.id === 'tutor' }));
 
 function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
   return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' || h === 'dict' || h === 'games' || h === 'wardrobe' ? h : 'learn';
 }
-
-// Sahifaga birinchi kirganda (kuniga bir marta) Vivi aytadigan gap.
-const PAGE_LINES: Partial<Record<Tab, string>> = {
-  practice: 'Takrorlash — eng yaxshi xotira mashqi.',
-  leagues: 'Bu hafta reytingda ko‘tarilamiz!',
-  profile: 'Natijalaringiz bilan faxrlanaman!',
-};
 
 /** O'tgan hafta yakuni: haftada bir marta, boshqa oyna ochiq bo'lmaganda. */
 function RecapWatcher({ hold }: { hold: boolean }) {
@@ -177,7 +172,7 @@ function RecapWatcher({ hold }: { hold: boolean }) {
   useEffect(() => {
     if (!waiting) return;
     const id = window.setInterval(() => {
-      if (!document.querySelector('.modal-back, .rw, .cb, .in, .zy-card, .find, .pk')) setFree(true);
+      if (!document.querySelector('.modal-back, .rw, .cb, .in, .zy-card, .find, .vault, .tk')) setFree(true);
     }, 1800);
     return () => window.clearInterval(id);
   }, [waiting]);
@@ -236,6 +231,7 @@ export function App() {
   }, []);
   // Har bir sahifa har doim tepasidan ochiladi (oldingi joy eslab qolinmaydi).
   useLayoutEffect(openAtTop, [tab]);
+  useLayoutEffect(() => { document.documentElement.dataset.tab = tab; }, [tab]); // fon har bo'limda sal suriladi (ui/base.css)
   const [session, setSession] = useState<SessionConfig | null>(null);
   const [blocked, setBlocked] = useState(false);
   const [aiConsentOpen, setAiConsentOpen] = useState(false);
@@ -263,6 +259,15 @@ export function App() {
     wasPremium.current = premium;
   }, [premium, loaded]);
   const openAiConsent = useCallback(() => setAiConsentOpen(true), []);
+  // Vivi bilan ovozli suhbat: menyudagi yoki yon paneldagi tomchi ochadi (voice/open.ts).
+  const [voice, setVoice] = useState(false);
+  const closeVoice = useCallback(() => setVoice(false), []);
+  useEffect(() => {
+    const on = () => setVoice(true);
+    window.addEventListener(VOICE_EVENT, on);
+    return () => window.removeEventListener(VOICE_EVENT, on);
+  }, []);
+  useEffect(() => whenCalm(() => void loadVoiceConfig()), []);
 
   const tabNow = useRef(tab);
   tabNow.current = tab;
@@ -361,15 +366,23 @@ export function App() {
   const sheet = useSyncExternalStore(onSheetChange, sheetOpen);
   useEffect(
     () =>
-      telegramBack(sheet || finding || !!session || !!parent, () => {
+      telegramBack(sheet || voice || finding || !!session || !!parent, () => {
         if (closeTopSheet()) return;
+        if (voice) return void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         if (finding) return setFinding(false);
         if (sessionOpen.current) history.back();
         else if (parent) location.hash = `#/${parent}`;
         else setSession(null);
       }),
-    [session, parent, sheet, finding],
+    [session, parent, sheet, voice, finding],
   );
+
+  // Kompyuterda Escape — eng ustki oynani yopadi.
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) closeTopSheet(); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, []);
 
   // Tanishuvda «A2/B1/B2» tanlangan bo'lsa — darhol o'sha darajaga qisqa test (o'tsa, oldingi darslar ochiladi).
   useEffect(() => {
@@ -384,7 +397,7 @@ export function App() {
     if (lvl === 'A2' || lvl === 'B1' || lvl === 'B2') setSession({ kind: 'jump', level: lvl });
   }, [state.onboarded]);
 
-  if (!state.onboarded) return <><Onboarding /><Intro app="voila" variant="voila" color="#3D7BFF" name="Voilà" desc="Fransuz tilini o‘zbek tilida o‘rgatadigan yordamchingiz. Har kuni yangi so‘z, talaffuz va qisqa darslar." lines={["Bonjour!", "Fransuzcha o‘qishni o‘rgataman", "Har kuni bitta yangi so‘z", "Kuniga 5 daqiqa yetadi"]} note="Yordamchi doim pastki burchakda turadi" /></>;
+  if (!state.onboarded) return <><Onboarding /><Intro app="voila" variant="voila" color="#5A46E6" name="Voilà" desc="Fransuz tilini o‘zbek tilida o‘rgatadigan yordamchingiz. Har kuni yangi so‘z, talaffuz va qisqa darslar." lines={["Bonjour!", "Fransuzcha o‘qishni o‘rgataman", "Har kuni bitta yangi so‘z", "Kuniga 5 daqiqa yetadi"]} note="Vivi AI menyuning o'rtasida: bir marta bosing va gaplashing" /></>;
   if (session)
     return (
       <Suspense fallback={<Loading />}>
@@ -409,7 +422,7 @@ export function App() {
         <div className="logo">
           <Mascot size={38} mood="happy" className="logo-cat" /> Voilà!
         </div>
-        {TABS.map((t) => (
+        {TABS.map((t) => t.id === 'tutor' ? <SideAi key={t.id} /> : (
           <button key={t.id} type="button" className={`nav-item ${tab === t.id ? 'active' : ''}`} onClick={() => go(t.id)}>
             <span className="nav-icon"><TabIcon id={t.id} on={tab === t.id} /></span>
             <span>{t.label}</span>
@@ -421,7 +434,7 @@ export function App() {
         </button>
       </nav>
 
-      <div className="main">
+      <div className="main ui-main">
         <TopBar onShop={() => go('shop')} onProfile={() => go('profile')} />
         <div className="content">
             {visited.map((id) => (
@@ -439,26 +452,13 @@ export function App() {
       <TabBar
         tabs={TAB_ITEMS}
         active={BACK_TO[picked ?? tab] === 'about' ? 'profile' : BACK_TO[picked ?? tab] ?? picked ?? tab}
-        onSelect={go}
+        onSelect={(t) => (t === 'tutor' ? openVoice() : go(t))}
       />
-      <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || !!blocked || aiConsentOpen} />
-      <SafeMount><MascotDock
-        page={tab}
-        pages={PAGE_LINES}
-        hidden={tab === 'tutor' || tab === 'wardrobe' || !!blocked || aiConsentOpen}
-        onOpen={openAssistant}
-        watch={() => {
-          const h = new Date().getHours();
-          const idle = !streakActiveToday(state);
-          if (h >= 19 && state.streak > 0 && idle) return { text: `Bugun hali dars qilmadingiz. ${state.streak} kunlik seriya kutib turibdi.`, event: 'streakRisk' };
-          if (state.hearts === 0 && !state.unlimitedHearts && !premium) return { text: 'Baliqchalar tugadi. Takrorlash mashqi bilan to‘ldiramiz!', event: 'heartsEmpty' };
-          if (h >= 9 && h < 19 && idle) return { text: 'Bugungi 5 daqiqalik darsni boshlaymizmi?' };
-          return null;
-        }}
-      /></SafeMount>
+      {voice && <Suspense fallback={null}><Voice onClose={closeVoice} /></Suspense>}
+      <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || voice || !!blocked || aiConsentOpen} />
       {finding && <Suspense fallback={null}><SearchSheet onClose={closeSearch} onStart={stableStart} /></Suspense>}
-      <SafeMount><WelcomeBack app="voila" variant="voila" hidden={!!blocked} lost={state.lostStreak} earn={canEarnBack(state)} gift={comebackReady(state) ? { days: daysAway(state), gems: COMEBACK_GEMS } : null} skip={!!state.freezeUsed} muted={!state.settings.sound} /></SafeMount>
-      <SafeMount><VoilaAssistant hidden={tab === 'tutor' || !!blocked || aiConsentOpen} /></SafeMount>
+      <SafeMount><WelcomeBack app="voila" variant="voila" hidden={!!blocked || voice} lost={state.lostStreak} earn={canEarnBack(state)} gift={comebackReady(state) ? { days: daysAway(state), gems: COMEBACK_GEMS } : null} skip={!!state.freezeUsed} muted={!state.settings.sound} /></SafeMount>
+      <SafeMount><VoilaAssistant hidden={tab === 'tutor' || voice || !!blocked || aiConsentOpen} /></SafeMount>
 
       {blocked && (
         <div className="modal-back" onClick={() => setBlocked(false)}>
@@ -477,10 +477,10 @@ export function App() {
         </div>
       )}
       <SafeMount><ShareHost /></SafeMount>
-      <SafeMount><StreakWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} onStudy={() => go('learn')} /></SafeMount>
-      <SafeMount><RecapWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
-      <SafeMount><LevelWatcher hold={tab === 'tutor' || tab === 'games' || !!blocked || aiConsentOpen || finding} /></SafeMount>
-      <SafeMount><OutfitWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
+      <SafeMount><StreakWatcher hold={tab !== 'learn' || voice || !!blocked || aiConsentOpen || finding} onStudy={() => go('learn')} /></SafeMount>
+      <SafeMount><RecapWatcher hold={tab !== 'learn' || voice || !!blocked || aiConsentOpen || finding} /></SafeMount>
+      <SafeMount><LevelWatcher hold={voice || tab === 'tutor' || tab === 'games' || !!blocked || aiConsentOpen || finding} /></SafeMount>
+      <SafeMount><OutfitWatcher hold={tab !== 'learn' || voice || !!blocked || aiConsentOpen || finding} /></SafeMount>
       <AiConsentDialog open={aiConsentOpen} preselectAll={aiConsentNeeded} onClose={() => (setAiConsentOpen(false), setAiConsentNeeded(false))} />
     </div>
   );
@@ -550,15 +550,14 @@ function SidePanels({ onGo }: { onGo: (t: Tab) => void }) {
   const lg = LEAGUES[state.league.tier];
   return (
     <>
-      <TopBar onShop={() => onGo('shop')} onProfile={() => onGo('profile')} />
       <div className="panel" onClick={() => onGo('leagues')}>
         <div className="panel-h">
-          <b>{`${lg.name} liga`}</b>
+          <b>Turnir</b>
           <span className="link">Ko'rish</span>
         </div>
         <div className="panel-row">
-          <LeagueBadge tier={state.league.tier} size={40} />
-          <span className="muted">Bu hafta {state.league.weeklyXp} XP to'pladingiz</span>
+          <LeagueBadge tier={state.league.tier} size={52} />
+          <span><b>{lg.name}</b><br /><small className="muted">{state.league.weeklyXp} XP · <span>Bu hafta</span></small></span>
         </div>
       </div>
       <div className="panel">
@@ -586,7 +585,6 @@ function SidePanels({ onGo }: { onGo: (t: Tab) => void }) {
         <div className="panel">
           <div className="panel-h">
             <b>Baliqchalar</b>
-            <span className="muted">{Math.ceil((msToNextHeart(state) ?? 0) / 60000)} daq.</span>
           </div>
           <div className="hearts-row">{Array.from({ length: MAX_HEARTS }, (_, i) => <FishIcon key={i} full={i < state.hearts} />)}</div>
         </div>

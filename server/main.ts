@@ -14,7 +14,7 @@ import { sayAudio } from './say.ts';
 import { startTgLogin, takeTgLogin, tgLoginStatus } from './tglogin.ts';
 import { clearCookie, createSessionToken, currentAiSubject, currentUserId, deleteUser, getProgress, leagueBoard, getUser, login, putProgress, register, sessionCookie, upsertGoogleUser, verifyGoogleIdToken, upsertSocialUser, verifyAppleIdToken, verifyFacebookToken, verifyTelegramLogin, verifyTelegramWebApp } from './accounts.ts';
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
-import { adminChats, bot, botUsername, createLinkCode, startBot } from './bot.ts';
+import { adminChats, bot, botHasMainApp, botUsername, createLinkCode, startBot } from './bot.ts';
 import { friendRoutes } from './friend-routes.ts';
 import { shareRoutes } from './share.ts';
 import { saveShare, shareFile } from './share-page.ts';
@@ -522,6 +522,8 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
         telegramBot: env.TELEGRAM_BOT_TOKEN ? botUsername() || env.TELEGRAM_BOT_USERNAME || null : null,
         // Botning ochiq raqamli ID'si (token ':' dan oldingi qismi) — maxfiy emas; Telegram.Login.auth uchun kerak.
         telegramBotId: telegramBotId(env.TELEGRAM_BOT_TOKEN),
+        // Botda «Main Mini App» yoqilgan: ilova o'zini bir marta qayta ochib, hisobga o'zi kiradi (engine/telegram.ts).
+        telegramApp: botHasMainApp(),
         passwordReset: mailReady(),
       },
       admin: user ? isAdmin(user.id) : false,
@@ -940,7 +942,7 @@ const liveTokenRoute = createLiveTokenRoute({
   instruction: (subject, body) => {
     const raw = (body ?? {}) as Record<string, unknown>;
     const parsed = parseTutorRequest(sanitizeTutorBodyForMemoryConsent(subject, { ...raw, message: typeof raw.message === 'string' && raw.message ? raw.message : 'jonli suhbat', mode: 'voice' }));
-    return typeof parsed === 'string' ? { text: parsed } : liveInstruction(parsed);
+    return typeof parsed === 'string' ? { text: parsed } : liveInstruction(parsed, (body as { react?: unknown } | null)?.react === true);
   },
   mintToken: (minutes, signal, version) => mintGeminiLiveToken(LIVE_API_KEY, minutes, signal, fetch, version),
   live: () => liveNow,

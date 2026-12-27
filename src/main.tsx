@@ -1,12 +1,4 @@
 // Shriftlar ilovaning o'zidan beriladi (GDPR: foydalanuvchi IP'si Google'ga ketmaydi).
-import '@fontsource/onest/400.css';
-import '@fontsource/onest/500.css';
-import '@fontsource/onest/600.css';
-import '@fontsource/onest/700.css';
-import '@fontsource/unbounded/500.css';
-import '@fontsource/unbounded/700.css';
-import '@fontsource/unbounded/800.css';
-import './design/index.css';
 import { StrictMode } from 'react';
 import { installVisitPing } from './engine/visit';
 import { catchInvite } from './engine/friends';
@@ -17,7 +9,19 @@ import { StoreProvider } from './state/store';
 import { AccountProvider } from './state/account';
 import { AppLockGate } from './components/AppLockGate';
 import { IconDefs } from './components/Icons';
-import { installSheetExit } from './engine/sheetExit';
+import { installLeave } from './engine/leave';
+import { Wall } from './ui/Wall';
+// Uslublar: eski joylashuv pastki qatlamda (ui/eski.css), ustida «Aurora Shisha» (ui/*.css).
+import './ui/eski.css';
+import './ui/tokens.css';
+import './ui/base.css';
+import './ui/glass.css';
+import './ui/controls.css';
+import './ui/shell.css';
+import './ui/screens.css';
+import './ui/scenes.css';
+import './ui/ilova.css';
+import './ui/pin.css';
 import { installKeyboardFlag } from './engine/keyboard';
 import { initTelegramChrome } from './engine/telegram';
 import { installSheetDrag } from './engine/sheetDrag';
@@ -34,7 +38,7 @@ initMotionPref();
 
 initTheme();
 installSheetDrag();
-installSheetExit();
+installLeave();
 installKeyboardFlag();
 installLiveTick();
 installVisitPing();
@@ -53,6 +57,7 @@ void initI18n()
         <AppError>
         <StoreProvider>
           <AccountProvider>
+            <Wall />
             <IconDefs />
             <AppLockGate>
               <App />
@@ -88,7 +93,7 @@ if (import.meta.env.PROD) {
       if (v.build && v.build !== __BUILD__) {
         // Dars yoki suhbat o'rtasida bo'lmasa — darhol yangilaymiz.
         // PIN ekrani ochiq bo'lsa ham kutamiz — aks holda qulf ekrani ikki marta chiqadi.
-        const busy = document.querySelector('.call, .session, .pk');
+        const busy = document.querySelector('.call, .tk, .session, .vault, .modal-back:not(.bye)');
         if (!busy) {
           const reg = await navigator.serviceWorker?.getRegistration();
           await reg?.update().catch(() => undefined);

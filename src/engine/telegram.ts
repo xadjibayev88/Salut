@@ -6,6 +6,7 @@ type TgWebApp = {
   platform?: string;
   ready?: () => void;
   expand?: () => void;
+  close?: () => void;
   openLink?: (url: string) => void;
   openTelegramLink?: (url: string) => void;
   isVersionAtLeast?: (v: string) => boolean;
@@ -36,6 +37,42 @@ export function inTelegramWebView(): boolean {
   if (tg?.platform && tg.platform !== 'unknown') return true;
   if ((window as unknown as { TelegramWebviewProxy?: unknown }).TelegramWebviewProxy) return true;
   return inTelegram() || /tgWebApp/.test(location.hash + location.search);
+}
+
+type Proxy = { postEvent?: (type: string, data: string) => void };
+const proxy = (): Proxy | undefined => (window as unknown as { TelegramWebviewProxy?: Proxy }).TelegramWebviewProxy;
+
+/** Ilovani botning asosiy ilovasi qilib qayta ochadi (t.me/<bot>?startapp=…): u yerda Telegram kim ekanini aytadi va kirish o'zi bo'ladi. */
+export function reopenAsMain(bot: string): boolean {
+  const path = `/${bot}?startapp=learn`, tg = tgWebApp();
+  if (tg?.openTelegramLink) tg.openTelegramLink(`https://t.me${path}`);
+  else if (proxy()?.postEvent) proxy()!.postEvent!('web_app_open_tg_link', JSON.stringify({ path_full: path }));
+  else return false;
+  return true;
+}
+
+const HOP = 'gt.hop', HOP_GAP_MS = 10 * 60_000;
+/** Qayta ochish yordam bermagan bo'lsa ketma-ket takrorlanmasin: o'n daqiqada bir marta. */
+export function mayHop(now = Date.now()): boolean {
+  try {
+    if (now - Number(localStorage.getItem(HOP) || 0) < HOP_GAP_MS) return false;
+    localStorage.setItem(HOP, String(now));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const OUT = 'gt.out';
+/** Shu ochilishda odam o'zi chiqib ketgan: sahifa yangilansa ham o'z-o'zidan qaytadan kiritilmaydi. */
+export function wentOut(set?: boolean): boolean {
+  try {
+    if (set === true) sessionStorage.setItem(OUT, '1');
+    if (set === false) sessionStorage.removeItem(OUT);
+    return sessionStorage.getItem(OUT) === '1';
+  } catch {
+    return false;
+  }
 }
 
 /**

@@ -11,8 +11,6 @@
 /* ---------- Dars: to'g'ri va xato ---------- */
 .choice.selected, .option.selected, .token.selected { animation: rw-press 260ms var(--ease); }
 @keyframes rw-press { from { transform: scale(.97); } }
-.session-body.is-ok :is(.choice.selected, .pick-card.selected) { border-color: var(--success) !important; background: var(--success-bg) !important; color: var(--success-text) !important; }
-.session-body.is-bad :is(.choice.selected, .pick-card.selected) { border-color: var(--danger) !important; background: var(--danger-bg) !important; color: var(--danger-text) !important; }
 .session-body.is-bad :is(.choice.selected, .pick-card.selected, .answer-lines, .type-input) { animation: rw-nudge 320ms ease-out; }
 @keyframes rw-nudge { 25% { transform: translateX(-5px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
 .session-foot.ok .foot-inner, .session-foot.bad .foot-inner { position: relative; animation: rw-foot 360ms var(--ease) backwards; }

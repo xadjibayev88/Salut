@@ -1,3 +1,4 @@
+import { Head } from '../components/ui';
 import { Item3D } from '../components/Item3D';
 import { ALL_LESSONS } from '../data/course';
 import { FlipSheet } from '../components/FlipSheet';
@@ -80,7 +81,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
 
   return (
     <div className="page ui-stagger">
-      <h1 className="page-title">Mashq</h1>
+      <Head art="gears" title="Mashq" />
       <a className="dict-entry" href="#/dict">
         <span className="dict-entry-cards" aria-hidden="true"><i /><i /><i>🇫🇷</i></span>
         <span>

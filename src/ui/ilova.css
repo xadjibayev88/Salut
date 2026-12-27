@@ -1,0 +1,107 @@
+/* Voilà'ga xos yuzalar (egasi 2026-12-27): GoTopic'da yo'q kartalar, belgilar va tugmalar ham o'sha «Aurora Shisha»da. Umumiy qoidalar — glass.css va
+   controls.css da; bu faylda faqat shu ilovaning o'z sinflari. Qirra — border-image, unga `border: …` yozilmaydi. */
+:root {
+  --font: var(--f); --font-display: var(--f); --r-xs: 16px; --r-item: 22px; --r-sheet: 38px; --t-in: .42s; --t-out: .26s;
+  --line-strong: var(--line2); --track: rgba(var(--ink), .14); --surface-solid: var(--pop-bg); --glass: var(--bar); --glass-edge: var(--edge); --lg-shadow: none; --glow: var(--main-fall);
+  --fill: var(--main); --fill-solid: #4A38DC; --fill-edge: rgba(24, 18, 120, .55); --enamel: transparent; --enamel-edge: transparent;
+  --blue: var(--sky); --blue-deep: #1F6FE0; --blue-tint: var(--pill); --paw: #7CDBFF; --paw-tint: var(--pill); --success-tint: var(--success-bg); --danger-tint: var(--danger-bg);
+  --hero-a: rgba(var(--ink), .10); --hero-b: rgba(var(--ink), .06); --hero-c: transparent; --hero-ink: var(--t1); --hero-muted: var(--t2);
+  --night: #17163F; --night-1: #B9AEFF; --night-2: #7CDBFF; --night-3: #9CE4FF; --night-a: rgba(90, 70, 230, .5); --night-b: rgba(47, 123, 240, .42); --night-panel: #26246E; --night-fill: #5A46E6; --night-btn: #3D2CC8;
+  --ar-1: #B9AEFF; --ar-2: #7CDBFF; --ar-3: #8FB8FF; --ar-4: #26246E; --ar-5: #5A46E6; --ar-6: #2F7BF0; --ar-7: #5A46E6; --ar-ink: #14143E; --ar-night: #1B1B52; --ar-tile: #37359A; --ar-deep: #3D2CC8; --ar-main: #5A46E6; --ar-me: #7CDBFF; --ar-miss: #FFA3B7;
+  --ar-sky0: #17163F; --ar-sky1: #5A46E6; --ar-land: #1B1B52; --ar-road: #4A44D8; --ar-road2: #5F62F0; --ar-g0: #8FB8FF; --ar-g2: #7CDBFF; --ar-sheet-ink: #14183A; --ar-sheet-mute: #4A4E78; --ar-chip: #E2E5FB; --ar-off: #B7BCE8;
+}
+/* Tun: rangli yuzaga oq yozuv tushadi, och binafsha emas */
+[data-skin='dark'] { --fill-solid: #6A5AF0; }
+
+/* ---------- Kartalar ---------- */
+.today, .ml-line, .dict-entry, .wod-face, .pr-tile, .pr-hero, .quests, .league-stats, .league-how, .gem-balance, .hang-card, .pf-hero, .pf-stats, .pf-week, .dict-face, .ws-face, .dict-list, .word-list, .about-card, .wd-stage, .wd-grid button,
+.vcard, .league-hint, .lbadge.cur, .plan-card, .price-anchor, .admin-order, .rest-card, .cloze, .bubble, .match-col button, .fr-pop, .composer, .pcard, .set-row, .settings > .folder {
+  color: var(--t1); background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall);
+}
+.today, .ml-line, .dict-entry, .wod-face, .pr-tile, .pr-hero, .quests, .league-stats, .league-how, .gem-balance, .hang-card, .pf-stats, .pf-week, .dict-list, .word-list, .about-card, .wd-grid button, .vcard, .admin-order, .rest-card, .cloze, .pcard, .set-row { border-radius: 28px; }
+.pf-hero, .dict-face, .ws-face, .wd-stage { border-radius: 32px; --gr: 32px; }
+.plan-card, .price-anchor, .league-hint, .bubble, .match-col button, .fr-pop { border-radius: 24px; --gr: 24px; } .lbadge, .lbadge.cur { border: 0; border-radius: 22px; --gr: 22px; }
+.league-hint { color: var(--gold-ink); background: var(--body), var(--gold-tint); font-weight: 500; } .league-stats > div + div { border-left: .8px solid var(--line); }
+.plan-card.on { background: var(--drop); box-shadow: var(--drop-fall), 0 0 0 2px var(--focus); } .bubble::before, .bubble::after { content: none; }
+/* Boshqa karta ichidagi ro'yxat alohida shisha emas */
+:is(.quests-folder, .panel) .quests, .set-all .settings > :is(.set-row, .folder) { background: none; border-image: none; box-shadow: none; } .quest-bonus { border: 0; background: var(--pill); box-shadow: var(--pill-edge); border-radius: 18px; }
+.word-row, .dict-row { background: none; border-bottom: .8px solid var(--line); } .dict-row.on { background: var(--pill); box-shadow: var(--pill-edge); }
+.match-col button.selected { background: var(--drop); box-shadow: var(--drop-fall), 0 0 0 2px var(--focus); } .match-col button:is(.ok, .good, .correct) { color: var(--ok-ink); background: var(--body), var(--ok-fill); } .match-col button:is(.bad, .wrong) { color: var(--bad-ink); background: var(--body), var(--bad-fill); }
+.match-col button:is(.done, :disabled) { color: var(--t3); background: none; border-image: none; box-shadow: var(--pill-edge); }
+
+/* ---------- Aurora kartalar: matni doim oq ---------- */
+.hero, .lg-hero, .wardrobe-link, .pr-main:not(:disabled), .wod-back, .dict-back, .ws-back, .ml-level {
+  color: #FFFFFF; background: var(--hero); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--main-fall);
+  --qirra: url('/ui/qirra-tun.webp'); --t1: #FFFFFF; --t2: rgba(255, 255, 255, .90); --t3: rgba(255, 255, 255, .84); --text: #FFFFFF; --muted: rgba(255, 255, 255, .90); --ink: 255, 255, 255; --hero-ink: #FFFFFF; --primary: #FFFFFF; --primary-ink: #FFFFFF; --blue: #CFF1FF; --gold: #FFD98A;
+  --pill: rgba(255, 255, 255, .17); --pill-edge: inset 0 0 0 .8px rgba(255, 255, 255, .24); --surface: rgba(255, 255, 255, .15); --surface-2: rgba(255, 255, 255, .15); --primary-tint: rgba(255, 255, 255, .18); --line: rgba(255, 255, 255, .22);
+  --drop: linear-gradient(155deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .12) 55%, rgba(255, 255, 255, .24)); --drop-fall: 0 6px 14px -5px rgba(8, 6, 60, .55);
+}
+.hero, .lg-hero, .dict-back, .ws-back { border-radius: 32px; --gr: 32px; } .wardrobe-link, .wod-back { border-radius: 28px; } .pr-main { border-radius: 30px; --gr: 30px; } .ml-level { border-radius: 24px; --gr: 24px; padding: 15px 18px; }
+:is(.hero, .lg-hero, .wardrobe-link, .pr-main, .ml-level) :is(small, p) { color: var(--t2); } .pr-main:disabled { color: var(--t2); background: var(--body), var(--card); border-image: var(--qirra) 84 fill / 30px; box-shadow: var(--fall); }
+.lg-level { font-weight: 500; letter-spacing: 0; text-transform: none; } .lg-timer { background: var(--pill); box-shadow: var(--pill-edge); font-weight: 500; }
+/* Aurora karta ustidagi asosiy tugma — oq quyma shisha */
+.hero-go, .ml-level .btn { color: #2A1FA0; background: linear-gradient(178deg, #FFFFFF, rgba(255, 255, 255, .84) 60%, #FFFFFF); border: 0; border-image: var(--qirra) 84 fill / 33px; box-shadow: 0 14px 24px -14px rgba(8, 6, 70, .8); } .ml-level .btn { border-image-width: 24px; }
+.hero-go small { color: #40389C; } .hero-go b { font-weight: 600; } .hero-go > .ic, .pr-main-go > svg { color: #fff; background: linear-gradient(100deg, #5432E0, #3044E6 52%, #125ED0); }
+
+/* ---------- Tugma, tabletka, belgi ---------- */
+.wod-btn, .dict-nav, .ws-nav, .pf-acc-toggle, .ga-social-btn, .btn-social, .ws-close, .speaker-slow { color: var(--t1); font-weight: 500; background: var(--body), var(--tint); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 24px); box-shadow: var(--fall); --gr: 24px; }
+.dict-nav.dict-big, .ws-nav.ws-big { --gr: 29px; } .pf-acc-toggle { --gr: 13px; } .ga-social-btn, .btn-social { min-height: 54px; border-radius: 27px; --gr: 27px; }
+.dict-next, .ws-next, .speaker:not(.speaker-slow), .quest-claim, .cb-cta { color: var(--main-ink); font-weight: 600; background: var(--main); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 24px); box-shadow: var(--main-fall); } .speaker { border-radius: 24px; --gr: 24px; } .speaker-big { border-radius: 36px; --gr: 36px; } .quest-claim { --gr: 22px; } .cb-cta { border-radius: 29px; --gr: 29px; }
+.ml-tools button, .dict-chips button, .pop-words button, .pf-chip, .pf-goal, .accent-key, .kbd, .fr-chip, .pr-chips span, .lsheet-badge, .super-chip { color: var(--t1); font-weight: 500; background: var(--pill); border: 0; box-shadow: var(--pill-edge); }
+.dict-chips button.on { color: var(--t1); background: var(--drop); border-image: var(--qirra) 84 fill / 22px; box-shadow: var(--drop-fall); }
+.quick button { font-weight: 500; } .quick button > span, .quick button:nth-child(n) > span, .set-ic, .set-row .set-ic, .pr-tile-icon, .pr-tile + .pr-tile .pr-tile-icon, .pr-main-icon, .dict-entry-cards, .wd-ico, .ob-f-ico, .ob-reason .ic, .acc-line-ico, .wr-mono, .wr-emoji {
+  color: var(--primary-ink); background: var(--drop); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 20px); box-shadow: var(--drop-fall); --gr: 20px;
+}
+.quick button > span { border-radius: 30px; --gr: 30px; } .set-ic, .wd-ico { border-radius: 23px; --gr: 23px; } .pr-tile-icon { border-radius: 25px; --gr: 25px; } .pr-main-icon, .dict-entry-cards { border-radius: 26px; --gr: 26px; } .wr-mono, .wr-emoji { border-radius: 21px; --gr: 21px; }
+.pr-tile:disabled { background: var(--body), var(--card); border-image: var(--qirra) 84 fill / 28px; } .pr-tile:disabled .pr-tile-icon { color: var(--t3); background: var(--pill); }
+
+/* Sarlavha yonidagi jonli shakl: yonma-yon turadi, joyni kengaytirmaydi */
+.ui-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; margin: 8px 0 2px; } .page-title.with-art { display: flex; align-items: center; justify-content: space-between; } .page-title.with-art > .art { flex: none; margin: -22px 4px -18px 0; }
+.dict-stack { display: none; }
+/* Sahifa ustidan yuradigan eski soya yo'q: almashish harakati ui/shell.css da */
+html body .tab-pane:not([hidden])::before { content: none; }
+
+/* Kun/tun qatori: tugmaning o'zida quyosh va oy bor, belgi kerak emas — nom sig'adi */
+.set-row:has(.rj) { grid-template-columns: minmax(0, 1fr) auto; min-height: 92px; } .set-row:has(.rj) > .set-ic { display: none; }
+/* Tanishuv va kirish: orqada aurora fon ko'rinib turadi */
+.onboard, .authx { background: none; }
+
+/* ---------- Naycha, maydon, kalit ---------- */
+.dict-search { color: var(--t1); background: var(--well); border: 0; border-image: none; border-radius: 26px; box-shadow: var(--well-edge); } .dict-search:focus-within { box-shadow: var(--well-edge), 0 0 0 2px var(--focus); }
+.bar { height: 12px; border-radius: 6px; background: var(--well); box-shadow: var(--well-edge); } .bar > i { background: var(--gloss), var(--liq); }
+.set-sw > span { background: var(--well); box-shadow: var(--well-edge); } .set-sw[aria-checked='true'] > span { background: var(--gloss), var(--liq-up); }
+.set-sw > span::before { background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .82) 60%, #fff); box-shadow: 0 3px 8px rgba(10, 8, 60, .42), inset 0 -5px 8px -5px rgba(86, 96, 255, .55); transition: transform .5s var(--jelly), width .2s var(--ease); }
+.week-strip .wd-dot { border: 0; } .week-strip .wd.next .wd-dot { background: var(--well); box-shadow: var(--well-edge); } .week-strip .wd.today .wd-dot { box-shadow: 0 0 0 2px var(--focus); }
+
+/* ---------- Dars ---------- */
+.session { background: none; } .session-foot { background: var(--body), var(--pane); border-radius: 32px 32px 0 0; -webkit-backdrop-filter: var(--pane-blur); backdrop-filter: var(--pane-blur); box-shadow: inset 0 1px 0 var(--edge); }
+.session-foot.ok { background: var(--body), var(--ok-fill); } .session-foot.bad { background: var(--body), var(--bad-fill); } .session-foot.ok :is(.fb-title, .fb-sol) { color: var(--ok-ink); } .session-foot.bad :is(.fb-title, .fb-sol) { color: var(--bad-ink); }
+html.lite .session-foot { -webkit-backdrop-filter: none; backdrop-filter: none; } .token.used { color: transparent; background: var(--well); border-image: none; box-shadow: var(--well-edge); }
+.combo, .retry-tag { color: var(--gold-ink); background: var(--gold-tint); font-weight: 500; } .hint-pop { background: var(--pop-bg); color: var(--pop-text); }
+.ws-panel { color: var(--t1); background: var(--body), var(--pane); -webkit-backdrop-filter: var(--pane-blur); backdrop-filter: var(--pane-blur); }
+
+/* ---------- Matnli suhbat va qidiruv ---------- */
+.msg-bubble { color: var(--t1); background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / 24px; border-radius: 24px; box-shadow: var(--fall); } .msg.msg-user .msg-bubble { color: var(--main-ink); background: var(--main); box-shadow: var(--main-fall); }
+.scenario, .suggestion { color: var(--t1); font-weight: 500; background: var(--pill); border: 0; box-shadow: var(--pill-edge); } .scenario:is(.on, .selected) { color: var(--t1); background: var(--drop); border-image: var(--qirra) 84 fill / 22px; box-shadow: var(--drop-fall); }
+.composer { border-radius: 30px; --gr: 30px; background: var(--body), var(--bar); } .composer .send { color: #fff; background: var(--main); } .composer .send:disabled { color: var(--t3); background: var(--pill); } .composer .mic { color: var(--t1); background: var(--pill); }
+.find { background: var(--bg) var(--fon) 50% 0 / cover no-repeat; } .find-bar input { height: 52px; padding: 0 20px; border-radius: 26px; color: var(--t1); font-weight: 500; background: var(--well); box-shadow: var(--well-edge); outline: 0; } .find-bar input:focus { box-shadow: var(--well-edge), 0 0 0 2px var(--focus); }
+.find-ico { color: var(--primary-ink); border-radius: 21px; background: var(--drop); border-image: var(--qirra) 84 fill / 21px; box-shadow: var(--drop-fall); } .find-chips button { font-weight: 500; background: var(--pill); box-shadow: var(--pill-edge); } .ui-top-flag, .ui-top-find { border-radius: 50%; }
+
+/* ---------- Suhbat markazi ---------- */
+.vh2-hero, .vh2-card, .vh2-live, .vh2-mini, .vh2-char { color: var(--t1); background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); border-radius: 28px; } .vh2-hero { border-radius: 32px; --gr: 32px; } .vh2-char { border-radius: 22px; --gr: 22px; font-weight: 500; }
+.vh2-who :is(p, small, span) { color: var(--t2); } .vh2-badge, .vh2-role, .vh2-sample { color: var(--t1); font-weight: 500; background: var(--pill); border: 0; box-shadow: var(--pill-edge); } .vh2-icon { color: var(--t1); background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / 22px; box-shadow: var(--fall); }
+.vh2-role.on, .vh2-char.on { color: var(--t1); background: var(--drop); border-image: var(--qirra) 84 fill / 22px; box-shadow: var(--drop-fall), 0 0 0 2px var(--focus); } .vh2-live.on { background: var(--drop); } .vh2-live-ic { color: var(--primary-ink); background: var(--drop); border-image: var(--qirra) 84 fill / 16px; }
+
+/* Yordamchi oynasi: ostidagi yozuv ko'rinmaydigan xira shisha */
+.zy-card { color: var(--t1); background: var(--body), var(--pane); border: 0; border-radius: 34px; --gr: 34px; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: 0 30px 60px -20px rgba(8, 8, 50, .6); -webkit-backdrop-filter: var(--pane-blur); backdrop-filter: var(--pane-blur); } html.lite .zy-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.zy-x, .zy-forget { color: var(--t1); background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / 22px; } .zy-chip, .zy-act, .zy-note, .zy-bot .zy-say { color: var(--t1); font-weight: 500; background: var(--pill); border: 0; box-shadow: var(--pill-edge); }
+.zy-me .zy-say, .zy-cta, .zy-round { color: #fff; background: var(--main); } .zy-cta { font-weight: 600; border-image: var(--qirra) 84 fill / 27px; box-shadow: var(--main-fall); } .zy-form input { color: var(--t1); background: var(--well); border: 0; box-shadow: var(--well-edge); }
+/* Kirish oynasining tepasi — boshqa sahifalardagi aurora karta bilan bir xil */
+.authx-panel { background: var(--hero); } .authx-ghost { border: 0; background: rgba(255, 255, 255, .18); box-shadow: inset 0 0 0 .8px rgba(255, 255, 255, .4); font-weight: 500; text-transform: none; letter-spacing: 0; }
+
+.rw-emblem { background: radial-gradient(circle at 50% 34%, rgba(255, 210, 120, .42), transparent 66%), var(--body), rgba(40, 38, 120, .42); border-image: var(--qirra) 84 fill / 100px; box-shadow: var(--fall); }
+
+/* Kompyuter: yon ustun aurora fon ustida, alohida devor emas */
+.sidebar, html[data-theme] .sidebar { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Fondagi uchuvchi samolyot boshqa ilovaniki edi, Voilà'da yo'q */
+.shell::after { content: none; }

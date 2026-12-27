@@ -107,6 +107,29 @@
   @keyframes rise { from { opacity:0; transform:translateY(14px); } }
   @media (min-width:820px) { main { padding-top:28px; } .app { grid-template-columns:repeat(6,1fr); } .app > h2, .app > .off { grid-column:1/-1; } .hero, .kpis { grid-column:span 3; } .kpis { align-content:stretch; } .app > .card { grid-column:span 3; } .app > .third { grid-column:span 2; } .app > .fit { align-self:start; } .kpis.six { grid-column:1/-1; grid-template-columns:repeat(4,1fr); } }
   @media (prefers-reduced-motion:reduce) { .in > *, .sk, .busy svg { animation:none; } }
+  /* Aurora Shisha (egasi 2026-12-27): ilova bilan bir xil fon, tiniq shisha kartalar va ranglar. Qirra — /ui/qirra-*.webp */
+  :root {
+    --bg:#DCE4FC; --card:rgba(255,255,255,.44); --soft:rgba(96,104,246,.12); --line:rgba(52,58,150,.13); --text:#14183A; --muted:rgba(20,24,58,.82);
+    --purple:#4A56EE; --pink:#1F8FE0; --gold:#F2A21E; --gold-ink:#6F4700; --gold-soft:rgba(255,190,70,.30); --up:#00634A; --down:#AE1843;
+    --shadow:0 16px 28px -18px rgba(66,66,176,.42); --tana:linear-gradient(165deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 46%,rgba(255,255,255,.22));
+    --qirra:url(/ui/qirra-kun.webp); --fon:url(/ui/fon-kun.webp); --keng:url(/ui/fon-keng-kun.webp);
+  }
+  :root[data-theme=dark] {
+    --bg:#1A1A52; --card:rgba(13,13,50,.42); --soft:rgba(255,255,255,.12); --line:rgba(255,255,255,.15); --text:#fff; --muted:rgba(236,239,255,.87);
+    --purple:#9CC6FF; --pink:#7CDBFF; --gold:#FFC861; --gold-ink:#FFDB94; --gold-soft:rgba(255,219,148,.16); --up:#8DF7D0; --down:#FFB6C7;
+    --shadow:0 14px 26px -14px rgba(4,4,30,.55); --tana:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 46%,rgba(255,255,255,.07));
+    --qirra:url(/ui/qirra-tun.webp); --fon:url(/ui/fon-tun.webp); --keng:url(/ui/fon-keng-tun.webp);
+  }
+  body::before { content:""; position:fixed; z-index:-1; inset:0; background:var(--bg) var(--fon) center/cover no-repeat; }
+  @media (min-width:820px) { body::before { background-image:var(--keng); } }
+  body { background:none; } .num, .big, .kpi .v, .sum, header h1, .top h1, .state h2 { font-family:Onest, system-ui, sans-serif; font-weight:600; letter-spacing:-.03em; }
+  header h1 { font-size:clamp(20px,5.6vw,28px); }
+  .card, :root[data-theme=dark] .card, .ib, .hero { border:0; border-image:var(--qirra) 84 fill/28px; box-shadow:var(--shadow); } .card { border-radius:28px; background:var(--tana),var(--card); } .ib { border-image-width:22px; background:var(--tana),var(--card); }
+  .hero { --qirra:url(/ui/qirra-tun.webp); border-image-width:32px; background:linear-gradient(178deg,rgba(255,255,255,.18),rgba(255,255,255,0) 34%),linear-gradient(128deg,rgba(92,60,226,.94),rgba(50,76,226,.92) 54%,rgba(18,128,200,.94)); }
+  .hero .k, .hero .mini span { color:rgba(255,255,255,.92); } .line text { fill:rgba(255,255,255,.92); } .hero .delta { background:rgba(255,255,255,.2); }
+  .kpi .ic, .av { border-radius:50%; } .bars i { border-radius:8px; opacity:.38; background:linear-gradient(180deg,#7CDBFF,#5A6BFF 60%,#7A5CF0); } .track { height:10px; } .track i { background:linear-gradient(90deg,#16D6B0,#35C6FF 36%,#5C6CFF 70%,#9A78FF); }
+  .seg button.on2, :root[data-theme=dark] .seg button.on2 { color:var(--text); background:linear-gradient(155deg,rgba(255,255,255,.8),rgba(255,255,255,.4) 55%,rgba(255,255,255,.64)); box-shadow:0 6px 14px -6px rgba(66,66,176,.45); } :root[data-theme=dark] .seg button.on2 { background:linear-gradient(155deg,rgba(255,255,255,.24),rgba(255,255,255,.06) 55%,rgba(255,255,255,.14)); }
+  .cta { background:linear-gradient(100deg,#4C2AD6,#2638DC 52%,#0850C6); } .sk { background:var(--card); }
 </style>
 </head>
 <body>

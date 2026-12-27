@@ -1,0 +1,60 @@
+/* Material. Karta = shisha tana (oq jilo) + yengil rang + yorug' qirra: blur yo'q, bir marta chiziladi. Qirra radiusi — --gr
+   (burchak bilan bir xil bo'lsin). Qo'zg'almas narsalar (menyu, yozish maydoni, oyna) orqasini xiralashtiradi va chetida sindiradi (ui/lens.ts).
+   Bu elementlarga `border: …` yozilmaydi: qirrani o'chiradi. */
+.ui-card, .folder, .panel, .setting, .rcard, .board, .line, .vh-section, .fb-card, .guide-card, .intro-hero, .ach-big, .empty, .hw-card, .ui-ladder > div,
+.pick-card, .choice, .match-card, .option, .fb-counter, .gm-pl, .gm-claim, .gm-opt, .ui-word, .ui-entries li, .gq-opt, .ui-brow, .st-opt, .hs-grid button,
+.streak-repair, .shop-item, .gq-cat, .gv-live, .gv-mem, .st-line, .as-cards button, .exam-nudge, .lvm, .ui-unit-card, .gq-prompt, .gq-card, .st-word,
+.sc-line, .ob-feature, .rv-card, .rv-thanks, .duel-card, .tg-wait, .bk-continue, .bk-end, .geo-sum li, .bonus-list li, .hw-grid button, .st-tile, .token, .vocab, .cl-card {
+  color: var(--t1); background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall);
+}
+.ui-card, .folder, .panel, .rcard, .board, .line, .vh-section, .fb-card, .guide-card, .intro-hero, .ach-big, .empty, .hw-card, .ui-ladder > div { border-radius: 28px; }
+.ui-card, .panel { padding: 17px; }
+.setting, .pick-card, .choice, .match-card, .option, .fb-counter, .gm-pl, .gm-claim, .gm-opt, .ui-word, .ui-entries li, .gq-opt, .ui-brow, .st-opt, .hs-grid button, .exam-nudge { border-radius: 24px; --gr: 24px; }
+.streak-repair, .shop-item, .gq-cat, .gv-live, .gv-mem, .st-line, .as-cards button { border-radius: 26px; --gr: 26px; }
+.lvm, .ui-unit-card, .gq-prompt, .gq-card, .st-word { border-radius: 30px; --gr: 30px; }
+.sc-line, .ob-feature, .hw-grid button, .vocab, .bk-continue { border-radius: 20px; --gr: 20px; }
+.rv-card, .rv-thanks, .duel-card, .tg-wait, .bk-end, .st-tile { border-radius: 18px; --gr: 18px; }
+.token, .bonus-list li, .geo-sum li { border-radius: 14px; --gr: 14px; }
+
+/* Qahramon karta: har ekranda bittadan, aurora rangli quyma shisha (matni doim oq) */
+.ui-night, .super, .st-hero, .st-hero.lit, .fr-hero, .fr-hero.lit, .gq-cat.all, .super-banner, .super-offer {
+  color: #FFFFFF; background: var(--hero); border: 0; border-radius: 32px; --gr: 32px; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--main-fall);
+  --t1: #FFFFFF; --t2: rgba(255, 255, 255, .90); --t3: rgba(255, 255, 255, .84); --text: #FFFFFF; --muted: rgba(255, 255, 255, .90); --ink: 255, 255, 255; --pill: rgba(255, 255, 255, .17); --pill-edge: inset 0 0 0 .8px rgba(255, 255, 255, .24);
+  --tint: rgba(255, 255, 255, .12); --card: rgba(255, 255, 255, .10); --body: linear-gradient(165deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, .03) 46%, rgba(255, 255, 255, .13)); --fall: 0 10px 20px -14px rgba(8, 6, 60, .7);
+  --surface: rgba(255, 255, 255, .15); --surface-2: rgba(255, 255, 255, .15); --primary-tint: rgba(255, 255, 255, .18); --primary-ink: #FFFFFF; --primary: #FFFFFF; --edge: rgba(255, 255, 255, .24); --line: rgba(255, 255, 255, .22); --gold-ink: #FFE2A6; --gold: #FFD98A; --gold-tint: rgba(255, 219, 148, .2);
+  --well: rgba(10, 8, 70, .28); --well-edge: inset 0 2px 5px rgba(8, 6, 50, .4), inset 0 0 0 .8px rgba(255, 255, 255, .22); --drop: linear-gradient(155deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .12) 55%, rgba(255, 255, 255, .24)); --drop-fall: 0 6px 14px -5px rgba(8, 6, 60, .55);
+}
+.gq-cat.all { border-radius: 26px; --gr: 26px; }
+[data-theme='light'] :is(.ui-night, .super, .st-hero, .fr-hero, .gq-cat.all, .super-banner, .super-offer) { --qirra: url('/ui/qirra-tun.webp'); }
+.ui-night::before, .ui-night::after { background-image: none; }
+
+/* Suzuvchi shisha */
+.ui-dock, .toast, .ui-composer, .as-form, .ui-search, .ui-chat-head, .icon-btn, .ui-w, .round-btn, .ui-x, .back-pill-ic {
+  color: var(--t1); background: var(--body), var(--bar); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall);
+}
+.ui-dock, .toast, .ui-composer, .as-form, .ui-chat-head {
+  -webkit-backdrop-filter: blur(var(--bb)) var(--lens,) saturate(var(--bs)) brightness(var(--bl)); backdrop-filter: blur(var(--bb)) var(--lens,) saturate(var(--bs)) brightness(var(--bl));
+}
+.ui-composer, .as-form { border-radius: 30px; --gr: 30px; } .ui-chat-head { border-radius: 32px; --gr: 32px; } .ui-search { border-radius: 28px; }
+
+/* Tanlangan joy — ko'tarilgan tomchi */
+.ui-seg > i, .seg button.on, .ui-dock-pill > i, .ui-chips button.on, .ui-levels button.on, .lang-chip.on, .hs-chips button.on, .nav-item.active { color: var(--t1); background: var(--drop); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--drop-fall); }
+/* Chuqurcha: naycha, maydon */
+.text-input, .type-input, .authx-input, .fr-invite input, .duel-code input, .ac-form :is(input, textarea, select), .lb-sort select, .vh-field select, .custom-role textarea, .tk-review textarea, .hw-say, .st-slot, .rv-form textarea {
+  color: var(--t1); background: var(--well); border: 0; border-image: none; box-shadow: var(--well-edge);
+}
+:is(.text-input, .type-input, .authx-input, .fr-invite input, .duel-code input, .ac-form input, .ac-form textarea):focus { outline: 0; box-shadow: var(--well-edge), 0 0 0 2px var(--focus); }
+::placeholder { color: var(--t3); opacity: 1; }
+
+/* Suyuqlik naychasi: ulush va maqsad chiziqlari */
+.ui-bar, .ach-bar, .quest-bar, .progress, html[data-theme] .progress, .ui-prog, .bk-bar, .geo-meter, .duel-timer, .strength { background: var(--well); box-shadow: var(--well-edge); overflow: hidden; }
+.ui-bar { height: 12px; border-radius: 6px; } .progress { height: 16px; border-radius: 8px; } .ach-bar { height: 10px; border-radius: 5px; } .quest-bar { height: 19px; border-radius: 9.5px; } .quest-bar em { font: 600 11.5px/19px var(--f); color: var(--t1); }
+.ui-bar > i, .ach-bar i, .quest-bar i, .progress-fill, .ui-prog i, .bk-bar span, .geo-meter i { border-radius: inherit; background: var(--gloss), var(--liq); box-shadow: none; }
+.ui-bar.gold > i, .ach.done .ach-bar i, .progress-fill.gold, .ui-night .ui-bar.gold > i { background: var(--gloss), var(--gold-fill); }
+.ui-bar.light > i { background: var(--gloss), linear-gradient(90deg, #BFE9FF, #FFFFFF); }
+.ui-ring .bg { stroke: rgba(var(--ink), .14); } .ui-ring .fg { stroke: var(--primary); } .ui-ring.gold .fg { stroke: #FFC04D; } .ui-night .ui-ring .fg { stroke: #9CEBFF; } .ui-night .ui-ring.gold .fg { stroke: #FFD98A; }
+
+/* Kuchsiz telefon: og'ir sinish o'rniga to'qroq shisha */
+html.lite :is(.ui-dock, .toast, .ui-composer, .as-form, .ui-chat-head, .sheet, .modal-back, .dlg) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.lite, html.lite[data-skin='dark'] { --bar: rgba(38, 36, 104, .93); --pane: rgb(28, 27, 82); }
+html.lite[data-skin='light'] { --bar: rgba(240, 242, 255, .94); --pane: rgb(246, 247, 255); }

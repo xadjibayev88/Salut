@@ -1,3 +1,4 @@
+@layer eski.mavzu {
 /* Ludo — to'liq ekranli o'yin oynasi. Ranglar props orqali: --c0..--c3 (o'rindiqlar), --ld-bg (fon). */
 .ld {
   position: fixed;
@@ -201,3 +202,4 @@
 .ludo-entry small { display: block; font-size: 13px; opacity: 0.88; margin-top: 2px; }
 .ludo-entry em { font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.25); margin-left: 6px; vertical-align: 2px; }
 .ludo-entry-go { margin-left: auto; font-size: 16px; opacity: 0.9; }
+}

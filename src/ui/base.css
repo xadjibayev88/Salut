@@ -1,0 +1,37 @@
+/* Asos: matn, sarlavha, fon. Hamma matn Onest'da, sarlavha o'rta qalinlikda; koreyscha matn — Noto Sans KR. */
+html { background: var(--bg); scrollbar-width: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html::-webkit-scrollbar { display: none; }
+body { background: transparent; color: var(--t1); font-family: var(--f); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body::before { content: none; }
+:where(h1, h2, h3, h4) { font-weight: 500; text-wrap: balance; }
+h1, h2, h3, .section-title, .page h1, .ui-head h1, .ui-learn h1, .ui-league h1, .sheet h3 { font-family: var(--f); font-weight: 500; letter-spacing: -.026em; }
+.page h1, .ui-head h1, .ui-learn h1 { font-size: 32px; letter-spacing: -.032em; line-height: 1.12; }
+.section-title { font-size: 21px; } .section-title span { color: var(--t3); font-weight: 400; }
+b, strong { font-weight: 600; }
+:lang(ko), [lang='ko'] { font-family: var(--font-ko); }
+:focus-visible { outline: 2.4px solid var(--focus); outline-offset: 2px; }
+::selection { background: rgba(90, 108, 255, .42); }
+.muted, .ui-note, .ui-grow small { color: var(--t2); }
+/* Aurora pardalari: doim bitta rasm, faqat transform bilan suriladi */
+.wall { position: fixed; inset: -7% -7%; z-index: -1; pointer-events: none; overflow: hidden; background: var(--bg); transform: translate3d(var(--wx, 0%), var(--wy, 0%), 0) scale(var(--ws, 1)); transition: transform 1.1s var(--ease); will-change: transform; }
+.wall img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Sahifa surilganda fon sekinroq oqadi: chuqurlik (faqat kompozitor, JS yo'q) */
+@supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) { html:not(.lite) .wall img { animation: wall-flow linear both; animation-timeline: scroll(root block); } } }
+@keyframes wall-flow { to { transform: translate3d(0, -4.6%, 0); } }
+.wall img.on { z-index: 1; }
+html[data-tab='tutor'] .wall { --wx: 1.2%; --wy: 1.6%; --ws: 1.04; }
+html:is([data-tab='practice'], [data-tab='dict'], [data-tab='topik'], [data-tab='books'], [data-tab='drama'], [data-tab='games'], [data-tab='write']) .wall { --wx: -2.6%; --ws: 1.03; }
+html[data-tab='leagues'] .wall { --wx: 2.6%; --ws: 1.03; }
+html[data-tab='shop'] .wall { --wx: -1.4%; --wy: -1.4%; --ws: 1.05; }
+html:is([data-tab='profile'], [data-tab='about'], [data-tab='admin']) .wall { --wx: 1%; --wy: -2.6%; --ws: 1.05; }
+html[data-over='ai'] .wall { --wy: 4%; --ws: 1.13; }
+/* Kun ↔ tun (engine/theme.ts): yorug' surat doim ustida; chegarasi keng va yumshoq, tugmaga yig'ilib so'nadi yoki undan yoyiladi.
+   Rejim tugmasi alohida qatlamda: yorug'lik ostida qolmaydi, o'zi to'xtamay yuradi. */
+@property --nur { syntax: '<length>'; inherits: false; initial-value: 0px; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(rejim) { animation: none; z-index: 3; } ::view-transition-old(rejim) { display: none; } ::view-transition-new(rejim) { animation: none; opacity: 1; mix-blend-mode: normal; }
+html[data-reveal='tun']::view-transition-old(root), html[data-reveal='kun']::view-transition-new(root) {
+  z-index: 2; --niqob: radial-gradient(circle at var(--nx) var(--ny), #000 calc(var(--nur) - 240px), rgba(0, 0, 0, .9) calc(var(--nur) - 192px), rgba(0, 0, 0, .62) calc(var(--nur) - 132px), rgba(0, 0, 0, .28) calc(var(--nur) - 72px), rgba(0, 0, 0, .08) calc(var(--nur) - 28px), transparent var(--nur));
+  -webkit-mask-image: var(--niqob); mask-image: var(--niqob);
+}
+html.lite[data-reveal]::view-transition-old(root), html.lite[data-reveal]::view-transition-new(root) { -webkit-mask-image: none; mask-image: none; }

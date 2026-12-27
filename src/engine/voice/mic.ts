@@ -1,6 +1,8 @@
 // Mikrofon: ruxsat, ovoz darajasi va ovoz faolligini aniqlash (VAD).
 // Echo-cancellation yoqilgan — Vivi ovozi mikrofonga qaytib tushmasligi uchun.
 
+import { giveStream, takeStream } from './stream';
+
 export type MicError = 'denied' | 'notfound' | 'busy' | 'unsupported' | 'blocked';
 
 export function micErrorCode(e: unknown): MicError {
@@ -58,9 +60,7 @@ export class Mic {
     if (this.stream) return;
     if (!Mic.supported()) throw Object.assign(new Error('unsupported'), { code: 'unsupported' as MicError });
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
-      });
+      this.stream = await takeStream();
     } catch (e) {
       throw Object.assign(new Error('mic'), { code: micErrorCode(e) });
     }
@@ -133,7 +133,7 @@ export class Mic {
 
   close() {
     cancelAnimationFrame(this.raf);
-    this.stream?.getTracks().forEach((t) => t.stop());
+    giveStream(this.stream);
     void this.ctx?.close().catch(() => undefined);
     this.stream = null;
     this.ctx = null;

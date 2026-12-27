@@ -1,0 +1,21 @@
+/* Eski uslubning «!important» qoidalari (egasi 2026-12-27). Ular «eski» qatlamdan kuchli, lekin yangi ui/*.css dan kuchsiz: shu sabab yangi ko'rinish
+   hamma joyda ustun. Bu yerga yangi qoida yozilmaydi. */
+/* styles.css */
+@media (prefers-reduced-motion: reduce) { .vivi-cue-motion .vivi-cue-body, .vivi-cue-motion .vivi-cue-head, .vivi-cue-motion .vivi-cue-tail, .vivi-cue-motion .vivi-cue-wave-paw, .vivi-cue-motion .vivi-look-up, .vivi-cue-motion .vivi-cue-ornament, .vivi-cue-motion .krua-glow, .vivi-cue-motion::after { transform: none } }
+/* spells.css */
+@media (prefers-reduced-motion: reduce) { .content { transform: none } }
+/* design/base.css */
+html.lite *, html.weak * { -webkit-backdrop-filter: none; backdrop-filter: none }
+/* design/reward.css */
+.session-body.is-ok :is(.choice.selected, .pick-card.selected) { border-color: var(--success); background: var(--success-bg); color: var(--success-text) }
+.session-body.is-bad :is(.choice.selected, .pick-card.selected) { border-color: var(--danger); background: var(--danger-bg); color: var(--danger-text) }
+/* design/gift.css */
+:is(.gt-ico, .pr-tile-icon, .ph-entry-ic, .folder-icon, .sr-icon, .shop-icon, .pf-stat-ico, .ob-f-ico, .lsheet-badge):has(> .i3d) { background: none }
+.pf-stat-ico { background: none }
+.box-kicker { text-transform: lowercase }
+.box-kicker::first-letter { text-transform: uppercase }
+/* design/call.css */
+.tk-pill .sw { background: color-mix(in srgb, var(--muted) 46%, transparent) }
+.tk-pill .sw.on { background: var(--fill) }
+/* reduce-motion.css */
+html[data-motion='reduce'] :is(button, [role='button'], .btn):active { transform: none }

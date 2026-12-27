@@ -87,4 +87,3 @@ svg.ic-target [fill='#fff'], svg.ic-gear [fill='#fff'] { fill: none; }
   .btn-ghost:hover, .icon-btn:hover { background: var(--primary-tint); }
 }
 [hidden] { display: none !important; }
-html.lite *, html.weak * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

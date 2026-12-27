@@ -121,7 +121,7 @@ export function Leagues() {
           title={`${LEAGUES[res.toTier].name} ligasiga o‘tdingiz!`}
           sub={`O‘tgan haftani ${res.rank}-o‘rinda yakunladingiz. Yangi ligada raqiblar kuchliroq.`}
           stats={[
-            { label: "O'RIN", value: `${res.rank}`, color: '#FFC83D' },
+            { label: "O'RIN", value: `${res.rank}`, color: '#B9AEFF' },
             { label: 'Liga', value: LEAGUES[res.toTier].name, color: LEAGUES[res.toTier].color2 },
           ]}
           onClose={() => update((s) => ({ ...s, league: { ...s.league, lastResult: s.league.lastResult && { ...s.league.lastResult, seen: true } } }))}

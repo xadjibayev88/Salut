@@ -86,7 +86,7 @@ export function GroupBubbles({ rows, total }: { rows: LeagueRow[]; total: number
           );
         })}
       </div>
-      {me && <p className="gbub-note muted">Siz {rows.findIndex((r) => r.isMe) + 1}-o'rindasiz · {me.xp} XP</p>}
+      {me && <p className="gbub-note muted">{`Siz ${rows.findIndex((r) => r.isMe) + 1}-o'rindasiz · ${me.xp} XP`}</p>}
     </section>
   );
 }

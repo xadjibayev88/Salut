@@ -149,8 +149,7 @@ html[data-theme] .tk .fr-chip { background: rgba(165, 148, 255, .18); color: #a5
 :is(.tk-live, .tk-toggles, .tk-pill) .sw.on::after { transform: translateX(20px); }
 
 .tk-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; padding: 6px 8px 6px 14px; border: 0; border-radius: 22px; background: var(--surface); color: var(--text); font: 700 14.5px var(--font); }
-.tk-pill .sw { margin-left: 2px; background: color-mix(in srgb, var(--muted) 46%, transparent) !important; }
-.tk-pill .sw.on { background: var(--fill) !important; }
+.tk-pill .sw { margin-left: 2px; }
 .tk-pill:disabled { opacity: .55; }
 
 /* Qasos rejimi: brend ranglarida, siltanish faqat Vivida */

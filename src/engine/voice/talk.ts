@@ -162,6 +162,21 @@ export class Talk {
   talkStop() {
     if (this.liveS) { if (this.snap.phase === 'listening') this.liveS.togglePushToTalk(); } else this.call?.pressEnd();
   }
+  /** Tomchi bir marta bosildi: gapirayotgan bo'lsa gap darhol yuboriladi, Hori gapirayotgan bo'lsa to'xtaydi, aks holda mikrofon o'chib-yonadi. */
+  poke() {
+    if (this.liveS) return this.liveS.poke();
+    const p = this.snap.phase;
+    if (p === 'listening') this.call?.pressEnd();
+    else if (p === 'speaking') this.call?.hush();
+    else if (this.o.inputMode === 'ptt') this.call?.pressStart();
+    else this.call?.toggleMute();
+  }
+  /** Bosib turib gapirish — har ikkala rejimda. */
+  hold(on: boolean) {
+    if (this.liveS) this.liveS.press(on);
+    else if (on) this.call?.pressStart();
+    else this.call?.pressEnd();
+  }
   toggleMute() {
     if (this.liveS) this.liveS.toggleMute();
     else this.call?.toggleMute();

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { clearPin, hasPin, lockedForMs, RELOCK_AFTER_MS, verifyPin } from '../engine/applock';
 import { LockScreen } from './PinLock';
 import { bioEnabled, bioLabel, disableBio, verifyBio } from '../engine/biometric';
+import { askGlass } from '../engine/dialog';
+import { translateText } from '../i18n';
 import { useAccount } from '../state/account';
 import { useStore } from '../state/store';
 
@@ -42,7 +44,7 @@ export function AppLockGate({ children }: { children: ReactNode }) {
     const text = me.user
       ? "PIN o'chiriladi va hisobingizdan chiqasiz. Qayta kirsangiz, progressingiz serverdan tiklanadi. Davom etamizmi?"
       : "Siz mehmon sifatida o'qiyapsiz: PIN o'chirilsa, shu qurilmadagi progress ham o'chadi (boshqalar ko'rmasligi uchun). Davom etamizmi?";
-    if (!window.confirm(text)) return;
+    if (!(await askGlass(translateText(text) ?? text))) return;
     if (me.user) await signOut();
     else reset();
     clearPin();

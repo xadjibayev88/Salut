@@ -1,4 +1,5 @@
 // Avatar: emoji yoki rasm (galereyadan yuklangan yoki Google profil rasmi).
+import { Art3D } from '../nx/Art3D';
 import { poster } from '../mascot3d/posters';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -53,6 +54,7 @@ export function AvatarPicker({ value, googlePhoto, onPick, onClose }: { value?: 
     <div className="modal-back" onClick={onClose}>
       <div className="sheet avatar-sheet" onClick={(e) => e.stopPropagation()}>
         <h3>Avatarni tanlang</h3>
+        <Art3D kind="star" size={84} className="sh-art" />
         <div className="avatar-actions">
           <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()}>
             Galereyadan rasm

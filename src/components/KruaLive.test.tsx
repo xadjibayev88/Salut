@@ -56,8 +56,9 @@ describe('Vivi semantic mascot renderer', () => {
     expect(reducedMotionStart).toBeGreaterThanOrEqual(0);
     expect(reducedMotionBlock).toContain('animation: none');
     expect(reducedMotionBlock).toContain('transition: none');
-    expect(reducedMotionBlock).toContain('transform: none');
-    expect(reducedMotionBlock).toContain('.vivi-cue-motion .vivi-cue-head');
+        // Joyni qotiradigan qoida «muhim» qatlamida: eski uslublardan doim ustun.
+    const strong = readFileSync(new URL('../ui/muhim.css', import.meta.url), 'utf8');
+    expect(strong).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^\n]*\.vivi-cue-motion \.vivi-cue-head[^\n]*transform: none/);
     expect(reducedMotionBlock).toContain('.vivi-cue-motion .krua-glow');
   });
 });

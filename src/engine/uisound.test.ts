@@ -17,7 +17,8 @@ describe('interface sounds', () => {
   it('gives every kind of control its own sound', () => {
     expect(soundFor(el([]))).toBe('tap');
     expect(soundFor(el(['[role="tab"]']))).toBe('select');
-    expect(soundFor(el(['.box-x']))).toBe('close');
+    expect(soundFor(el(['[data-sfx="close"]']))).toBe('close');
+    expect(soundFor(el(['.btn-primary']))).toBe('main');
     expect(soundFor(el([], {}, ['.ui-dock']))).toBe('tab');
   });
   it('tells switching on from switching off', () => {
@@ -26,7 +27,7 @@ describe('interface sounds', () => {
   });
   it('stays silent where speech is played or recorded', () => {
     expect(soundFor(el(['.speaker']))).toBeNull();
-    expect(soundFor(el([], {}, ['.call']))).toBeNull();
+    expect(soundFor(el(['.dict-say']))).toBeNull();
     expect(soundFor(el([], {}, ['[data-sfx="off"]']))).toBeNull();
   });
   it('reports that nothing was played until the files are ready', () => {
@@ -34,8 +35,9 @@ describe('interface sounds', () => {
   });
   it('ships every sound file it names', () => {
     const src = readFileSync(new URL('./uisound.ts', import.meta.url), 'utf8');
-    const files = [...src.matchAll(/'([a-z]+\.(?:wav|mp3))'/g)].map((m) => m[1]);
-    expect(files.length).toBe(9);
+    const list = src.slice(src.indexOf('const FILES'), src.indexOf('} as const'));
+    const files = [...list.matchAll(/: '([a-z]+)'/g)].map((m) => `${m[1]}.wav`);
+    expect(files.length).toBe(14);
     for (const f of files) expect(existsSync(new URL(`../../public/sfx/ui/${f}`, import.meta.url)), f).toBe(true);
   });
 });

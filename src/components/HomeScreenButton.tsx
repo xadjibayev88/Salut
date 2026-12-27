@@ -2,6 +2,7 @@
 // brauzerda — o'rnatish oynasi (PWA). Ikkalasi ham bo'lmasa tugma ko'rinmaydi.
 import { useEffect, useState } from 'react';
 import { Ic } from './Icons';
+import { sayGlass } from '../engine/dialog';
 
 type TgApp = {
   initData?: string; version?: string; platform?: string;
@@ -59,7 +60,7 @@ export function HomeScreenButton({ className = 'btn btn-ghost btn-lg' }: { class
   const add = () => {
     const t = tg();
     if (tgApp && t) {
-      const say = (m: string) => (t.showAlert ? t.showAlert(m) : window.alert(m));
+      const say = (m: string) => (t.showAlert ? t.showAlert(m) : sayGlass(m));
       const sdkOk = !!t.addToHomeScreen && (t.isVersionAtLeast?.('8.0') ?? false);
       const run = () => {
         if (sdkOk) {

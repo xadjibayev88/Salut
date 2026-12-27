@@ -1,3 +1,4 @@
+import { Art3D } from '../nx/Art3D';
 import { PurchaseToast, Reviews, StatsLine, SupportRow, useSocial } from '../components/SocialProof';
 import { Ic } from '../components/Icons';
 import { Mascot } from '../components/Mascot';
@@ -117,7 +118,8 @@ function CardPay({ plan, amount, kind = 'card', onDone, onClose }: { plan: PlanI
   return createPortal(
     <div className="modal-back" onClick={onClose}>
       <div className="sheet card-pay" onClick={(e) => e.stopPropagation()}>
-        <h3><Ic name="card" size={22} /> Karta orqali to'lash</h3>
+        <h3>Karta orqali to'lash</h3>
+        <Art3D kind="coin" size={84} className="sh-art" />
         <ol className="card-steps">
           <li>
             {kind === 'visa' ? (

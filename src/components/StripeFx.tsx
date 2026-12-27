@@ -214,7 +214,7 @@ export function RollNumber({ value, format }: { value: number; format: (n: numbe
 
 /* ---------------- Confetti → burst ---------------- */
 
-const BURST = ['#7FE3FF', '#B49CFF', '#FF8FD0', '#FF8FD0', '#FFD23F', '#FF6B9A'];
+const BURST = ['#7FE3FF', '#B9AEFF', '#7CDBFF', '#7CDBFF', '#FFD23F', '#FF6B9A'];
 
 /** Gradient doira «pop» qiladi, ichida belgi chiziladi, atrofga ~60 bo'lak otiladi. */
 export function BurstCheck({ label }: { label: string }) {

@@ -6,6 +6,7 @@ import type { InputMode, SessionRecord } from './prefs';
 import { FluencyMeter } from './fluency';
 import { VoiceMeter, voiceLevel } from './level';
 import { quietMs } from './mic';
+import { giveStream, takeStream } from './stream';
 import { moodFromText } from '../../shared/mood';
 import { displayText, talkStats } from './markers';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from '../../shared/vivi-cue';
@@ -77,6 +78,8 @@ const RESUME_WAIT_MS = 6000;
 const MAX_BROKEN = 2;
 /** O'quvchi gapirib bo'lgach ustoz ovozi shuncha vaqtda kelmasa — savol qayta beriladi, keyin aloqa yangilanadi. */
 export const LIVE_REPLY_MS = 9000;
+/** Shuncha jimlikdan keyin gap tugagan hisoblanadi (uzun gapda biroz ko'proq kutiladi). Shoshilsa — tomchini bosadi. */
+const LIVE_END_MS = 560;
 /** Tuyg'u chaqiruviga javob shuncha kutiladi: ovoz boshlansa — jim tasdiq, boshlanmasa — «davom et» tasdig'i. */
 const TOOL_WAIT_MS = 600;
 
@@ -133,6 +136,8 @@ export class LiveSession {
   private meter: VoiceMeter | null = null;
   /** Har ulanishda oshadi: eski aloqaning kechikkan xabarlari e'tiborsiz qoladi. */
   private epoch = 0;
+  /** To'xtatilgan javobning kechikib kelayotgan qismi o'tkazib yuboriladi (navbat tugaguncha). */
+  private quiet = false;
   private resumes = 0;
   private broken = 0;
   private replyTimer = 0;
@@ -172,7 +177,7 @@ export class LiveSession {
       lang: this.o.lang,
       customRole: this.o.customRole,
       explicit: this.o.explicit,
-      react: true,
+      react: false, // tuyg'u funksiyasi har javobdan oldin qo'shimcha bir borib-kelish qilardi: endi ohang gapning o'zidan olinadi (moodFromSpeech)
       vad: 'manual',
       history: this.snap.turns.slice(-8).map((t) => ({ role: t.role, text: t.text.slice(0, 600) })),
       context: this.o.context(),
@@ -198,15 +203,16 @@ export class LiveSession {
   }
 
   async start() {
+    // Avval ruxsat (AI roziligi) tekshiriladi, mikrofon faqat shundan keyin ochiladi
     const tok = await this.token();
     if (!tok || this.snap.phase === 'ended') return;
     this.set({ limitMs: (tok.minutes ?? 5) * 60_000 });
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      this.stream = await takeStream();
     } catch {
       return this.fail('Mikrofonga ruxsat berilmadi.');
     }
-    if (this.over()) return this.stream.getTracks().forEach((t) => t.stop()); // ruxsat oynasi turganda ekran yopilgan
+    if (this.over()) return giveStream(this.stream); // ruxsat oynasi turganda ekran yopilgan
     // Qurilmaning o'z chastotasi (ba'zi telefonlar majburiy 24 kHz ni qo'llamaydi); bufer 24 kHz — brauzer o'zi o'giradi.
     this.ctxOut = new AudioContext();
     this.gain = this.ctxOut.createGain();
@@ -425,6 +431,7 @@ export class LiveSession {
     }
     const sc = m.serverContent;
     if (!sc) return;
+    if (this.quiet) { if (sc.turnComplete || sc.interrupted) { this.quiet = false; this.reply = { mood: false, audio: false }; } return; }
     if (sc.interrupted) {
       // O'quvchi gapni bo'ldi — Vivi darhol jim bo'ladi.
       this.stopPlayback();
@@ -531,6 +538,7 @@ export class LiveSession {
     this.vad.len = 0;
     this.vad.quiet = 0;
     this.asked = 0;
+    if (start) this.quiet = false;
     this.awaitReply(!start);
     this.reply = { mood: false, audio: false };
     if (start) {
@@ -575,13 +583,43 @@ export class LiveSession {
       v.len += chunkMs;
       if (v.ptt) return;
       v.quiet = rms < thr * 0.75 ? v.quiet + chunkMs : 0;
-      if (v.quiet > quietMs(v.len - v.quiet) || v.len > 45_000) this.activity(false);
+      if (v.quiet > quietMs(v.len - v.quiet, LIVE_END_MS) || v.len > 45_000) this.activity(false);
       return;
     }
     v.pre.push(pcm);
     if (v.pre.length > Math.ceil(400 / chunkMs)) v.pre.shift();
     v.loud = rms > thr ? v.loud + chunkMs : 0;
     if (v.loud >= (playing ? 260 : 120)) this.activity(true);
+  }
+
+  /** Tomchi bir marta bosildi. */
+  poke() {
+    if (!this.ready()) return;
+    if (this.vad.on) { this.vad.ptt = false; this.activity(false); return; }
+    if (this.sources.size) return this.hush();
+    if (this.o.inputMode === 'ptt') return this.togglePushToTalk();
+    this.toggleMute();
+  }
+
+  /** Bosib turilgan paytda jimlik gapni tugatmaydi: faqat qo'yib yuborilganda yuboriladi. */
+  press(on: boolean) {
+    if (!this.ready()) return;
+    if (on) {
+      if (this.snap.muted) this.set({ muted: false });
+      this.vad.ptt = true;
+      if (!this.vad.on) this.activity(true);
+    } else if (this.vad.ptt) {
+      this.vad.ptt = false;
+      if (this.vad.on) this.activity(false);
+    }
+  }
+
+  /** Hori jim bo'ladi: shu javobning qolgan ovozi ham chalinmaydi. */
+  private hush() {
+    this.quiet = true;
+    this.stopPlayback();
+    if (this.snap.liveTutor.trim()) this.pushTurn('tutor', `${this.snap.liveTutor.trim()}…`);
+    this.set({ liveTutor: '', phase: 'listening' });
   }
 
   /** Push-to-talk is click-to-toggle so a pointer release cannot cut speech off. */
@@ -778,7 +816,7 @@ export class LiveSession {
     }
     this.ws = null;
     this.proc?.disconnect();
-    this.stream?.getTracks().forEach((t) => t.stop());
+    giveStream(this.stream);
     this.stopPlayback();
     void this.ctxIn?.close().catch(() => undefined);
     void this.ctxOut?.close().catch(() => undefined);

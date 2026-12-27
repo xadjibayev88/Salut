@@ -4,6 +4,7 @@
 // Bu fayl uchala ilovada bir xil: farqi faqat props (API manzili, ranglar, fon).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { askGlass } from '../engine/dialog';
 import { appLink, shareText } from '../engine/share';
 import { translateText } from '../i18n';
 import { BASE, FINISH, LAST_TRACK, legalMoves, SAFE_CELLS, type LudoEvent, type LudoState } from '../shared/ludo';
@@ -132,7 +133,7 @@ function saveSession(s: Session | null) {
   }
 }
 
-export function Ludo({ onExit, api = '/api/ludo', name = '', av, colors = ['#7B5CF0', '#E0479E', '#E0A100', '#14B8A6'], bg = '#0B0D24', sound = true, appName = '' }: LudoProps) {
+export function Ludo({ onExit, api = '/api/ludo', name = '', av, colors = ['#5A46E6', '#2F7BF0', '#E0A100', '#14B8A6'], bg = '#14143E', sound = true, appName = '' }: LudoProps) {
   const [session, setSession] = useState<Session | null>(readSession);
   const [snap, setSnap] = useState<Snap | null>(null);
   const [error, setError] = useState('');
@@ -204,7 +205,7 @@ export function Ludo({ onExit, api = '/api/ludo', name = '', av, colors = ['#7B5
   }, [api, session]);
 
   const leave = async () => {
-    if (snap?.phase === 'play' && !window.confirm("O'yindan chiqasizmi? O'rningizga bot o'ynaydi.")) return;
+    if (snap?.phase === 'play' && !(await askGlass(translateText("O'yindan chiqasizmi? O'rningizga bot o'ynaydi.") ?? ''))) return;
     if (session) void act('leave');
     saveSession(null);
     setSession(null);

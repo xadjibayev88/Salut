@@ -1,3 +1,4 @@
+import { Art3D } from '../nx/Art3D';
 import { useEffect, useState } from 'react';
 import { useAccount } from '../state/account';
 import { Ic } from './Icons';
@@ -123,7 +124,7 @@ export function AiConsentDialog({ open, onClose, preselectAll = false }: { open:
   return (
     <div className="modal-back" onClick={onClose}>
       <div className="sheet ai-consent-sheet" style={{ overflowY: 'auto', alignItems: 'stretch' }} role="dialog" aria-modal="true" aria-labelledby="ai-consent-title" onClick={(e) => e.stopPropagation()}>
-        <div className="big-emoji" aria-hidden="true"><Ic name="shield" size={48} /></div>
+        <Art3D kind="shield" size={104} className="art-mid" />
         <h3 id="ai-consent-title">Vivi AI — rozilik va maxfiylik</h3>
         <p className="muted">Har bir tur alohida ixtiyoriy. Belgilar sukut bo‘yicha tanlanmaydi. Rozilik serverda hisobingizga bog‘lanadi va istalgan payt bekor qilinadi.</p>
         {policyVersion && <p><b>Siyosat versiyasi:</b> {policyVersion}</p>}

@@ -17,6 +17,7 @@
     "ai:status": "node --env-file-if-exists=.env server/ai-switch.ts status"
   },
   "dependencies": {
+    "@fontsource-variable/onest": "^6.0.0",
     "@fontsource/onest": "^5.3.2",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@fontsource/unbounded": "^5.3.1",

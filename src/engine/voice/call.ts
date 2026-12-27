@@ -564,6 +564,15 @@ export class VoiceCall {
     this.set({ live: '' });
   }
 
+  /** Tomchi bosildi: Hori jim bo'ladi va yana tinglaydi. */
+  hush() {
+    if (this.snap.phase !== 'speaking' && this.snap.phase !== 'thinking') return;
+    const said = this.snap.live;
+    this.interrupt();
+    if (said) this.addTurn('tutor', said);
+    this.toReady();
+  }
+
   private addTurn(role: 'user' | 'tutor', text: string) {
     if (!text) return;
     this.set({ turns: [...this.snap.turns, { id: uid(), role, text }] });

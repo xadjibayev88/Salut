@@ -1,3 +1,4 @@
+import { Art3D } from '../nx/Art3D';
 import { Item3D } from '../components/Item3D';
 import { useState } from 'react';
 import { CoinIcon } from '../components/TopBarIcons';
@@ -35,7 +36,7 @@ export function Shop() {
         <CoinIcon /> <b>{state.gems}</b> {'tanga'}
       </div>
 
-      <h2 className="section-title">Do'kon rastasi</h2>
+      <h2 className="section-title with-art">Do'kon rastasi <Art3D kind="gem" size={76} /></h2>
       <ShopRail
         items={[
           {

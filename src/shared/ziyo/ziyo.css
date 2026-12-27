@@ -1,3 +1,4 @@
+@layer eski {
 /* ==========================================================
    Ziyo — yagona maskot va yordamchi kartasi (Xojibayev Islomjon ilovalari, 2026-12-17).
    Ranglar o'zgaruvchilarda: har ilova .zy-theme-… klassi bilan o'zinikini beradi.
@@ -261,3 +262,4 @@
 
 /* javobdagi o'rganilayotgan til iboralari */
 .zy-fr { font-weight: 800; color: var(--zy-glow); }
+}

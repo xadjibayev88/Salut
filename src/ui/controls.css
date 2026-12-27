@@ -1,0 +1,47 @@
+/* Boshqaruvlar: tugma, bo'lak tanlash, kalit, yorliq. Bosish harakati bu yerda EMAS — engine/press.ts da. */
+.btn { color: var(--t1); font-family: var(--f); font-weight: 500; letter-spacing: -.012em; background: var(--body), var(--tint); border: 0; border-radius: 24px; --gr: 24px; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); }
+.btn-lg { min-height: 58px; border-radius: 29px; --gr: 29px; font-size: 17px; }
+.btn.sm, .btn.small { min-height: 42px; border-radius: 21px; --gr: 21px; }
+.btn-primary, .paybtn, .authx-submit, .item-buy, .btn-gem, html[data-theme] .btn-gem, .ptt-btn, .tk-talk, .ui-send, .ui-next .btn, .ui-smart .btn, .gv-hero .btn-lg {
+  color: var(--main-ink); font-weight: 600; background: var(--main); border: 0; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--main-fall);
+}
+/* Aurora karta ustidagi asosiy tugma — oq quyma shisha */
+:is(.ui-night, .super, .st-hero, .fr-hero, .super-banner, .super-offer) :is(.btn-primary, .btn-primary, .btn-lg, .btn-lg, .paybtn):not(:disabled) { color: #2A1FA0; background: linear-gradient(178deg, #FFFFFF, rgba(255, 255, 255, .82) 60%, #FFFFFF); box-shadow: 0 14px 24px -14px rgba(8, 6, 70, .8); }
+.btn-ghost { color: var(--t1); background: var(--body), var(--tint); }
+.btn-text { color: var(--t2); background: none; border-image: none; box-shadow: none; }
+.btn-success { color: #04382B; font-weight: 600; background: var(--gloss), linear-gradient(100deg, #2FD9B2, #7CF5D8); border-image: var(--qirra) 84 fill / var(--gr, 28px); }
+.btn-danger { color: var(--neg); background: var(--bad), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); }
+.btn:disabled { color: var(--t2); background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: none; opacity: .62; }
+.btn-text:disabled { background: none; border-image: none; }
+.btn em { background: rgba(255, 255, 255, .22); }
+.icon-btn, .round-btn { width: 46px; height: 46px; border-radius: 23px; --gr: 23px; color: var(--t1); } .icon-btn.on { color: var(--primary-ink); }
+.ui-x { width: 40px; height: 40px; border-radius: 20px; --gr: 20px; color: var(--t1); }
+.back-pill { color: var(--t1); font-weight: 500; } .back-pill-ic { width: 44px; height: 44px; border-radius: 22px; --gr: 22px; color: var(--t1); }
+
+/* Bo'lak tanlash: ichida tomchi suriladi */
+.ui-seg, .seg { min-height: 50px; padding: 4px; border: 0; border-radius: 25px; --gr: 25px; background: var(--body), var(--tint); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--fall); }
+html[data-theme='dark'] .ui-seg { background: var(--body), var(--tint); }
+.ui-seg > i { border-radius: 21px; --gr: 21px; transition: transform .52s var(--jelly), width .32s var(--ease); } html[data-theme='dark'] .ui-seg > i { background: var(--drop); }
+.ui-seg button, .seg button { min-height: 42px; color: var(--t2); font-weight: 500; font-size: 15px; transition: color .22s; } :is(.ui-seg, .seg) button.on { color: var(--t1); font-weight: 500; }
+.seg button { border-radius: 21px; --gr: 21px; } html[data-theme='dark'] .seg button.on { background: var(--drop); }
+.ui-seg.sm { min-height: 44px; border-radius: 22px; --gr: 22px; } .ui-seg.sm > i { border-radius: 18px; --gr: 18px; }
+
+/* Tanlov tabletkalari */
+.ui-chips button, .ui-levels button, .hs-chips button, .lang-chip { color: var(--t1); font-weight: 500; background: var(--pill); border: 0; border-image: none; box-shadow: var(--pill-edge); }
+.ui-chips button { min-height: 42px; border-radius: 21px; --gr: 21px; } .ui-levels button { border-radius: 25px; --gr: 25px; } .hs-chips button { border-radius: 19px; --gr: 19px; } .lang-chip { border-radius: 24px; --gr: 24px; }
+.ui-chips button.on, .ui-levels button.on, .hs-chips button.on, .lang-chip.on { background: var(--drop); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--drop-fall); }
+
+/* Yorliqlar */
+.ui-pill, .ui-gold, .badge, .st-level, .tp-badge, .ui-price, .gm-cap, .ar-chip { color: var(--t1); font-weight: 500; background: var(--pill); border: 0; box-shadow: var(--pill-edge); }
+.ui-gold, .ui-pill.gold, .badge.gold { color: var(--gold-ink); background: var(--gold-tint); box-shadow: inset 0 0 0 .8px rgba(255, 196, 90, .4); }
+.ui-badge { color: #fff; background: linear-gradient(120deg, #E0436F, #C42452); box-shadow: 0 4px 10px -3px rgba(196, 36, 82, .6); } html[data-theme='dark'] .ui-badge { color: #fff; }
+.ui-ico, .folder-icon, .quest-icon, .recent-icon, .fb-icon, .bk-icon { color: var(--t1); background: var(--drop); border: 0; border-radius: 50%; --gr: 23px; border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: var(--drop-fall); }
+.ui-ico.pink { color: var(--accent); background: var(--drop); } .ui-ico.gold { color: var(--gold-ink); background: var(--drop); } .folder-icon { --gr: 21px; }
+.ui-jamo { border-radius: 50%; } .ui-jamo.soft { color: var(--primary-ink); background: var(--drop); border-image: var(--qirra) 84 fill / calc(var(--s) / 2); box-shadow: var(--drop-fall); }
+.ui-jamo.grad { color: #fff; background: var(--main); border-image: var(--qirra) 84 fill / calc(var(--s) / 2); box-shadow: var(--main-fall); } .ui-jamo.glass { border-image: var(--qirra) 84 fill / calc(var(--s) / 2); }
+
+/* Kalit: suyuqlik chapdan to'ladi, tomchi yo'lda cho'ziladi */
+input[type='checkbox'], input[type='checkbox'][class], html[data-theme='light'] input[type='checkbox']:checked { position: relative; appearance: none; -webkit-appearance: none; flex: none; width: 62px; height: 36px; margin: 0; border: 0; border-radius: 18px; overflow: hidden; background: linear-gradient(90deg, transparent, transparent), var(--well); box-shadow: var(--well-edge); transition: background .3s; }
+input[type='checkbox']:checked, html[data-theme='light'] input[type='checkbox']:checked { background: var(--gloss), var(--liq-up); }
+input[type='checkbox']::before, input[type='checkbox']:checked::before { content: ''; position: absolute; left: 3px; top: 3px; width: 34px; height: 30px; border-radius: 15px; background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .82) 60%, #fff); box-shadow: 0 3px 8px rgba(10, 8, 60, .42), inset 0 -5px 8px -5px rgba(86, 96, 255, .55); transform: none; translate: 0 0; transition: translate .5s var(--jelly); }
+input[type='checkbox']:checked::before { translate: 22px 0; } input[type='checkbox']::after { content: none; }

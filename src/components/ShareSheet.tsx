@@ -1,5 +1,6 @@
 // Ulashish oynasi: rasmning o'zi ko'rinadi, pastda faqat shu telefonda haqiqatan ishlaydigan yo'llar turadi.
 // Oyna istalgan sahna (yil yakuni, seriya) ustida ochiladi — bitta joydan: engine/share.ts → openShare().
+import { Art3D } from '../nx/Art3D';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../engine/haptic';
@@ -65,6 +66,7 @@ function Sheet({ job }: { job: ShareJob }) {
       <div className="sheet sh" role="dialog" aria-modal="true" aria-label="Ulashish" tabIndex={-1} ref={box} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="icon-btn sh-x" aria-label="Yopish" onClick={closeShare}><Ic name="close" size={20} /></button>
         <h3>Ulashish</h3>
+        <Art3D kind="rocket" size={84} className="sh-art" />
         <span className={`sh-pic ${ready ? 'on' : ''}`} style={{ aspectRatio: `${job.width} / ${job.height}` }}>
           {ready && <img src={ready.src} alt={job.text} data-no-i18n />}
         </span>

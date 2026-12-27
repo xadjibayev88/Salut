@@ -1,5 +1,6 @@
 // Lug'at: tanlangan til uchun barcha so'zlar (lug'at bazasi + kurs + kasb so'zlari).
 // Foydalanuvchi darajasidan boshlanadi; tepada ag'dariladigan 3D karta, pastda qidiruv va ro'yxat.
+import { Art3D } from '../nx/Art3D';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DICT_LEVELS, TOPICS, dictFor, exampleFor, orderByLevel, searchDict, startLevel, type DictEntry, type DictLevel } from '../data/dict';
@@ -83,7 +84,7 @@ export function Dict() {
   return (
     <div className="page dict ui-stagger">
       <section className="dict-head">
-        <h1 className="page-title">Lug'at</h1>
+        <h1 className="page-title with-art">Lug'at <Art3D kind="token" size={76} /></h1>
         <p><span>{`${all.length} ta so'z`}</span> · <span>Fransuz tili</span> · <span>{`${from} darajadan boshlab`}</span></p>
       </section>
 

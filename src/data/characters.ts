@@ -1,4 +1,5 @@
 // Vivi xarakterlari va rol o'yinlari (ovozli va matnli suhbat uchun umumiy).
+import type { IconName } from '../components/Icons';
 
 export type CharacterId = 'classic' | 'strict' | 'kind' | 'witty' | 'adult';
 export type RoleId = 'free' | 'cafe' | 'meet' | 'shop' | 'hotel' | 'exam' | 'grammar' | 'mistakes' | 'custom';
@@ -11,7 +12,7 @@ export interface Character {
   description: string;
   sample: string;
   color: string;
-  icon: string;
+  icon: IconName;
   consent?: boolean;
   /** Faqat 18 yoshdan kattalar uchun (yoshni tasdiqlash kerak). */
   adult?: boolean;
@@ -25,7 +26,7 @@ export const CHARACTERS: Character[] = [
     description: "Do'stona, aniq va sabrli. Kundalik mashq uchun eng yaxshi tanlov.",
     sample: "Keling, bugun kafeda buyurtma berishni mashq qilamiz. Birinchi so'z — «Bonjour»!",
     color: '#5A3FF0',
-    icon: '🐱',
+    icon: 'star',
   },
   {
     id: 'strict',
@@ -34,7 +35,7 @@ export const CHARACTERS: Character[] = [
     description: "Bo'sh maqtov yo'q. Har bir javobni to'liq gap bilan talab qiladi.",
     sample: 'Yetarli emas. Qaytadan — bu safar to\'liq gap bilan.',
     color: '#B42335',
-    icon: '🎩',
+    icon: 'target',
     consent: true,
   },
   {
@@ -44,7 +45,7 @@ export const CHARACTERS: Character[] = [
     description: "«Jonim, asalim, farishtam» — har bir so'zingizni sevgi bilan qadrlaydi, yurakchalar va o'pichlar bilan o'rgatadi.",
     sample: "Voy, asalim, zo'r aytding! Mon cœur, yana bir marta ayt-chi — ovozingga to'yib bo'lmaydi 💕",
     color: '#E11D74',
-    icon: '💘',
+    icon: 'heart',
   },
   {
     id: 'witty',
@@ -53,7 +54,7 @@ export const CHARACTERS: Character[] = [
     description: 'Aqlli hazillar bilan sizni hushyor tutadi. Zerikish taqiqlangan.',
     sample: "Voy, zo'r gap! Endi buni fransuzcha ayting — o'zbekchasini o'zim ham bilaman.",
     color: '#C2410C',
-    icon: '😏',
+    icon: 'bolt',
   },
   {
     id: 'adult',
@@ -62,7 +63,7 @@ export const CHARACTERS: Character[] = [
     description: "Tili achchiq, uyalmas mushuk: so'kinadi, qovuradi, ko'cha jargoni va kattalar mavzularini o'rgatadi.",
     sample: "Putain ! Yana «je suis» o'rniga «je es» deding-a? Eshak ham bunaqa qilmaydi. Qani, qaytadan!",
     color: '#7F1D1D',
-    icon: '😼',
+    icon: 'flame',
     consent: true,
     adult: true,
   },
@@ -71,7 +72,7 @@ export const CHARACTERS: Character[] = [
 export interface Role {
   id: RoleId;
   title: string;
-  icon: string;
+  icon: IconName;
   /** Matnli chatdagi birinchi xabar. */
   greet: (name: string) => string;
   /** Ovozli suhbatdagi birinchi gap (qisqa). */
@@ -84,7 +85,7 @@ export const ROLES: Role[] = [
   {
     id: 'free',
     title: 'Erkin suhbat',
-    icon: '💬',
+    icon: 'chat',
     greet: (n) =>
       `${n ? `${n}, ` : ''}[fr]Salut ![/fr] (salyu) Men Vivi — parijlik mushukcha va sizning fransuz tili ustozingizman. Xohlagan narsangizni so'rang: so'z, grammatika, Parij... Faqat qornimni silamang, darsni unutib qo'yaman 😸 Bugun nimadan boshlaymiz?`,
     voiceGreet: (n) => `[[do:wave]] [fr]Salut ![/fr] ${n ? `${n}, ` : ''}men Vivi. Bugun nima haqida gaplashamiz?`,
@@ -94,7 +95,7 @@ export const ROLES: Role[] = [
   {
     id: 'cafe',
     title: 'Parij kafesi',
-    icon: '☕',
+    icon: 'cup',
     greet: () =>
       `[fr]Bonjour ! Bienvenue au café ![/fr] (Salom! Kafega xush kelibsiz!) Men bugun ofitsiantman. Buyurtmani fransuzcha bering — qo'rqmang, men faqat narxni baland aytaman, xatoni emas. [fr]Qu'est-ce que vous voulez ?[/fr] (Nima xohlaysiz?)`,
     voiceGreet: () => `[[do:wave]] [fr]Bonjour ! Bienvenue au café ![/fr] Kafega xush kelibsiz. [fr]Qu'est-ce que vous voulez ?[/fr]`,
@@ -104,7 +105,7 @@ export const ROLES: Role[] = [
   {
     id: 'meet',
     title: 'Tanishuv',
-    icon: '🤝',
+    icon: 'user',
     greet: () =>
       `[fr]Salut ! Je m'appelle Vivi. Et toi ?[/fr] (Salom! Mening ismim Vivi. Seningchi?) Tasavvur qiling, Parijdagi parkda tanishdik. Fransuzcha javob berishga harakat qiling — bilmasangiz o'zbekcha ayting, birga tuzamiz.`,
     voiceGreet: () => `[[do:wave]] [fr]Salut ! Je m'appelle Vivi. Et toi ?[/fr] Ismingizni fransuzcha ayting!`,
@@ -114,7 +115,7 @@ export const ROLES: Role[] = [
   {
     id: 'shop',
     title: "Kiyim do'koni",
-    icon: '🛍️',
+    icon: 'bag',
     greet: () => `[fr]Bonjour ! Je peux vous aider ?[/fr] (Salom! Yordam bera olamanmi?) Men sotuvchiman. Nima qidiryapsiz — ko'ylakmi, shimmi, beretmi? Beret tavsiya qilaman — mushukchalarga ham juda yarashadi 😸`,
     voiceGreet: () => `[[shape:card]] [fr]Bonjour ! Je peux vous aider ?[/fr] Nima qidiryapsiz?`,
     suggestions: ['Je voudrais un t-shirt.', "C'est combien ?", 'Qanday so\'rayman narxini?'],
@@ -123,7 +124,7 @@ export const ROLES: Role[] = [
   {
     id: 'hotel',
     title: 'Mehmonxona',
-    icon: '🏨',
+    icon: 'key',
     greet: () => `[fr]Bonsoir ! Vous avez une réservation ?[/fr] (Xayrli kech! Bron qilganmisiz?) Lion shahridagi mehmonxonaga xush kelibsiz. Ro'yxatdan o'tamiz!`,
     voiceGreet: () => `[fr]Bonsoir ! Vous avez une réservation ?[/fr] Bron qilganmisiz?`,
     suggestions: ["Oui, j'ai une réservation.", 'Le petit-déjeuner, c\'est à quelle heure ?', 'Qanday javob beraman?'],
@@ -132,7 +133,7 @@ export const ROLES: Role[] = [
   {
     id: 'exam',
     title: 'DELF A1 mashqi',
-    icon: '🎓',
+    icon: 'medal',
     greet: () => `Og'zaki imtihon mashqi! Men savol beraman, siz fransuzcha javob berasiz, keyin qisqa baho olasiz. Birinchi savol: [fr]Présentez-vous, s'il vous plaît.[/fr] (O'zingizni tanishtiring.)`,
     voiceGreet: () => `[[shape:slab]] Imtihon mashqi. Birinchi savol: [fr]Présentez-vous, s'il vous plaît.[/fr]`,
     suggestions: ["Je m'appelle Ali, j'ai vingt ans.", 'Savolni tushunmadim'],
@@ -141,7 +142,7 @@ export const ROLES: Role[] = [
   {
     id: 'grammar',
     title: 'Grammatika',
-    icon: '📐',
+    icon: 'letters',
     greet: () => `Grammatika — fransuz tilining eng nozik qismi, xuddi kalava ipidek chigal, lekin birga yechamiz 🧶 Savolingizni bering: artikllar, rod, fe'llar, inkor — hammasini oddiy misollar bilan tushuntiraman.`,
     voiceGreet: () => `[[shape:book]] Grammatika vaqti! Qaysi mavzu qiynayapti?`,
     suggestions: ['un va une ning farqi nima?', "être fe'lini tushuntir", 'Inkor gap qanday tuziladi?'],
@@ -150,7 +151,7 @@ export const ROLES: Role[] = [
   {
     id: 'mistakes',
     title: 'Xatolarim',
-    icon: '🩹',
+    icon: 'refresh',
     greet: () => `Darslardagi xatolaringizni ko'rib chiqamiz. Xato — bu o'rganishning eng mazali qismi. Tayyormisiz?`,
     voiceGreet: () => `[[shape:pencil]] Xatolaringizni birga ko'rib chiqamiz. Tayyormisiz?`,
     suggestions: ['Ha, xatolarimni tushuntir', "Eng ko'p qaysi xatoni qilyapman?"],
@@ -159,7 +160,7 @@ export const ROLES: Role[] = [
   {
     id: 'custom',
     title: "O'z rolim",
-    icon: '✍️',
+    icon: 'pencil',
     greet: () => `Siz yozgan rolda gaplashamiz. Boshladik!`,
     voiceGreet: () => `Siz yozgan rolda gaplashamiz. Boshladik!`,
     suggestions: ['Boshladik!'],

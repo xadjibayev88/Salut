@@ -84,6 +84,9 @@ export function replyGuide(t: TalkTarget, spoken: boolean): string {
 }
 
 /** Tuyg'u jadvali. `call` — jonli rejimda funksiya chaqiruvi. */
+/** Jonli rejimda maskot yo'q: tuyg'u funksiyasi chaqirilmaydi, javob darhol boshlanadi. */
+export const LIVE_MOOD = "TUYG'U: ovozing ohangi shu gapning haqiqiy tuyg'usida bo'lsin va suhbat bilan o'zgarsin. Darhol javobdan boshla: o'ylanish, kirish so'zi yoki savolni takrorlash kerak emas.";
+
 export function moodGuide(call: boolean): string {
   const table = VIVI_CUE_FACES.map((f) => `${f} — ${MOOD_WHEN[f]}`).join('; ');
   return `${call ? "TUYG'U: har javobingda, gapirishdan OLDIN «vivi» funksiyasini bir marta chaqir va shu gapning tuyg'usini tanla; ovoz ohanging ham aynan shu tuyg'uda bo'lsin. Funksiya nomini ovoz chiqarib aytma." : "TUYG'U: avval gapning tuyg'usini tanla (cue.face), keyin matnni aynan shu tuyg'uda yoz."}

@@ -1,3 +1,5 @@
+import { openAssistant } from '../shared/ziyo/ZiyoCard';
+import { Art3D } from '../nx/Art3D';
 import { Item3D } from '../components/Item3D';
 import { currentLang, dateLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { AchIcon } from '../components/Badges';
@@ -13,7 +15,7 @@ import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
 import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
-import { setThemePref } from '../engine/theme';
+import { SkinToggle } from '../ui/SkinToggle';
 import { useEffect, useState } from 'react';
 import { ACHIEVEMENTS, clubTier, LEAGUES } from '../engine/game';
 import { addDays, dayKey } from '../engine/time';
@@ -91,7 +93,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       )}
 
       <YearCard />
-      <h2 className="section-title">Statistika</h2>
+      <h2 className="section-title with-art">Statistika <Art3D kind="candles" size={76} /></h2>
       <div className="pf-stats">
         {[
           [<Item3D name={state.streak > 0 ? 'flame' : 'flame-off'} size={40} />, state.streak, 'Kunlik seriya', '#f59e0b'],
@@ -192,6 +194,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       </div>
 
       <VideoShelf title="Ilova haqida videolar" />
+      <button type="button" className="btn btn-ghost btn-lg about-link" onClick={openAssistant}><Ic name="help" size={18} /> Ilova bo'yicha yordam</button>
       <a className="btn btn-ghost btn-lg about-link" href="#/about">
         <Ic name="info" size={18} /> Biz haqimizda · ijtimoiy tarmoqlar · ulashish
       </a>
@@ -230,32 +233,14 @@ function LanguageSetting() {
   );
 }
 
+/** Kun va tun: quyosh → tutilish → yarim oy (ui/SkinToggle.tsx). Bosiladi yoki barmoq bilan suriladi. */
 function ThemeSetting() {
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
-  const [moved, setMoved] = useState(0);
-  const toggle = () => {
-    // Mavzu almashganda ranglar keskin emas, yumshoq o'tadi.
-    const html = document.documentElement;
-    html.classList.add('theme-anim');
-    setThemePref(dark ? 'light' : 'dark');
-    setDark(html.dataset.theme !== 'light');
-    setMoved((n) => n + 1);
-    window.setTimeout(() => html.classList.remove('theme-anim'), 700);
-  };
   return (
     <SettingRow
       icon={<Ic name="palette" size={22} />}
       tone="gold"
       title="Ko'rinish"
-      note={dark ? 'Tungi rejim' : 'Kunduzgi rejim'}
-      control={<button type="button" className={`lgt ${dark ? 'is-dark' : 'is-light'}`} role="switch" aria-checked={dark} aria-label={dark ? 'Tungi rejim — kunduzgiga o‘tish' : 'Kunduzgi rejim — tungiga o‘tish'} onClick={toggle}>
-        <span className="lgt-track" aria-hidden="true">
-          <span key={moved} className="lgt-knob">
-            <svg className="lgt-sun" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="4.4" fill="currentColor" /><g stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" /></g></svg>
-            <svg className="lgt-moon" viewBox="0 0 24 24" width="14" height="14"><path d="M19.6 14.8A8 8 0 0 1 9.2 4.4a8 8 0 1 0 10.4 10.4z" fill="currentColor" /></svg>
-          </span>
-        </span>
-      </button>}
+      control={<SkinToggle />}
     />
   );
 }

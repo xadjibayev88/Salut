@@ -23,7 +23,7 @@ export const PAGES: readonly Page[] = [
 /** Bosh harf, apostrof va diakritika farqisiz: «café» = «cafe», «so'z» = «soz». */
 export const fold = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘ʻʼ`]/g, '').trim();
 
-const LESSONS = COURSE.flatMap((u, i) => u.lessons.map((l) => ({ id: l.id, title: l.title, sub: `${i + 1}-liniya, ${u.title}`, key: fold(`${l.title} ${u.title} ${u.description} ${l.words.map((w) => `${w.fr} ${w.uz}`).join(' ')}`), head: fold(l.title) })));
+const LESSONS = COURSE.flatMap((u) => u.lessons.map((l) => ({ id: l.id, title: l.title, sub: u.title, key: fold(`${l.title} ${u.title} ${u.description} ${l.words.map((w) => `${w.fr} ${w.uz}`).join(' ')}`), head: fold(l.title) })));
 
 export function searchAll(state: GameState, q: string, max = 6): Hit[] {
   const f = fold(q);
