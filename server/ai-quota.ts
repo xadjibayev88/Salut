@@ -467,6 +467,16 @@ export function applyFreshKillSwitchFromEnv(env: NodeJS.ProcessEnv, connection: 
   }
 }
 
+/** Bugun hammaga birga ishlatilgani va chegarasi (server/limit-watch.ts ogohlantirishi uchun). */
+export function aiUsageTotal(now = Date.now()): { day: string; used: AiUsage; limit: AiUsage } | null {
+  try {
+    const day = dailyKey(now);
+    return { day, used: loadUsage(db(), day, 'global'), limit: quotaLimitsFromRuntime().global };
+  } catch {
+    return null;
+  }
+}
+
 export function reserveAiUsage(subject: AiSubject, usage: AiUsage, requestId: string): AiQuotaReservationResult {
   return defaultStore.reserveAiUsage(subject, usage, requestId);
 }

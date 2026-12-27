@@ -46,6 +46,8 @@ export interface GeminiApiProviderConfig {
   readonly retryDelayMs?: number;
   /** Called when Google refuses the key (limit reached or key invalid) so the operator can be alerted. */
   readonly onKeyProblem?: (problem: AiKeyProblemDetail) => void;
+  /** Har so'rov va 429 javobi (limit tugashidan oldin ogohlantirish: limit-watch.ts). */
+  readonly watch?: { count(model: string): void; refused(model: string, detail: string): void };
 }
 
 const STT_INSTRUCTION = `Sen nutqni matnga aylantiruvchisan. Gapiruvchi — fransuz tilini o'rganayotgan o'quvchi (ko'pincha o'zbek); u AI ustoz «Vivi» bilan jonli gaplashyapti.
@@ -173,6 +175,7 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
       const lane = own.signal;
       const transient = (status: number): Outcome<T> => ({ ok: false, transient: true, error: new AiProviderError('upstream_error', status) });
       let res: Response;
+      config.watch?.count(model);
       try {
         res = await fetchImpl(`${GEMINI_API_BASE}/${encodeURIComponent(model)}:${onText ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
           method: 'POST',
@@ -188,6 +191,7 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
         const detail = await res.text().catch(() => '');
         if (res.status !== 429) return transient(res.status);
         quotaRefused.add(model);
+        config.watch?.refused(model, detail);
         const whole = /PerDay|per[ _-]?day|daily/i.test(detail);
         if (whole) daily = true;
         resting.set(model, Date.now() + (whole ? DAY_REST_MS : MINUTE_REST_MS));
