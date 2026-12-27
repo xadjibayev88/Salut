@@ -105,6 +105,27 @@ describe('ovozli savolga bitta so\'rovda javob', () => {
     expect(none.events()).toEqual([expect.objectContaining({ code: 'ai_upstream_error' })]);
   });
 
+  it("Google «bandman» desa kutib o'tirmay qayta so'raladi, jim qolgan so'rov yonida yangisi boshlanadi", async () => {
+    const over: Answer = () => new Response('{}', { status: 503 });
+    const t = await ask([over, google(REPLY)]);
+    await t.done;
+    expect(t.fetchImpl.mock.calls.map((c) => /models\/([^:]+)/.exec(String(c[0]))![1])).toEqual(['gemini-3.5-flash-lite', 'gemini-3.6-flash']);
+    const silent = await ask([google(REPLY, { first: 3_000 }), google(REPLY, { first: 3_000 }), google(REPLY)], { provider: { hedgeMs: 15 } });
+    await silent.done;
+    expect(silent.fetchImpl).toHaveBeenCalledTimes(3);
+    expect(silent.events().at(-1)).toEqual({ done: true });
+    expect(silent.events().filter((e) => 'heard' in e)).toHaveLength(1);
+  });
+
+  it("oxirgi marta tez javob bergan model keyingi savolda birinchi so'raladi", async () => {
+    const over: Answer = () => new Response('{}', { status: 503 });
+    const { p, fetchImpl } = provider([over, google(REPLY), google(REPLY)], { talkModels: ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'] });
+    const call = { prompt: { contents: [{ role: 'user' as const, parts: [{ text: 'x' }] }] }, audio: new Uint8Array([1]), mimeType: 'audio/webm' };
+    await p.talk!(call, () => {});
+    await p.talk!(call, () => {});
+    expect(fetchImpl.mock.calls.map((c) => /models\/([^:]+)/.exec(String(c[0]))![1])).toEqual(['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.5-flash-lite']);
+  });
+
   it("javob yarmida uzilsa, xato oqim ichida aytiladi va boshqa model boshidan boshlamaydi", async () => {
     const t = await ask([google(REPLY.slice(0, -8), { die: true }), google(REPLY)]);
     await t.done;

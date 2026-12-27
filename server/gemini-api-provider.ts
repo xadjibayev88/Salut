@@ -21,14 +21,19 @@ const TTS_ATTEMPT_MS = 25_000;
 const TEXT_HEDGE_MS = 2_000;
 const STT_HEDGE_MS = 1_800;
 /** Ovozli savolga birinchi so'z odatda 1 s ichida keladi; kelmasa — keyingi model yonida boshlanadi. */
-const TALK_HEDGE_MS = 1_500;
+const TALK_HEDGE_MS = 1_400;
 const TALK_ATTEMPT_MS = 14_000;
+/** 429 dan keyingi dam: daqiqalik limit bir daqiqada, kunligi esa kechasi yangilanadi (vaqti-vaqti bilan yana sinaladi). */
+const MINUTE_REST_MS = 45_000;
+const DAY_REST_MS = 30 * 60_000;
 export const GEMINI_API_TTS_MODELS = new Set(['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts']);
 
 export interface GeminiApiProviderConfig {
   readonly apiKey?: string;
   /** Primary first; a later model is tried only when Google rejected the earlier one with 429 (not processed). */
   readonly textModels: readonly string[];
+  /** Order for spoken questions (default: `textModels`); after that the model that answered last goes first. */
+  readonly talkModels?: readonly string[];
   readonly ttsModels: readonly string[];
   readonly voice: string;
   readonly style?: string;
@@ -58,7 +63,7 @@ const TALK_INSTRUCTION = `OVOZLI SAVOL: oxirgi xabar — o'quvchining ovozi (aud
 "heard" qoidalari (faqat shu maydon uchun; javobga tegishli emas):
 ${STT_INSTRUCTION.split('\n').filter((line) => line.startsWith('- ') && !line.startsWith('- language')).map((line) => line.replace(/text bo'sh/g, '"heard" bo\'sh')).join('\n')}
 "heard" bo'sh bo'lsa "text" ham bo'sh bo'lsin. Aks holda "text" — shu gapga javobing: o'quvchi so'ragan yoki buyurgan ishni shu yerda bajarasan.
-CHIQISH: faqat {"heard":"aytilgan gap","cue":{"state":"speaking","face":"curious"},"text":"javob"} ko'rinishidagi JSON, maydonlar shu tartibda.`;
+CHIQISH: faqat {"heard":"o'quvchi aytgan gapning hammasi, boshidan oxirigacha","cue":{"state":"speaking","face":"curious"},"text":"javob"} ko'rinishidagi JSON, maydonlar shu tartibda.`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -131,12 +136,15 @@ const AUDIO_MIME = /^audio\/(webm|ogg|mp4|mpeg|wav|x-wav|aac|flac|mp3)$/;
 export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchImpl: typeof fetch): AiProvider {
   let styleRejected = false;
   type Outcome<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly transient: boolean; readonly error: AiProviderError; readonly fatal?: boolean };
+  /** Limiti tugagan model shu paytgacha so'ralmaydi: har savolda yana rad javobini kutish — bekorga ketgan vaqt. */
+  const resting = new Map<string, number>();
+  /** Ovozli savolga oxirgi marta birinchi bo'lib javob bergan model: Google'ning band soatlarida savol darhol unga boradi. */
+  let quickest = '';
   /**
-   * Attempt plan for the free tier: primary model; if it was only overloaded (503) or too slow, the primary
-   * once more after a short pause; then each fallback. Every attempt has its own time limit so one hung call
-   * cannot eat the whole route deadline. 429 (limit) moves straight on — repeating the same model won't help.
-   * `hedgeMs`: when the running attempt is still silent after this long, the next model starts beside it and
-   * the first complete answer wins — the learner never waits out a stuck model (seen live: 21 s, then 504).
+   * Attempt plan for the free tier. Google answers 503 or stays silent for single requests, not for the whole
+   * model, so an overloaded primary is asked again at once and a silent one gets company after `hedgeMs`:
+   * another model, or the same one once more when no spare is left. The first answer wins. 429 (limit) rests
+   * the model for a while. Every attempt has its own time limit so one hung call cannot eat the whole deadline.
    */
   const post = async <T>(
     models: readonly string[],
@@ -152,6 +160,8 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
     if (!key || /[\r\n\s]/.test(key)) throw new AiProviderError('auth_unavailable');
     const usable = [...new Set(models.filter((m) => allowed.has(m)))];
     if (!usable.length) throw new AiProviderError('provider_unavailable');
+    const awake = usable.filter((m) => (resting.get(m) ?? 0) <= Date.now());
+    const order = awake.length ? awake : usable;
     const quotaRefused = new Set<string>();
     let daily = false;
     const report = (problem: AiKeyProblemDetail) => {
@@ -178,7 +188,9 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
         const detail = await res.text().catch(() => '');
         if (res.status !== 429) return transient(res.status);
         quotaRefused.add(model);
-        if (/PerDay|per[ _-]?day|daily/i.test(detail)) daily = true;
+        const whole = /PerDay|per[ _-]?day|daily/i.test(detail);
+        if (whole) daily = true;
+        resting.set(model, Date.now() + (whole ? DAY_REST_MS : MINUTE_REST_MS));
         return { ok: false, transient: false, error: new AiProviderError('upstream_error', 429) };
       }
       if (!res.ok) {
@@ -196,6 +208,7 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
             if (winner && winner !== own) return transient(499);
             if (!winner) {
               winner = own;
+              quickest = model;
               for (const other of lanes.values()) if (other !== own) other.abort();
             }
             got = true;
@@ -220,42 +233,48 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
       }
     };
 
-    const fallbacks = usable.slice(1);
+    const main = order[0];
+    const tries = new Map<string, number>();
+    const spare = () => order.find((m) => m !== main && !tries.has(m) && !quotaRefused.has(m)) ?? null;
+    const again = (limit: number) => (!quotaRefused.has(main) && (tries.get(main) ?? 0) < limit ? main : null);
+    const mainTries = hedgeMs > 0 ? 3 : 2;
     const lanes = new Map<Promise<{ lane: AbortController; model: string; out: Outcome<T> }>, AbortController>();
-    const launch = (model: string, last: boolean) => {
+    const launch = (model: string) => {
       const lane = new AbortController();
-      // The last fallback is the final chance (and a slower model), so it gets 1.5× the time.
-      const run = attempt(model, last ? Math.round(attemptMs * 1.5) : attemptMs, lane).then((out) => ({ lane, model, out }));
+      tries.set(model, (tries.get(model) ?? 0) + 1);
+      // The last spare is the final chance (and a slower model), so it gets 1.5× the time.
+      const run = attempt(model, model !== main && !spare() ? Math.round(attemptMs * 1.5) : attemptMs, lane).then((out) => ({ lane, model, out }));
       lanes.set(run, lane);
     };
     const stopAll = () => { for (const lane of lanes.values()) lane.abort(); };
-    const launchFallback = () => { const model = fallbacks.shift()!; launch(model, fallbacks.length === 0); };
-    let repeated = false;
     let lastError = new AiProviderError('upstream_error');
-    launch(usable[0], false);
+    launch(main);
     while (lanes.size) {
       let timer: ReturnType<typeof setTimeout> | undefined;
-      const hedge = hedgeMs > 0 && lanes.size === 1 && fallbacks.length && !winner
-        ? [new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), hedgeMs); })]
-        : [];
+      const beside = hedgeMs > 0 && !winner && lanes.size < (onText ? 3 : 2) ? spare() ?? again(mainTries) : null;
+      const hedge = beside ? [new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), hedgeMs); })] : [];
       const done = await Promise.race([...lanes.keys(), ...hedge]);
       clearTimeout(timer);
       if (signal?.aborted) { stopAll(); throw new AiProviderError('request_aborted'); }
-      if (!done) { launchFallback(); continue; }
+      if (!done) { launch(beside!); continue; }
       for (const [run, lane] of lanes) if (lane === done.lane) lanes.delete(run);
       if (done.out.ok) { stopAll(); return done.out.value; }
+      if (winner && winner !== done.lane) continue; // the other model is already talking
       lastError = done.out.error;
       if (done.out.fatal) { stopAll(); throw lastError; }
-      if (lanes.size) continue; // the other model is already answering
-      if (done.model === usable[0] && done.out.transient && !repeated) {
-        repeated = true;
-        await new Promise((resolve) => setTimeout(resolve, config.retryDelayMs ?? 400));
+      if (lanes.size && !onText) continue; // the other model is already answering
+      const refused = quotaRefused.has(done.model) && done.model !== main;
+      // Oqimda band model o'rniga darhol boshqasi: 503 ning o'zi ham 1–1.5 soniyada keladi.
+      const model = done.out.transient ? (onText ? spare() : null) ?? again(2) ?? spare() ?? again(mainTries) : spare() ?? (refused ? again(mainTries) : null);
+      if (!model) continue;
+      if (model === main && !lanes.size) {
+        await new Promise((resolve) => setTimeout(resolve, config.retryDelayMs ?? 150));
         if (signal?.aborted) throw new AiProviderError('request_aborted');
-        launch(usable[0], false);
-      } else if (fallbacks.length) launchFallback();
+      }
+      launch(model);
     }
     // Every model refused on quota → the key's free limit is used up.
-    if (usable.every((m) => quotaRefused.has(m))) report({ kind: 'quota', model: usable[0], daily });
+    if (order.every((m) => quotaRefused.has(m))) report({ kind: 'quota', model: usable[0], daily });
     throw lastError;
   };
 
@@ -287,7 +306,9 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
         systemInstruction: { parts: [{ text: `${request.prompt.systemInstruction ?? ''}\n\n${TALK_INSTRUCTION}` }] },
         contents: [...contents.slice(0, -1), { ...last, parts: [{ inlineData: { mimeType: mime, data: Buffer.from(request.audio).toString('base64') } }, ...last.parts] }],
       };
-      await post(config.textModels, GEMINI_API_TEXT_MODELS, body, signal, config.textAttemptMs ?? TALK_ATTEMPT_MS, config.hedgeMs ?? TALK_HEDGE_MS, () => undefined, onText);
+      const models = config.talkModels ?? config.textModels;
+      const order = models.includes(quickest) ? [quickest, ...models] : models;
+      await post(order, GEMINI_API_TEXT_MODELS, body, signal, config.textAttemptMs ?? TALK_ATTEMPT_MS, config.hedgeMs ?? TALK_HEDGE_MS, () => undefined, onText);
     },
 
     async transcribe(request: TranscriptionRequest, signal?: AbortSignal): Promise<TranscriptionResult> {

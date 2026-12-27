@@ -87,6 +87,32 @@ describe('Gemini API (free) provider', () => {
     await expect(broken.p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).rejects.toMatchObject({ code: 'invalid_response' });
   });
 
+  it('rests a model whose limit is used up instead of asking it again for every question', async () => {
+    const x = { contents: [{ role: 'user' as const, parts: [{ text: 'x' }] }] };
+    const asked = (f: { mock: { calls: unknown[][] } }) => f.mock.calls.map((c) => /models\/([^:]+)/.exec(String(c[0]))![1]);
+    // Zaxira limiti tugagan: keyingi savollarda vaqt faqat asosiy modelga ketadi.
+    const spare = provider([json({}, 503), json({}, 503), json({}, 429), textReply({ uz: 'bir' }), json({}, 503), json({}, 503), textReply({ uz: 'ikki' })]);
+    await expect(spare.p.generateJson(x)).resolves.toEqual({ uz: 'bir' });
+    await expect(spare.p.generateJson(x)).resolves.toEqual({ uz: 'ikki' });
+    const LITE = 'gemini-3.5-flash-lite', OTHER = 'gemini-3.1-flash-lite';
+    expect(asked(spare.fetchImpl)).toEqual([LITE, LITE, OTHER, LITE, LITE, LITE, LITE]);
+    // Asosiysi tugagan bo'lsa — savol to'g'ridan-to'g'ri zaxiradan boshlanadi.
+    const main = provider([json({}, 429), textReply({ uz: 'bir' }), textReply({ uz: 'ikki' })]);
+    await main.p.generateJson(x);
+    await main.p.generateJson(x);
+    expect(asked(main.fetchImpl)).toEqual([LITE, OTHER, OTHER]);
+  });
+
+  it('asks a silent model once more beside itself when no spare is left', async () => {
+    let n = 0;
+    const fetchImpl = vi.fn((_url: string, init?: RequestInit) => ++n === 1
+      ? new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('aborted'))))
+      : Promise.resolve(textReply({ uz: 'ikkinchi' })));
+    const p = createGeminiApiProvider({ apiKey: KEY, textModels: ['gemini-3.5-flash-lite'], ttsModels: [], voice: 'Leda', hedgeMs: 15, textAttemptMs: 5_000 }, fetchImpl as unknown as typeof fetch);
+    await expect(p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).resolves.toEqual({ uz: 'ikkinchi' });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
   it('refuses to call Google without a usable key', async () => {
     const { p, fetchImpl } = provider([], { apiKey: '' });
     await expect(p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).rejects.toMatchObject({ code: 'auth_unavailable' });
@@ -203,7 +229,8 @@ describe('free mode configuration and consent', () => {
 
   it('defaults to flash TTS (lite as backup), Leda voice, and a refusal-only fallback text model', () => {
     const config = geminiApiProviderConfigFromEnv({ GEMINI_API_KEY: KEY });
-    expect(config.textModels).toEqual(['gemini-3.5-flash-lite', 'gemini-3.6-flash']);
+    expect(config.textModels).toEqual(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.6-flash']);
+    expect(geminiApiProviderConfigFromEnv({ GEMINI_API_KEY: KEY, GEMINI_FALLBACK_MODEL: 'gemini-3.6-flash' }).textModels).toEqual(['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite']);
     expect(config.ttsModels).toEqual(['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']);
     expect(config.voice).toBe('Leda');
   });

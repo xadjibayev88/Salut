@@ -56,11 +56,14 @@ function list(value: string | undefined, fallback: readonly string[]): readonly 
 /** Free Gemini API mode: primary model first, then the fallback used only after a 429 refusal. */
 export function geminiApiProviderConfigFromEnv(env: NodeJS.ProcessEnv): GeminiApiProviderConfig {
   const primary = env.VIVI_AI_MODEL ?? 'gemini-3.5-flash-lite';
-  // Live check (Nov 2026): 3.1-flash-lite answered 503 every time; 3.6-flash was 4/4 at ~2 s.
-  const fallback = env.GEMINI_FALLBACK_MODEL ?? 'gemini-3.6-flash';
+  // Live check (27 Dec 2026): 3.1-flash-lite answers voice in ~1.2 s and has its own free limit; 3.6-flash runs out
+  // after a few requests a day, 2.5-flash-lite is closed to new keys, 3.8-flash refuses minimal thinking.
+  const spares = [...list(env.GEMINI_FALLBACK_MODEL, []), 'gemini-3.1-flash-lite', 'gemini-3.6-flash'];
   return Object.freeze({
     apiKey: env.GEMINI_API_KEY,
-    textModels: Object.freeze([...new Set([primary, fallback])]),
+    textModels: Object.freeze([...new Set([primary, ...spares])]),
+    // Ovozli savolda 3.1 birinchi: sinovda har safar javob berdi va gapni to'liq eshitdi; limiti ham alohida.
+    talkModels: Object.freeze([...new Set(['gemini-3.1-flash-lite', primary, ...spares])]),
     // flash-tts first: in a live Uzbek test it was natural and tight (7 s) while lite padded long pauses (25 s).
     ttsModels: list(env.VIVI_TTS_MODELS, ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']),
     voice: env.VIVI_TTS_VOICE ?? env.GEMINI_TTS_VOICE ?? 'Leda',
