@@ -13,13 +13,13 @@ export const liveWsUrl = (version: LiveApiVersion): string =>
 
 /**
  * Jonli modellar: birinchisi asosiy, qolganlari zaxira — har modelning Google'dagi cheklovi alohida.
- * Bepul tarifda `gemini-live-1` butun ilovaga kuniga 20 ta ulanish beradi, `gemini-4-live` da kunlik chegara yo'q
- * (ai.google.dev/gemini-api/docs/rate-limits), shuning uchun `gemini-live-1` oxirida turadi.
+ * `gemini-3.8-live` birinchi: 2026-12-27 sinovlarida har safar gapirdi, `gemini-4-live` esa ulanib, yarmida jim qoldi.
+ * Bepul tarifda `gemini-live-1` butun ilovaga kuniga 20 ta ulanish beradi (ai.google.dev/gemini-api/docs/rate-limits), shuning uchun oxirida.
  */
-export const LIVE_MODELS = ['gemini-4-live', 'gemini-3.8-live', 'gemini-live-1'] as const;
+export const LIVE_MODELS = ['gemini-3.8-live', 'gemini-4-live', 'gemini-live-1'] as const;
 export const LIVE_MODEL_DEFAULT = LIVE_MODELS[0];
 /** Pullik tarifda (LIVE_PAID=1) tartib boshqa: `gemini-live-1` takroriy kontekstga 95% chegirma beradi, qolganlarida chegirma yo'q. */
-export const LIVE_MODELS_PAID = ['gemini-live-1', 'gemini-4-live', 'gemini-3.8-live'] as const;
+export const LIVE_MODELS_PAID = ['gemini-live-1', 'gemini-3.8-live', 'gemini-4-live'] as const;
 /** Google cheklovi: har modelga daqiqasiga shuncha kirish tokeni (rate-limits sahifasi). Keyingi darajada — LIVE_TPM. */
 export const LIVE_TPM = Object.freeze({ free: 65_000, paid: 250_000 });
 /**

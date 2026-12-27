@@ -468,12 +468,10 @@ export class LiveSession {
       const ask = how === 'switch' ? '[SOZLAMA ALMASHDI]' : '[SUHBAT BOSHLANDI]';
       this.say(ask);
       this.set({ thinking: true });
-      // Qo'riqchi: ustoz ovozi kelmasa (odatda 1 soniyada keladi) — qayta so'raymiz, yana jim bo'lsa keyingi model.
+      // Qo'riqchi: ustoz ovozi kelmasa (odatda 1 soniyada keladi) — kutib o'tirmasdan keyingi model.
       window.setTimeout(() => {
-        if (!mine() || this.heard) return;
-        this.say(ask);
-        window.setTimeout(() => { if (mine() && !this.heard) this.silent(); }, 6000);
-      }, 4500);
+        if (mine() && !this.heard) this.silent();
+      }, 5000);
       return;
     }
     // Google sessiyani yopmoqchi: gap tugashi bilan uzilmasdan qayta ulanamiz.

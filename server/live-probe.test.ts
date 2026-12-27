@@ -39,7 +39,7 @@ describe('Jonli rejim sinovi', () => {
 
 describe('Jonli model tanlash', () => {
   it("kunlik 20 ta ulanishli model asosiy emas, oxirgi zaxira", () => {
-    expect(LIVE_MODELS[0]).toBe('gemini-4-live');
+    expect(LIVE_MODELS[0]).toBe('gemini-3.8-live');
     expect(LIVE_MODELS.at(-1)).toBe('gemini-live-1');
   });
 
