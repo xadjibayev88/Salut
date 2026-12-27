@@ -2308,5 +2308,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "This hour's live time is used up — continuing in standard mode.",
  "Har soatda {0} daqiqa · tirik ovozda": "{0} minutes every hour · natural voice",
  "Jonli rejim soat {0} da yana ochiladi": "Live mode opens again at {0}",
- "Soat {0} da yana ochiladi": "Opens again at {0}"
+ "Soat {0} da yana ochiladi": "Opens again at {0}",
+ "Bepul: har soatda 10 daqiqa suhbat": "Free: 10 minutes of talk every hour",
+ "Bu soatdagi 10 daqiqa tugadi": "This hour's 10 minutes are used up",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "{0} minutes of free voice chat every hour. {1} min left now.",
+ "Hozir bepul ovoz ishlayapti.": "The free voice is on now."
 }

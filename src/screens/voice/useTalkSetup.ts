@@ -4,7 +4,7 @@ import { CUSTOM_ROLE_MIN, EXPLAIN_LANGS, ROLES } from '../../data/characters';
 import { applyChatTurn, type GameState } from '../../engine/game';
 import { learnerContext } from '../../engine/tutor';
 import type { CallOptions, VoiceConfig } from '../../engine/voice/call';
-import { loadPrefs, restUntil, savePrefs, setRestUntil, type VoicePrefs } from '../../engine/voice/prefs';
+import { loadPrefs, savePrefs, talkLeft, type VoicePrefs } from '../../engine/voice/prefs';
 import { cloudSttSupported } from '../../engine/voice/stt';
 import type { Talk } from '../../engine/voice/talk';
 import { setPremiumVoice } from '../../engine/voice/tier';
@@ -40,7 +40,10 @@ export function useTalkSetup() {
   const config = useVoiceConfig(n);
   const [prefs, setPrefsState] = useState<VoicePrefs>(loadPrefs);
   const [now, setNow] = useState(Date.now());
-  const rest = restUntil();
+  // Bepul: soatlik vaqtdan qolgani; Super'da soatlik cheklov yo'q.
+  const hour = config && config.premium === false ? talkLeft(config.sessionMinutes, now) : null;
+  const rest = hour?.restUntil ?? 0;
+  const talkMs = hour && !rest ? hour.leftMs : null;
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(t);
@@ -84,23 +87,20 @@ export function useTalkSetup() {
             volume: prefs.volume,
             name: state.name,
             context: () => learnerContext(state),
-            config,
+            config: talkMs === null ? config : { ...config, sessionMinutes: talkMs / 60_000 },
           }
         : null,
-    [config, prefs, micLang, state],
+    [config, prefs, micLang, state, talkMs],
   );
   const onUserTurn = useCallback(() => update((s) => applyChatTurn(s).state), [update]);
-  return { config, prefs, setPrefs, options, liveState, liveMode, liveOut, resting, rest, now, setNow, canTalk, customOk, isFree: !!config && config.premium === false, refresh, onUserTurn };
+  return { config, prefs, setPrefs, options, liveState, liveMode, liveOut, resting, rest, talkMs, now, setNow, canTalk, customOk, isFree: !!config && config.premium === false, refresh, onUserTurn };
 }
 
 /** Suhbat tugadi: yozuvi saqlanadi, bepul rejimning dam olish vaqti belgilanadi. Gap bo'lmagan bo'lsa — null. */
-export function finishTalk(t: Talk, config: VoiceConfig | null, state: GameState): Finished | null {
+export function finishTalk(t: Talk, state: GameState): Finished | null {
   const record = t.record();
   const talked = record.turns.some((x) => x.role === 'user');
   const limit = t.snap.endReason === 'limit';
-  // Bepul: kunlik oddiy sessiya ishlatildi (keyingisi ertaga). Super: faqat limitda.
-  // Jonli rejimning o'z daqiqalari bor (server hisoblaydi) — u oddiy rejimni bloklamaydi.
-  if (t.used.call && config && config.cooldownMinutes > 0 && ((limit && !t.snap.live) || (talked && !config.premium))) setRestUntil(Date.now() + config.cooldownMinutes * 60_000);
   // Xotiraga yuborishdan oldin foydalanuvchi aynan shu turnlarni ko'rib tasdiqlaydi.
   return talked ? { record, limit, offer: { memory: state.memory ?? '', turns: record.turns.map((x) => ({ role: x.role, text: x.text })).slice(-40), name: state.name } } : null;
 }

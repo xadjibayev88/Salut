@@ -2315,5 +2315,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "この1時間のライブ時間を使い切りました。通常モードで続けます。",
  "Har soatda {0} daqiqa · tirik ovozda": "1時間ごとに{0}分 · 自然な声",
  "Jonli rejim soat {0} da yana ochiladi": "ライブモードは{0}に再開します",
- "Soat {0} da yana ochiladi": "{0}に再開します"
+ "Soat {0} da yana ochiladi": "{0}に再開します",
+ "Bepul: har soatda 10 daqiqa suhbat": "無料：1時間ごとに10分の会話",
+ "Bu soatdagi 10 daqiqa tugadi": "この1時間の10分は終わりました",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "1時間ごとに{0}分の無料音声会話。残り{1}分です。",
+ "Hozir bepul ovoz ishlayapti.": "現在は無料の音声を使っています。"
 }

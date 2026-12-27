@@ -49,7 +49,6 @@ const num = (k: string, d: number) => (Number(env[k]) > 0 ? Number(env[k]) : d);
 const PORT = num('PORT', 8787);
 const TRUST_PROXY = env.TRUST_PROXY === '1';
 const SESSION_MIN = num('VOICE_SESSION_MINUTES', 10);
-const COOLDOWN_MIN = num('VOICE_COOLDOWN_MINUTES', 20);
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -219,13 +218,10 @@ function cspFor(html: string): string {
 // ---------- Bepul foydalanuvchilar uchun kunlik limit ----------
 // Super obunachilarda cheklov yo'q. Hisob bo'lsa — foydalanuvchi bo'yicha, mehmonlarda — IP bo'yicha.
 const FREE_MSGS = num('FREE_MESSAGES_PER_DAY', 30);
-const FREE_VOICE_MIN = num('FREE_VOICE_MINUTES', 5);
+// Ovozli suhbat (oddiy rejim): hammaga soatiga shuncha daqiqa bepul (egasi 2026-12-27). Super'da soatlik cheklov yo'q.
+const TALK_MIN_PER_HOUR = num('TALK_MINUTES_PER_HOUR', 10);
 const dailyUse = new Map<string, { day: string; n: number }>();
 const tashkentDay = () => new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);
-const minutesToTashkentMidnight = () => {
-  const t = new Date(Date.now() + 5 * 3600_000);
-  return Math.max(1, 24 * 60 - (t.getUTCHours() * 60 + t.getUTCMinutes()));
-};
 function quotaKey(req: IncomingMessage) {
   const uid = currentUserId(req);
   return uid ? `u:${uid}` : `ip:${clientIp(req)}`;
@@ -488,10 +484,11 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
       uzVoice: uzVoice.available,
       talk: sttReady && !!googleProvider.talk,
       voices: ttsReady || liveReady() ? [{ name: 'Xarakterga mos', id: '' }, ...VOICE_CHOICES.map((id) => ({ name: id, id }))] : [],
-      sessionMinutes: premium ? Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)) : Math.min(SESSION_MIN, FREE_VOICE_MIN) + bonusMin(req),
+      sessionMinutes: premium ? Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)) : TALK_MIN_PER_HOUR + bonusMin(req),
+      talkPerHour: premium ? null : TALK_MIN_PER_HOUR,
       rewardMinutes: REWARD_VIVI_MIN,
       rewardsLeft: premium ? 0 : bonusClaimsLeft(req),
-      cooldownMinutes: premium ? 0 : Math.max(COOLDOWN_MIN, minutesToTashkentMidnight()),
+      cooldownMinutes: premium ? 0 : 60, // faqat hali yangilanmagan ilovalar uchun; yangisi soatini o'zi hisoblaydi (prefs.ts)
       messagesLeft: freeLeft(req),
       live: liveReady() && superVoice,
       liveMinutes: liveReady() && superVoice ? Math.floor(liveLeftMs(req) / 60_000) : 0,
@@ -517,7 +514,9 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     const b = ((await readBody(req, 8 * 1024).catch(() => null)) ?? {}) as { text?: unknown; character?: unknown; mood?: unknown };
     const text = uzSpeakable(b.text);
     if (!text) return json(res, 400, { message: "Matn yo'q" });
-    const buf = await uzVoice.speak(text, uzVoiceOf(b.character, b.mood));
+    // Bitta yadro bir vaqtda ~5 suhbatga yetadi: gavjum paytda ovozi bor telefonlar o'zi gapiradi, navbat ovozi yo'qlarga qoladi.
+    if ((b as { spare?: unknown }).spare === true && uzVoice.busy()) return json(res, 503, { message: 'Ovoz navbati band' });
+    const buf = await uzVoice.speak(text, { ...uzVoiceOf(b.character, b.mood), later: (b as { later?: unknown }).later === true });
     if (!buf) return json(res, 503, { message: 'Ovoz hozir olinmadi' });
     res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': buf.byteLength, 'cache-control': 'no-store' });
     res.end(buf);
@@ -1122,6 +1121,7 @@ const server = createServer((req, res) => {
 });
 server.keepAliveTimeout = 65_000;
 
+console.log(`Kunlik AI chegarasi: hammaga ${AI_RUNTIME_CONFIG.quota.requestsPerDay} so'rov, ${AI_RUNTIME_CONFIG.quota.tokensPerDay} token, ${AI_RUNTIME_CONFIG.quota.sttAudioSecondsPerDay} s nutq; bir kishiga ${AI_RUNTIME_CONFIG.quota.subjectRequestsPerDay} so'rov, ${AI_RUNTIME_CONFIG.quota.subjectTokensPerDay} token, ${AI_RUNTIME_CONFIG.quota.subjectSttAudioSecondsPerDay} s nutq`);
 startBot();
 warmCompressed(ROOT);
 setTimeout(() => void checkLive().catch(() => undefined), 3000).unref();

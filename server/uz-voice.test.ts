@@ -44,6 +44,13 @@ describe('ovoz jarayoni', () => {
     expect(c.kill).toHaveBeenCalled();
     vi.useRealTimers();
   });
+  it('takrorlangan gap qayta o‘qilmaydi', async () => {
+    const c = fake(); const v = createUzVoice({ available: true, spawn: () => c as unknown as ChildProcess });
+    const one = await v.speak('Zo‘r!', how);
+    expect(await v.speak('Zo‘r!', how)).toBe(one);
+    expect(c.send).toHaveBeenCalledTimes(1);
+    v.stop();
+  });
   it('jarayon yiqilsa kutayotganlar darhol javob oladi va u bir daqiqa qayta ochilmaydi', async () => {
     const c = fake(false); const spawn = vi.fn(() => c as unknown as ChildProcess);
     const v = createUzVoice({ available: true, spawn, log: () => {} });
@@ -59,7 +66,9 @@ describe('ovoz jarayoni', () => {
     expect(await createUzVoice({ available: true, spawn, room: () => false, log: () => {} }).speak('a', how)).toBeNull();
     expect(spawn).not.toHaveBeenCalled();
     const v = createUzVoice({ available: true, spawn });
-    for (let i = 0; i < 6; i++) void v.speak('a', how);
+    for (let i = 0; i < 4; i++) void v.speak(`gap ${i}`, how);
+    expect(v.busy()).toBe(true);
+    for (let i = 4; i < 12; i++) void v.speak(`gap ${i}`, how);
     expect(await v.speak('ortiqcha', how)).toBeNull();
     v.stop();
   });

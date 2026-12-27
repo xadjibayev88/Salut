@@ -2316,5 +2316,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "इस घंटे का लाइव समय खत्म हो गया — सामान्य मोड में जारी रखते हैं।",
  "Har soatda {0} daqiqa · tirik ovozda": "हर घंटे {0} मिनट · स्वाभाविक आवाज़",
  "Jonli rejim soat {0} da yana ochiladi": "लाइव मोड {0} बजे फिर खुलेगा",
- "Soat {0} da yana ochiladi": "{0} बजे फिर खुलेगा"
+ "Soat {0} da yana ochiladi": "{0} बजे फिर खुलेगा",
+ "Bepul: har soatda 10 daqiqa suhbat": "मुफ़्त: हर घंटे 10 मिनट बातचीत",
+ "Bu soatdagi 10 daqiqa tugadi": "इस घंटे के 10 मिनट खत्म हुए",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "हर घंटे {0} मिनट मुफ़्त वॉयस बातचीत। अभी {1} मिनट बाकी हैं।",
+ "Hozir bepul ovoz ishlayapti.": "अभी मुफ़्त आवाज़ चल रही है।"
 }

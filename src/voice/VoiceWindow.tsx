@@ -54,7 +54,7 @@ export function VoiceWindow({ onClose }: { onClose: () => void }) {
   useEffect(() => { if (!s.prefs.introSeen) s.setPrefs({ introSeen: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onEnded = useCallback((t: Talk) => {
-    const f = finishTalk(t, s.config, state);
+    const f = finishTalk(t, state);
     if (f) putFinished(f);
     leave(f ? '#/tutor' : undefined);
   }, [s.config, state, leave]);

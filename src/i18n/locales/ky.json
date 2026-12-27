@@ -2310,5 +2310,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Бул сааттагы түз убакыт бүттү — жөнөкөй режимде улантабыз.",
  "Har soatda {0} daqiqa · tirik ovozda": "Ар саатта {0} мүнөт · жандуу үн",
  "Jonli rejim soat {0} da yana ochiladi": "Түз режим саат {0} кайра ачылат",
- "Soat {0} da yana ochiladi": "Саат {0} кайра ачылат"
+ "Soat {0} da yana ochiladi": "Саат {0} кайра ачылат",
+ "Bepul: har soatda 10 daqiqa suhbat": "Акысыз: ар бир саатта 10 мүнөт сүйлөшүү",
+ "Bu soatdagi 10 daqiqa tugadi": "Бул сааттын 10 мүнөтү бүттү",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "Ар бир саатта {0} мүнөт акысыз үн менен маек. Азыр {1} мүнөт калды.",
+ "Hozir bepul ovoz ishlayapti.": "Азыр акысыз үн иштеп жатат."
 }

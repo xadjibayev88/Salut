@@ -2316,5 +2316,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Живое время на этот час закончилось — продолжаем в обычном режиме.",
  "Har soatda {0} daqiqa · tirik ovozda": "{0} минут каждый час · живой голос",
  "Jonli rejim soat {0} da yana ochiladi": "Живой режим снова откроется в {0}",
- "Soat {0} da yana ochiladi": "Снова откроется в {0}"
+ "Soat {0} da yana ochiladi": "Снова откроется в {0}",
+ "Bepul: har soatda 10 daqiqa suhbat": "Бесплатно: 10 минут разговора каждый час",
+ "Bu soatdagi 10 daqiqa tugadi": "10 минут на этот час закончились",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "Каждый час {0} минут бесплатного голосового разговора. Сейчас осталось {1} мин.",
+ "Hozir bepul ovoz ishlayapti.": "Сейчас работает бесплатный голос."
 }

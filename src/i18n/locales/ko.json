@@ -2316,5 +2316,10 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "이번 시간의 라이브 시간을 모두 사용했어요. 일반 모드로 계속할게요.",
  "Har soatda {0} daqiqa · tirik ovozda": "매시간 {0}분 · 자연스러운 음성",
  "Jonli rejim soat {0} da yana ochiladi": "라이브 모드는 {0}에 다시 열려요",
- "Soat {0} da yana ochiladi": "{0}에 다시 열려요"
+ "Soat {0} da yana ochiladi": "{0}에 다시 열려요",
+ "Bepul: har soatda 10 daqiqa suhbat": "무료: 매시간 10분 대화",
+ "Bu soatdagi 10 daqiqa tugadi": "이번 시간의 10분을 다 썼어요",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "매시간 {0}분 무료 음성 대화. 지금 {1}분 남았어요.",
+ "Hozir bepul ovoz ishlayapti.": "지금 무료 음성을 사용 중이에요.",
+ "Bu soatdagi 10 daqiqa tugadi, jonim 😿": "이번 시간의 10분이 끝났어요, 아쉬워요 😿"
 }

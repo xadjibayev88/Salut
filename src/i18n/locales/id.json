@@ -2310,5 +2310,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Waktu langsung untuk jam ini sudah habis — lanjut dengan mode biasa.",
  "Har soatda {0} daqiqa · tirik ovozda": "{0} menit setiap jam · suara alami",
  "Jonli rejim soat {0} da yana ochiladi": "Mode Langsung dibuka lagi pukul {0}",
- "Soat {0} da yana ochiladi": "Dibuka lagi pukul {0}"
+ "Soat {0} da yana ochiladi": "Dibuka lagi pukul {0}",
+ "Bepul: har soatda 10 daqiqa suhbat": "Gratis: 10 menit obrolan setiap jam",
+ "Bu soatdagi 10 daqiqa tugadi": "10 menit untuk jam ini sudah habis",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "{0} menit obrolan suara gratis setiap jam. Sekarang tersisa {1} menit.",
+ "Hozir bepul ovoz ishlayapti.": "Suara gratis sedang aktif sekarang."
 }

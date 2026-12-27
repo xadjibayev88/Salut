@@ -8,6 +8,7 @@ import { VoiceCall, type CallOptions, type Notice } from './call';
 import { addNumbers, type SpeechNumbers } from './fluency';
 import { LiveSession } from './live';
 import { displayText, talkStats } from './markers';
+import { spendTalk } from './prefs';
 import type { InputMode, SessionRecord } from './prefs';
 import type { SttResult } from './stt-result';
 
@@ -117,8 +118,11 @@ export class Talk {
     this.used.call = true;
     const c = new VoiceCall({ ...this.o, carry: this.snap.turns });
     this.call = c;
+    let spent = 0;
     c.onUserTurn = () => this.onUserTurn?.();
     c.onUpdate = (v) => {
+      // Bepul soatlik vaqt suhbat davomida yechiladi: ilova birdan yopilsa ham hisob to'g'ri qoladi.
+      if (this.o.config.premium === false && (v.elapsedMs - spent >= 5000 || (v.phase === 'ended' && v.elapsedMs > spent))) { spendTalk(v.elapsedMs - spent); spent = v.elapsedMs; }
       if (this.call !== c) return;
       this.set({
         live: false, phase: v.phase === 'user' ? 'listening' : v.phase, cue: v.cue, turns: v.turns.map((t) => ({ role: t.role, text: t.text })),

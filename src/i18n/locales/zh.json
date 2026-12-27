@@ -2316,5 +2316,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "本小时的实时时长已用完，将以普通模式继续。",
  "Har soatda {0} daqiqa · tirik ovozda": "每小时 {0} 分钟 · 自然语音",
  "Jonli rejim soat {0} da yana ochiladi": "实时模式将于 {0} 重新开放",
- "Soat {0} da yana ochiladi": "将于 {0} 重新开放"
+ "Soat {0} da yana ochiladi": "将于 {0} 重新开放",
+ "Bepul: har soatda 10 daqiqa suhbat": "免费：每小时 10 分钟对话",
+ "Bu soatdagi 10 daqiqa tugadi": "本小时的 10 分钟已用完",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "每小时 {0} 分钟免费语音对话。现在还剩 {1} 分钟。",
+ "Hozir bepul ovoz ishlayapti.": "现在使用的是免费语音。"
 }

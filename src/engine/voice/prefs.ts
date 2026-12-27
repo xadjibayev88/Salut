@@ -62,7 +62,7 @@ export interface SessionRecord {
 
 const PREFS_KEY = 'salut.voice.prefs.v1';
 const HISTORY_KEY = 'salut.voice.history.v1';
-const REST_KEY = 'salut.voice.rest.v1';
+const HOUR_KEY = 'salut.voice.hour.v1';
 
 export const DEFAULT_PREFS: VoicePrefs = {
   character: 'classic',
@@ -134,9 +134,26 @@ export function saveSession(rec: SessionRecord) {
   write(HISTORY_KEY, list.slice(0, 30));
 }
 
-/** Vivi dam olish vaqti (sessiya limiti tugagach). */
-export const restUntil = (): number => read<number>(REST_KEY, 0);
-export const setRestUntil = (t: number) => write(REST_KEY, t);
+/** Oddiy ovozli suhbat vaqti: soat birinchi suhbatdan ochiladi, 60 daqiqadan keyin yangilanadi. */
+const HOUR_MS = 60 * 60_000;
+/** Shundan kam qolsa yangi suhbat ochilmaydi. */
+export const TALK_MIN_MS = 30_000;
+interface TalkHour { from: number; usedMs: number }
+const talkHour = (now: number): TalkHour | null => {
+  const h = read<TalkHour | null>(HOUR_KEY, null);
+  return h && now >= h.from && now - h.from < HOUR_MS ? h : null;
+};
+export function spendTalk(ms: number, now = Date.now()) {
+  if (!(ms > 0)) return;
+  const h = talkHour(now);
+  write(HOUR_KEY, h ? { from: h.from, usedMs: h.usedMs + ms } : { from: now - ms, usedMs: ms });
+}
+/** Shu soatda qolgan vaqt va tugagan bo'lsa qachon yangilanishi (0 — kutish shart emas). */
+export function talkLeft(minutes: number, now = Date.now()): { leftMs: number; restUntil: number } {
+  const h = talkHour(now);
+  const leftMs = Math.max(0, minutes * 60_000 - (h?.usedMs ?? 0));
+  return { leftMs, restUntil: h && leftMs < TALK_MIN_MS ? h.from + HOUR_MS : 0 };
+}
 
 /** Rekordlar: oldingi sessiyalar bilan solishtirish. */
 export function compareStats(current: { stats: TalkStats; speakingMs: number }, history: SessionRecord[], excludeId?: string) {

@@ -58,6 +58,8 @@ export interface VoiceConfig {
   voices: { id: string; name: string }[];
   sessionMinutes: number;
   cooldownMinutes: number;
+  /** Bepul: soatiga necha daqiqa (Super — null). */
+  talkPerHour?: number | null;
   /** Bugun qolgan bepul xabarlar (Super — null). */
   messagesLeft?: number | null;
   messagesPerDay?: number | null;

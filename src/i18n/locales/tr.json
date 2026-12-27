@@ -2307,5 +2307,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Bu saatlik canlı süre bitti — normal modda devam ediyoruz.",
  "Har soatda {0} daqiqa · tirik ovozda": "Her saat {0} dakika · doğal ses",
  "Jonli rejim soat {0} da yana ochiladi": "Canlı mod saat {0} itibarıyla yeniden açılacak",
- "Soat {0} da yana ochiladi": "Saat {0} itibarıyla yeniden açılacak"
+ "Soat {0} da yana ochiladi": "Saat {0} itibarıyla yeniden açılacak",
+ "Bepul: har soatda 10 daqiqa suhbat": "Ücretsiz: her saat 10 dakika sohbet",
+ "Bu soatdagi 10 daqiqa tugadi": "Bu saatin 10 dakikası bitti",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "Her saat {0} dakika ücretsiz sesli sohbet. Şu an {1} dakika kaldı.",
+ "Hozir bepul ovoz ishlayapti.": "Şu anda ücretsiz ses çalışıyor."
 }

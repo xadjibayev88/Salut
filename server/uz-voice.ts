@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url';
 export const UZ_MAX_CHARS = 320;
 const IDLE_MS = 3 * 60_000;
 const JOB_MS = 12_000;
-const MAX_QUEUE = 6;
+const MAX_QUEUE = 12;
+const BUSY_AT = 4;
+/** Takrorlanadigan qisqa gaplar («Zo'r!», salom) qayta o'qilmaydi. */
+const CACHE_BYTES = 10 * 1024 * 1024;
 const RETRY_MS = 60_000;
 /** Ovoz jarayoni band qiladigan xotira va xavfsizlik zaxirasi. */
 const NEED_BYTES = 255 * 1024 * 1024;
@@ -69,10 +72,16 @@ export function roomFor(need: number, read = (f: string) => readFileSync(`/sys/f
 interface Job { done: (wav: Buffer | null) => void }
 type Spawn = () => ChildProcess;
 
+export interface UzHow { voice: string; manner: string; later?: boolean }
 export interface UzVoice {
   readonly available: boolean;
   warm(): void;
-  speak(text: string, how: { voice: string; manner: string }): Promise<Buffer | null>;
+  /** `later` — oldindan so'ralgan keyingi gap: birinchi gaplar undan oldin o'qiladi. */
+  speak(text: string, how: UzHow): Promise<Buffer | null>;
+  /** Navbat uzun: telefonida o'zbekcha ovozi bor odam hozir o'sha ovozdan foydalansin. */
+  busy(): boolean;
+  /** Keshsiz o'qish. */
+  make(text: string, how: UzHow): Promise<Buffer | null>;
   stop(): void;
 }
 
@@ -83,6 +92,8 @@ export function createUzVoice(opt: { available: boolean; spawn: Spawn; room?: ()
   let blockedUntil = 0;
   let seq = 0;
   const jobs = new Map<number, Job>();
+  const ready = new Map<string, Promise<Buffer | null>>();
+  let kept = 0;
   const drop = (c: ChildProcess) => {
     if (child !== c) return;
     child = null;
@@ -118,7 +129,27 @@ export function createUzVoice(opt: { available: boolean; spawn: Spawn; room?: ()
   return {
     available: opt.available,
     warm() { if (start()) rest(); },
+    busy: () => jobs.size >= BUSY_AT,
     speak(text, how) {
+      const key = `${how.voice}|${how.manner}|${text}`;
+      const had = ready.get(key);
+      if (had) { ready.delete(key); ready.set(key, had); return had; }
+      const job = this.make(text, how);
+      ready.set(key, job);
+      void job.then((wav) => {
+        if (!wav) return void ready.delete(key);
+        kept += wav.length;
+        for (const [k, p] of ready) {
+          if (kept <= CACHE_BYTES) break;
+          if (k === key) continue;
+          ready.delete(k);
+          void p.then((w) => { kept -= w?.length ?? 0; });
+          break;
+        }
+      });
+      return job;
+    },
+    make(text, how) {
       if (jobs.size >= MAX_QUEUE) return Promise.resolve(null);
       const c = start();
       if (!c) return Promise.resolve(null);

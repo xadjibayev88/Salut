@@ -2311,5 +2311,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Осы сағаттағы тікелей уақыт бітті — қарапайым режимде жалғастырамыз.",
  "Har soatda {0} daqiqa · tirik ovozda": "Әр сағатта {0} минут · тірі дауыс",
  "Jonli rejim soat {0} da yana ochiladi": "Тікелей режим сағат {0} қайта ашылады",
- "Soat {0} da yana ochiladi": "Сағат {0} қайта ашылады"
+ "Soat {0} da yana ochiladi": "Сағат {0} қайта ашылады",
+ "Bepul: har soatda 10 daqiqa suhbat": "Тегін: әр сағатта 10 минут сөйлесу",
+ "Bu soatdagi 10 daqiqa tugadi": "Осы сағаттың 10 минуты бітті",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "Әр сағатта {0} минут тегін дауыстық әңгіме. Қазір {1} минут қалды.",
+ "Hozir bepul ovoz ishlayapti.": "Қазір тегін дауыс істеп тұр."
 }

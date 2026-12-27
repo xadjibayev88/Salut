@@ -171,7 +171,7 @@ export class TtsQueue {
    */
   private prefetch() {
     if (this.engine === 'browser' && this.serverUz()) {
-      for (const it of this.items.slice(0, 2)) for (const s of this.spoken(it.raw)) if (!s.fr) void this.uzClip(s.text);
+      for (const [i, it] of this.items.slice(0, 2).entries()) for (const s of this.spoken(it.raw)) if (!s.fr) void this.uzClip(s.text, i > 0 || this.playing);
       return;
     }
     if (this.engine !== 'elevenlabs') return;
@@ -344,10 +344,10 @@ export class TtsQueue {
     return langSegments(clean);
   }
 
-  private uzClip(text: string): Promise<Blob | null> {
+  private uzClip(text: string, later = false): Promise<Blob | null> {
     const had = this.uzClips.get(text);
     if (had) return had;
-    const job = fetchUz(text, this.character, this.mood, this.uzStop.signal);
+    const job = fetchUz(text, this.character, this.mood, this.uzStop.signal, !!voiceFor('uz'), later);
     this.uzClips.set(text, job);
     return job;
   }
@@ -448,9 +448,11 @@ export function sayChunks(text: string, max = 150): string[] {
   return out;
 }
 
-async function fetchUz(text: string, character: string, mood: string, signal: AbortSignal): Promise<Blob | null> {
+/** `later` — hozir emas, keyingi gap: javobi endi boshlanayotgan odam navbatda oldinroq turadi.
+ * `spare` — telefonda ham o'zbekcha ovoz bor: server gavjum yoki sekin bo'lsa kutib o'tirilmaydi. */
+async function fetchUz(text: string, character: string, mood: string, signal: AbortSignal, spare: boolean, later: boolean): Promise<Blob | null> {
   try {
-    const res = await fetch('./api/say-uz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, character, mood }), signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(13_000)]) : signal });
+    const res = await fetch('./api/say-uz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, character, mood, spare, later }), signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(spare ? 5_000 : 13_000)]) : signal });
     if (!res.ok) return null;
     const blob = await res.blob();
     return blob.size > 300 ? blob : null;

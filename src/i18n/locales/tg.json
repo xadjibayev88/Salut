@@ -2309,5 +2309,9 @@
  "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Вақти зиндаи ин соат тамом шуд — дар ҳолати оддӣ идома медиҳем.",
  "Har soatda {0} daqiqa · tirik ovozda": "Ҳар соат {0} дақиқа · овози зинда",
  "Jonli rejim soat {0} da yana ochiladi": "Ҳолати зинда соати {0} боз кушода мешавад",
- "Soat {0} da yana ochiladi": "Соати {0} боз кушода мешавад"
+ "Soat {0} da yana ochiladi": "Соати {0} боз кушода мешавад",
+ "Bepul: har soatda 10 daqiqa suhbat": "Ройгон: ҳар соат 10 дақиқа суҳбат",
+ "Bu soatdagi 10 daqiqa tugadi": "10 дақиқаи ин соат тамом шуд",
+ "Har soatda {0} daqiqa bepul ovozli suhbat. Hozir {1} daqiqa qoldi.": "Ҳар соат {0} дақиқа суҳбати овозии ройгон. Ҳоло {1} дақиқа монд.",
+ "Hozir bepul ovoz ishlayapti.": "Ҳоло овози ройгон кор мекунад."
 }
