@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { liveCandidates, liveWsUrl, pickLive, probeLive, voiceRefused } from './live-probe.ts';
+import { createLivePicker, LIVE_BUSY_MS, LIVE_MODELS, liveCandidates, liveWsUrl, pickLive, probeLive, voiceRefused } from './live-probe.ts';
 
 type Handlers = { onopen?: () => void; onmessage?: (e: { data: unknown }) => void; onclose?: (e: { code: number; reason: string }) => void };
 
@@ -29,11 +29,44 @@ describe('Jonli rejim sinovi', () => {
 
   it('birinchi ishlagan nomzod tanlanadi, logga kalit tushmaydi', async () => {
     const logs: string[] = [];
-    const picked = await pickLive(liveCandidates('a', 'b'), async (c) => ({ ...c, ok: c.model === 'b', code: 0, reason: 'x' }), (m) => logs.push(m));
+    const picked = await pickLive(liveCandidates('a', ['b']), async (c) => ({ ...c, ok: c.model === 'b', code: 0, reason: 'x' }), (m) => logs.push(m));
     expect(picked).toEqual({ model: 'b', version: 'v1alpha' });
     expect(logs).toHaveLength(3);
     expect(logs.join()).not.toMatch(/SECRET|auth_tokens/);
-    expect(await pickLive(liveCandidates('a', 'a'), async (c) => ({ ...c, ok: false, code: 1, reason: '' }), () => undefined)).toBeNull();
+    expect(await pickLive(liveCandidates('a', ['a']), async (c) => ({ ...c, ok: false, code: 1, reason: '' }), () => undefined)).toBeNull();
+  });
+});
+
+describe('Jonli model tanlash', () => {
+  it("kunlik 20 ta ulanishli model asosiy emas, oxirgi zaxira", () => {
+    expect(LIVE_MODELS[0]).toBe('gemini-4-live');
+    expect(LIVE_MODELS.at(-1)).toBe('gemini-live-1');
+  });
+
+  it("cheklangan model hammaga bir muddat chetlab o'tiladi, keyin qaytadi", () => {
+    let t = 0;
+    const p = createLivePicker('a', ['b', 'c'], () => t);
+    expect(p.pick(undefined)?.model).toBe('a');
+    expect(p.markBusy('a')).toBe(true);
+    expect(p.pick(['a'])?.model).toBe('b');
+    expect(p.pick([])?.model).toBe('b');
+    t = LIVE_BUSY_MS;
+    expect(p.pick([])?.model).toBe('a');
+  });
+
+  it("hammasi band bo'lsa ham ilova aytmagan model beriladi; hammasi aytilgan bo'lsa — null", () => {
+    const p = createLivePicker('a', ['b'], () => 0);
+    p.markBusy('a'); p.markBusy('b');
+    expect(p.pick([])?.model).toBe('a');
+    expect(p.pick(['a', 'b'])).toBeNull();
+  });
+
+  it("begona nom va buzuq so'rov hech narsani o'zgartirmaydi, sinov topgan versiya saqlanadi", () => {
+    const p = createLivePicker('a', ['b'], () => 0);
+    p.found({ model: 'b', version: 'v1beta', plain: true });
+    for (const x of ['gpt; DROP', 5, null, { a: 1 }]) expect(p.markBusy(x)).toBe(false);
+    expect(p.pick('b')).toEqual({ model: 'b', version: 'v1beta', plain: true });
+    expect(p.pick(['b'])).toEqual({ model: 'a', version: 'v1alpha' });
   });
 });
 

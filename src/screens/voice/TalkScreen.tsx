@@ -28,7 +28,7 @@ import '../../ui/hori.css';
 import { Aura, type Phase } from '../../voice/aura';
 import { dropAway, liftDrop } from '../../voice/fold';
 import { Said } from './Said';
-import { consentNeeded, consentPrefs, ConsentSheet, TalkSettings, type LiveState } from './TalkSettings';
+import { consentNeeded, consentPrefs, ConsentSheet, liveReopens, TalkSettings, type LiveState } from './TalkSettings';
 
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -113,9 +113,9 @@ function Typing({ disabled, onSend, onMic }: { disabled: boolean; onSend: (t: st
   );
 }
 
-export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnded, onUserTurn, onHub }: {
+export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnded, onUserTurn, onLiveSpent, onHub }: {
   options: TalkOptions; prefs: VoicePrefs; liveState: LiveState;
-  onPrefs: (p: Partial<VoicePrefs>) => void; onLocked: () => void; onEnded: (t: Talk) => void; onUserTurn: () => void;
+  onPrefs: (p: Partial<VoicePrefs>) => void; onLocked: () => void; onEnded: (t: Talk) => void; onUserTurn: () => void; onLiveSpent: () => void;
   /** Vivi sahifasiga o'tish (xarakter, mavzu, tarix va matnli suhbat). */
   onHub?: () => void;
 }) {
@@ -135,6 +135,7 @@ export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnd
     setImmersive(true);
     talk.onUpdate = setS;
     talk.onUserTurn = onUserTurn;
+    talk.onLiveSpent = onLiveSpent;
     talk.start();
     if (prefs.fullscreen) void root.current?.requestFullscreen?.().catch(() => undefined);
     return () => {
@@ -327,7 +328,7 @@ export function TalkScreen({ options, prefs, liveState, onPrefs, onLocked, onEnd
         </footer>
       )}
 
-      {sheet === 'settings' && <TalkSettings prefs={prefs} config={options.config} live={s.live} liveState={liveState} onPrefs={change} onCharacter={pick} onLive={setLive} onLocked={onLocked} onHub={onHub} onClose={() => setSheet(null)} />}
+      {sheet === 'settings' && <TalkSettings prefs={prefs} config={options.config} live={s.live} liveState={liveState} onPrefs={change} onCharacter={pick} onLive={setLive} onLocked={onLocked} onHub={onHub} onClose={() => setSheet(null)} reopens={liveState === 'out' ? liveReopens(options.config) : ''} />}
       {sheet === 'text' && (
         <div className="modal-back" onClick={() => setSheet(null)}>
           <div className="sheet tk-sheet" role="dialog" aria-label="Suhbat matni" onClick={(e) => e.stopPropagation()}>

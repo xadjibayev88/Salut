@@ -2310,5 +2310,11 @@
  "Yo'q": "Нет",
  "Yoki {0} bilan oching": "Или откройте: {0}",
  "Yozib so'rash": "Написать вопрос",
- "O'zimni fransuzcha tanishtirishni o'rgating": "Научи меня представляться по-французски"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "Научи меня представляться по-французски",
+ "{0} daqiqa qoldi": "осталось {0} мин",
+ "Bu soatdagi jonli vaqt tugadi": "Живое время на этот час закончилось",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Живое время на этот час закончилось — продолжаем в обычном режиме.",
+ "Har soatda {0} daqiqa · tirik ovozda": "{0} минут каждый час · живой голос",
+ "Jonli rejim soat {0} da yana ochiladi": "Живой режим снова откроется в {0}",
+ "Soat {0} da yana ochiladi": "Снова откроется в {0}"
 }

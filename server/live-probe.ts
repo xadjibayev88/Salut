@@ -10,13 +10,17 @@ export interface LiveProbeResult extends LiveCandidate { readonly ok: boolean; r
 export const liveWsUrl = (version: LiveApiVersion): string =>
   `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${version}.GenerativeService.BidiGenerateContentConstrained`;
 
-/** Google hozir tavsiya qiladigan barqaror jonli model va undan oldingisi (zaxira). */
-export const LIVE_MODEL_DEFAULT = 'gemini-live-1';
-export const LIVE_MODEL_PREVIOUS = 'gemini-3.8-live';
+/**
+ * Jonli modellar: birinchisi asosiy, qolganlari zaxira — har modelning Google'dagi cheklovi alohida.
+ * Bepul tarifda `gemini-live-1` butun ilovaga kuniga 20 ta ulanish beradi, `gemini-4-live` da kunlik chegara yo'q
+ * (ai.google.dev/gemini-api/docs/rate-limits), shuning uchun `gemini-live-1` oxirida turadi.
+ */
+export const LIVE_MODELS = ['gemini-4-live', 'gemini-3.8-live', 'gemini-live-1'] as const;
+export const LIVE_MODEL_DEFAULT = LIVE_MODELS[0];
 
-/** Sinov tartibi: tanlangan model avval, keyin zaxira model; hech biri til kodi bilan ochilmasa — shu tartib til kodisiz. */
-export function liveCandidates(model: string, fallbackModel = model === LIVE_MODEL_DEFAULT ? LIVE_MODEL_PREVIOUS : LIVE_MODEL_DEFAULT): readonly LiveCandidate[] {
-  const models = [...new Set([model, fallbackModel])];
+/** Sinov tartibi: tanlangan model avval, keyin zaxiralar; hech biri til kodi bilan ochilmasa — shu tartib til kodisiz. */
+export function liveCandidates(model: string, rest: readonly string[] = LIVE_MODELS): readonly LiveCandidate[] {
+  const models = [...new Set([model, ...rest])];
   const all = models.flatMap((m) => (['v1alpha', 'v1beta'] as const).map((version): LiveCandidate => ({ model: m, version })));
   return [...all, ...all.map((c): LiveCandidate => ({ ...c, plain: true }))];
 }
@@ -63,6 +67,36 @@ export async function pickLive(candidates: readonly LiveCandidate[], probe: (c: 
     if (r.ok) return { model: r.model, version: r.version, ...(r.plain ? { plain: true as const } : {}) };
   }
   return null;
+}
+
+/** Cheklovga tushgan model shuncha vaqt chetlab o'tiladi (Google cheklovi daqiqalik). */
+export const LIVE_BUSY_MS = 90_000;
+
+/**
+ * Har ulanish uchun model tanlaydi. Google bittasini cheklasa, ilova buni aytadi: o'sha odam darhol keyingi modelda
+ * davom etadi, boshqalar ham bir muddat zaxiradan boshlaydi — hech kim «limit tugadi» ga urilmaydi.
+ */
+export function createLivePicker(model: string, rest: readonly string[] = LIVE_MODELS, now: () => number = Date.now) {
+  const models = [...new Set([model, ...rest])];
+  const busy = new Map<string, number>();
+  let first: LiveCandidate = { model, version: 'v1alpha' };
+  return {
+    first: () => first,
+    /** Ishga tushishdagi sinov topgan model. */
+    found(c: LiveCandidate) { first = c; },
+    /** Begona nom yoki shakl hech narsani o'zgartirmaydi. */
+    markBusy(name: unknown): boolean {
+      if (typeof name !== 'string' || !models.includes(name)) return false;
+      busy.set(name, now() + LIVE_BUSY_MS);
+      return true;
+    },
+    /** `skip` — shu odamda hozirgina ishlamagan modellar. Hammasi o'tib bo'lingan bo'lsa null. */
+    pick(skip: unknown): LiveCandidate | null {
+      const bad = new Set(Array.isArray(skip) ? skip.slice(0, 8) : []);
+      const free = [first, ...models.filter((m) => m !== first.model).map((m): LiveCandidate => ({ model: m, version: 'v1alpha' }))].filter((c) => !bad.has(c.model));
+      return free.find((c) => (busy.get(c.model) ?? 0) <= now()) ?? free[0] ?? null;
+    },
+  };
 }
 
 /** Model bu ovozni qabul qilmadi (1007/1008 — sozlama xato). Kvota yoki server xatosi (1011) vaqtinchalik: ovoz o'chirilmaydi. */

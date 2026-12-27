@@ -52,12 +52,16 @@ export class Talk {
   snap: TalkSnap;
   onUpdate?: (s: TalkSnap) => void;
   onUserTurn?: () => void;
+  /** Shu soatdagi jonli vaqt tugadi — suhbat oddiy rejimga o'tdi. */
+  onLiveSpent?: () => void;
   readonly used = { live: false, call: false };
   private o: TalkOptions;
   private liveS: LiveSession | null = null;
   private call: VoiceCall | null = null;
   private before = { ms: 0, speakingMs: 0, numbers: NO_NUMBERS };
   private at = Date.now();
+  /** Rejim almashganda ko'rsatilayotgan yozuv ('' — yo'q). */
+  private swapNote = '';
   private readonly id = `talk-${Date.now()}`;
 
   constructor(o: TalkOptions) {
@@ -94,6 +98,11 @@ export class Talk {
       if (n > users) for (; users < n; users++) this.onUserTurn?.();
       // Jonli rejim ochilmadi yoki o'rtada uzilib tiklanmadi — shu ekranning o'zida, shu joyidan oddiy rejim davom etadi.
       if (v.phase === 'ended' && (v.neverConnected || v.dropped) && this.o.callOk) return this.swap(false, 'Jonli rejim ulanmadi — oddiy rejimda davom etamiz.');
+      // Shu soatdagi jonli vaqt tugadi — suhbat uzilmaydi, oddiy rejimda davom etadi.
+      if (v.phase === 'ended' && v.endReason === 'limit' && this.o.callOk) {
+        this.swap(false, 'Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.');
+        return this.onLiveSpent?.();
+      }
       this.set({
         live: true,
         phase: v.phase === 'ended' || v.phase === 'connecting' ? v.phase : v.userTalking ? 'listening' : v.phase === 'speaking' ? 'speaking' : v.thinking ? 'thinking' : 'ready',
@@ -114,7 +123,8 @@ export class Talk {
       this.set({
         live: false, phase: v.phase === 'user' ? 'listening' : v.phase, cue: v.cue, turns: v.turns.map((t) => ({ role: t.role, text: t.text })),
         tutorNow: v.live, userNow: v.phase === 'user' ? v.partial : '', draft: v.draft, sttResult: v.sttResult, retryAvailable: v.retryAvailable, image: v.image,
-        ...(v.notice || this.snap.notice ? { notice: v.notice, noticeText: v.noticeText } : {}),
+        // Rejim almashgani haqidagi yozuv yangi dvigatelning birinchi yangilanishida o'chib ketmasin.
+        ...(v.notice || (this.snap.notice && !this.swapNote) ? { notice: v.notice, noticeText: v.noticeText } : {}),
         error: v.error, elapsedMs: this.before.ms + v.elapsedMs, limitMs: this.before.ms + v.limitMs, muted: v.muted, endReason: v.endReason,
       });
     };
@@ -135,8 +145,13 @@ export class Talk {
   private swap(live: boolean, notice = '') {
     this.close();
     this.o.live = live;
+    this.swapNote = notice;
     this.set({ live, phase: 'connecting', error: null, endReason: null, tutorNow: '', userNow: '', draft: '', image: null, muted: false, notice: notice ? 'upstream' : null, noticeText: notice });
-    if (notice) globalThis.setTimeout(() => this.snap.noticeText === notice && this.set({ notice: null, noticeText: '' }), 4500);
+    if (notice) globalThis.setTimeout(() => {
+      if (this.swapNote !== notice) return;
+      this.swapNote = '';
+      if (this.snap.noticeText === notice) this.set({ notice: null, noticeText: '' });
+    }, 4500);
     void (live ? this.openLive() : this.openCall());
   }
 
@@ -201,6 +216,7 @@ export class Talk {
   }
   dispose() {
     this.onUpdate = undefined;
+    this.onLiveSpent = undefined;
     this.liveS?.end('user');
     this.call?.dispose();
   }

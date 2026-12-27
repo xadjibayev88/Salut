@@ -2303,5 +2303,11 @@
  "Yo'q": "Не",
  "Yoki {0} bilan oching": "Ё бо {0} кушоед",
  "Yozib so'rash": "Навишта пурсидан",
- "O'zimni fransuzcha tanishtirishni o'rgating": "Ба ман омӯзед, ки худро бо фаронсавӣ муаррифӣ кунам"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "Ба ман омӯзед, ки худро бо фаронсавӣ муаррифӣ кунам",
+ "{0} daqiqa qoldi": "{0} дақиқа монд",
+ "Bu soatdagi jonli vaqt tugadi": "Вақти зиндаи ин соат тамом шуд",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Вақти зиндаи ин соат тамом шуд — дар ҳолати оддӣ идома медиҳем.",
+ "Har soatda {0} daqiqa · tirik ovozda": "Ҳар соат {0} дақиқа · овози зинда",
+ "Jonli rejim soat {0} da yana ochiladi": "Ҳолати зинда соати {0} боз кушода мешавад",
+ "Soat {0} da yana ochiladi": "Соати {0} боз кушода мешавад"
 }

@@ -2304,5 +2304,11 @@
  "Yo'q": "Жок",
  "Yoki {0} bilan oching": "Же {0} менен ачыңыз",
  "Yozib so'rash": "Жазып суроо",
- "O'zimni fransuzcha tanishtirishni o'rgating": "Өзүмдү французча тааныштырууну үйрөтүңүз"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "Өзүмдү французча тааныштырууну үйрөтүңүз",
+ "{0} daqiqa qoldi": "{0} мүнөт калды",
+ "Bu soatdagi jonli vaqt tugadi": "Бул сааттагы түз убакыт бүттү",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Бул сааттагы түз убакыт бүттү — жөнөкөй режимде улантабыз.",
+ "Har soatda {0} daqiqa · tirik ovozda": "Ар саатта {0} мүнөт · жандуу үн",
+ "Jonli rejim soat {0} da yana ochiladi": "Түз режим саат {0} кайра ачылат",
+ "Soat {0} da yana ochiladi": "Саат {0} кайра ачылат"
 }

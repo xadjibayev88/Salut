@@ -19,7 +19,7 @@ import { personaLine } from '../../data/persona-lines';
 import type { Talk } from '../../engine/voice/talk';
 import { TalkScreen } from './TalkScreen';
 import { MIN_VOLUME } from '../../engine/voice/volume';
-import { consentNeeded, consentPrefs, ConsentSheet, LivePill } from './TalkSettings';
+import { consentNeeded, consentPrefs, ConsentSheet, liveHint, LivePill, liveReopens } from './TalkSettings';
 import { percent } from './VolumeKey';
 import { FeedbackView } from './FeedbackView';
 import { MemoryReviewDialog, type MemoryReviewTurn } from '../../components/MemoryReviewDialog';
@@ -156,6 +156,7 @@ export function VoiceHub() {
           onLocked={() => setOffer('enter')}
           onEnded={onEnded}
           onUserTurn={onUserTurn}
+          onLiveSpent={refresh}
         />
         {offer && <SuperOfferModal reason={offer} onClose={() => setOffer(null)} />}
       </>
@@ -238,7 +239,7 @@ export function VoiceHub() {
 
       <section className="vh2-hero" style={{ ['--ch' as string]: ch.color }}>
         <div className="vh2-top">
-          <LivePill state={liveState} on={prefs.live} onChange={(live) => setPrefs({ live })} onLocked={() => setOffer(liveState === 'out' ? 'limit' : 'enter')} />
+          <LivePill state={liveState} hint={liveHint(liveState, config)} reopens={config?.liveResetAt} on={prefs.live} onChange={(live) => setPrefs({ live })} onLocked={() => setOffer('enter')} />
           <button type="button" className="vh2-icon" aria-label="Qanday gaplashish kerak" onClick={() => setShowHelp(true)}>
             <Ic name="help" size={20} />
           </button>
@@ -271,28 +272,7 @@ export function VoiceHub() {
           </div>
         </div>
         <div className="vh-start">
-          {liveOut ? (
-            <div className="rest-card">
-              <KruaLive cue={{ state: 'idle', face: 'neutral' }} size={110} />
-              <div>
-                <b>Bugungi jonli suhbat tugadi</b>
-                <p className="muted">Kuniga {10} daqiqa jonli suhbat bepul. Ertaga yana — yoki Super bilan cheklovsiz gaplashing.</p>
-                <button type="button" className="btn btn-primary" onClick={() => setOffer('limit')}>
-                  Hoziroq davom etish — Super
-                </button>
-                <RewardedButton
-                  kind="vivi"
-                  compact
-                  viviLeft={config?.rewardsLeft ?? 0}
-                  onGranted={() => {
-                    setRestUntil(0);
-                    refresh();
-                    setNow(Date.now());
-                  }}
-                />
-              </div>
-            </div>
-          ) : resting ? (
+          {resting ? (
             <div className="rest-card">
               <KruaLive cue={{ state: 'idle', face: 'neutral' }} size={110} />
               <div>
@@ -332,11 +312,12 @@ export function VoiceHub() {
               <span className="sc-ic" aria-hidden="true"><Ic name={liveMode ? 'bolt' : 'mic'} size={22} /></span>
               <span className="sc-t">
                 <b>Gaplashishni boshlash</b>
-                <small className="start-sub">{liveMode ? 'Jonli suhbat' : 'Oddiy suhbat'} · {`${liveMode ? config.liveMinutes ?? config.sessionMinutes : config.sessionMinutes} daqiqagacha`}</small>
+                <small className="start-sub">{liveMode ? 'Jonli suhbat' : 'Oddiy suhbat'} · {liveMode && (config.liveMinutes ?? 0) < (config.livePerHour ?? 0) ? `${config.liveMinutes} daqiqa qoldi` : `${liveMode ? config.liveMinutes ?? config.sessionMinutes : config.sessionMinutes} daqiqagacha`}</small>
               </span>
               <Ic name="arrow" size={20} />
             </button>
           )}
+          {liveOut && config && <p className="vh-note"><Ic name="clock" size={16} /> {liveReopens(config)}</p>}
         </div>
       </section>
 

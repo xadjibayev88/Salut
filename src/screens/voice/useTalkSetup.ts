@@ -19,8 +19,8 @@ let known: VoiceConfig | null = null;
 export async function loadVoiceConfig(): Promise<VoiceConfig> {
   const c: VoiceConfig = await fetch('./api/voice/config').then((r) => (r.ok ? r.json() : FALLBACK_CONFIG)).catch(() => FALLBACK_CONFIG);
   setPremiumVoice(c.ttsTier === 'gemini');
-  known = c;
-  return c;
+  known = { ...c, liveResetAt: c.liveResetInMs ? Date.now() + c.liveResetInMs : undefined };
+  return known;
 }
 
 function useVoiceConfig(refresh: number): VoiceConfig | null {
@@ -45,6 +45,9 @@ export function useTalkSetup() {
     const t = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(t);
   }, []);
+  // Soat aylandi: jonli daqiqalar serverdan qayta o'qiladi.
+  const liveResetAt = config?.liveResetAt;
+  useEffect(() => { if (liveResetAt && now > liveResetAt) refresh(); }, [now, liveResetAt, refresh]);
 
   const setPrefs = useCallback((p: Partial<VoicePrefs>) => setPrefsState(() => {
     const next = { ...loadPrefs(), ...p }; // ikki joyda ochiq bo'lsa ham bir-birining tanlovini o'chirmaydi
@@ -56,7 +59,7 @@ export function useTalkSetup() {
   const micLang = prefs.micLang !== 'auto' ? prefs.micLang : prefs.lang === 'uz' ? role.micLang : role.micLang === 'fr-FR' ? 'fr-FR' : EXPLAIN_LANGS.find((l) => l.id === prefs.lang)!.mic;
   const customOk = prefs.role !== 'custom' || prefs.customRole.trim().length >= CUSTOM_ROLE_MIN;
   const liveState = liveStateOf(config);
-  // Bugungi jonli daqiqalar tugagan bo'lsa — oddiy rejim ishlaydi.
+  // Shu soatdagi jonli vaqt tugagan bo'lsa — vaqt yangilanguncha oddiy rejim ishlaydi.
   const liveMode = prefs.live && liveState === 'ready';
   const liveOut = prefs.live && liveState === 'out';
   // Super (yoki admin) dam olishni kutmaydi; jonli rejimda dam olish taymeri emas, jonli daqiqalar qoldig'i hal qiladi.

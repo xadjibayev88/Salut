@@ -2310,5 +2310,11 @@
  "Yo'q": "नहीं",
  "Yoki {0} bilan oching": "या {0} से खोलें",
  "Yozib so'rash": "लिखकर पूछें",
- "O'zimni fransuzcha tanishtirishni o'rgating": "मुझे फ़्रेंच में अपना परिचय देना सिखाओ"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "मुझे फ़्रेंच में अपना परिचय देना सिखाओ",
+ "{0} daqiqa qoldi": "{0} मिनट बाकी",
+ "Bu soatdagi jonli vaqt tugadi": "इस घंटे का लाइव समय खत्म हो गया",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "इस घंटे का लाइव समय खत्म हो गया — सामान्य मोड में जारी रखते हैं।",
+ "Har soatda {0} daqiqa · tirik ovozda": "हर घंटे {0} मिनट · स्वाभाविक आवाज़",
+ "Jonli rejim soat {0} da yana ochiladi": "लाइव मोड {0} बजे फिर खुलेगा",
+ "Soat {0} da yana ochiladi": "{0} बजे फिर खुलेगा"
 }

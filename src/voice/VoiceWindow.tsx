@@ -77,7 +77,7 @@ export function VoiceWindow({ onClose }: { onClose: () => void }) {
   return (
     <>
       <TalkScreen options={{ ...s.options, live: start.live, callOk: s.canTalk && !s.resting }} prefs={s.prefs} liveState={s.liveState}
-        onPrefs={s.setPrefs} onLocked={() => setOffer(true)} onEnded={onEnded} onUserTurn={s.onUserTurn} onHub={() => leave('#/tutor')} />
+        onPrefs={s.setPrefs} onLocked={() => setOffer(true)} onEnded={onEnded} onUserTurn={s.onUserTurn} onLiveSpent={s.refresh} onHub={() => leave('#/tutor')} />
       {offer && createPortal(<SuperOfferModal reason="enter" onClose={() => setOffer(false)} />, document.body)}
     </>
   );

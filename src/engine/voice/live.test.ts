@@ -277,6 +277,31 @@ describe('Jonli suhbat: tuyg\'u har gapga mos, uzilish suhbatni tugatmaydi (aloq
     expect(reopen).not.toHaveBeenCalled();
   });
 
+  it('model cheklansa suhbat uzilmaydi — keyingi model bilan davom etadi', () => {
+    const { session, inner, reopen } = talking();
+    const live = inner as unknown as { model: string; skip: Set<string>; busy: unknown };
+    for (const m of ['a', 'b', 'c', 'd']) {
+      live.model = m;
+      inner.lost(1011, 'You exceeded your current quota');
+      expect(live.busy).toEqual({ busy: m, why: 1011 });
+    }
+    expect([...live.skip]).toEqual(['a', 'b', 'c', 'd']);
+    expect(reopen).toHaveBeenCalledTimes(4);
+    expect(reopen).toHaveBeenLastCalledWith('resume');
+    expect(session.snap.phase).not.toBe('ended');
+    live.model = 'e';
+    inner.lost(1011, 'You exceeded your current quota');
+    expect(session.snap).toMatchObject({ phase: 'ended', dropped: true });
+
+    // Jim turgani uchun yopilgan aloqa modelning aybi emas.
+    const quiet = talking();
+    const q = quiet.inner as unknown as { model: string; skip: Set<string> };
+    q.model = 'a';
+    quiet.inner.lost(1008, 'Session closed due to client inactivity.');
+    expect(q.skip.size).toBe(0);
+    expect(quiet.reopen).toHaveBeenCalledOnce();
+  });
+
   it('limit tugasa yoki ketma-ket uzilsa — suhbat oddiy rejimga topshiriladi', () => {
     const quota = talking();
     quota.inner.lost(1011, 'You exceeded your current quota');
@@ -290,5 +315,35 @@ describe('Jonli suhbat: tuyg\'u har gapga mos, uzilish suhbatni tugatmaydi (aloq
     expect(weak.session.snap.phase).not.toBe('ended');
     weak.inner.lost(1006);
     expect(weak.session.snap).toMatchObject({ phase: 'ended', dropped: true });
+  });
+
+  it('vaqt tugaganda gap o\'rtasida uzilmaydi: gap tugashini kutadi, lekin 8 soniyadan ortiq emas', () => {
+    const { session } = talking();
+    const tick = () => (session as unknown as { tick: () => void }).tick();
+    session.snap = { ...session.snap, limitMs: 60_000, phase: 'speaking' };
+    vi.advanceTimersByTime(60_500);
+    tick();
+    expect(session.snap.phase).toBe('speaking');
+    session.snap = { ...session.snap, phase: 'listening' };
+    tick();
+    expect(session.snap).toMatchObject({ phase: 'ended', endReason: 'limit' });
+
+    const long = talking();
+    long.session.snap = { ...long.session.snap, limitMs: 60_000, phase: 'speaking' };
+    vi.advanceTimersByTime(68_100);
+    (long.session as unknown as { tick: () => void }).tick();
+    expect(long.session.snap).toMatchObject({ phase: 'ended', endReason: 'limit' });
+  });
+
+  it('suhbat tugagani serverga bir marta aytiladi, faqat ulangan vaqt yechilishi uchun', async () => {
+    const { session } = talking();
+    const beacon = vi.fn((_url: string, _body: Blob) => true);
+    vi.stubGlobal('navigator', { sendBeacon: beacon, userAgent: 'test' });
+    (session as unknown as { session: string }).session = 'sess-1';
+    session.end('user');
+    session.end('user');
+    const ends = beacon.mock.calls.filter(([url]) => url === './api/live/end');
+    expect(ends).toHaveLength(1);
+    expect(JSON.parse(await ends[0][1].text())).toEqual({ session: 'sess-1' });
   });
 });

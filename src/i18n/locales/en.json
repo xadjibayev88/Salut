@@ -2302,5 +2302,11 @@
  "Yo'q": "No",
  "Yoki {0} bilan oching": "Or unlock with {0}",
  "Yozib so'rash": "Type a question",
- "O'zimni fransuzcha tanishtirishni o'rgating": "Teach me to introduce myself in French"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "Teach me to introduce myself in French",
+ "{0} daqiqa qoldi": "{0} min left",
+ "Bu soatdagi jonli vaqt tugadi": "This hour's live time is used up",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "This hour's live time is used up — continuing in standard mode.",
+ "Har soatda {0} daqiqa · tirik ovozda": "{0} minutes every hour · natural voice",
+ "Jonli rejim soat {0} da yana ochiladi": "Live mode opens again at {0}",
+ "Soat {0} da yana ochiladi": "Opens again at {0}"
 }

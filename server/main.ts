@@ -31,8 +31,9 @@ import { createProviderCall, geminiApiProviderConfigFromEnv, googleProviderConfi
 import { createGeminiApiProvider } from './gemini-api-provider.ts';
 import { claudeTextConfigFromEnv, withClaudeText } from './claude-text-provider.ts';
 import { createAiKeyAlerter } from './ai-alerts.ts';
-import { createLiveTokenRoute, liveSetup, mintGeminiLiveToken } from './live-route.ts';
-import { LIVE_MODEL_DEFAULT, liveCandidates, pickLive, probeLive, voiceRefused, type LiveCandidate } from './live-probe.ts';
+import { createLiveQuota } from './live-quota.ts';
+import { createLiveEndRoute, createLiveTokenRoute, liveSetup, mintGeminiLiveToken } from './live-route.ts';
+import { createLivePicker, LIVE_MODEL_DEFAULT, liveCandidates, pickLive, probeLive, voiceRefused } from './live-probe.ts';
 import { CHARACTERS, personaVoice, VOICE_CHOICES } from './personas.ts';
 import { liveInstruction, parseTutorRequest } from './tutor.ts';
 import { adsConfigScript, appAdsTxt, createKeyCache, verifySsv } from './admob-ssv.ts';
@@ -86,7 +87,8 @@ const BUCKETS: Record<string, Bucket> = {
   friends: { perMinute: 20, perDay: 600 },
   share: { perMinute: 20, perDay: 1500 },
   rate: { perMinute: 20, perDay: 300 },
-  live: { perMinute: 4, perDay: num('LIVE_TOKENS_PER_DAY', 40) },
+  // Hisob bo'yicha (IP emas: mobil operatorda yuzlab odam bitta IP'dan chiqadi). Zaxira modelga o'tish ham ulanish.
+  live: { perMinute: 8, perDay: num('LIVE_TOKENS_PER_DAY', 200) },
 };
 const hits = new Map<string, number[]>();
 const daily = new Map<string, { day: string; n: number }>();
@@ -245,21 +247,11 @@ function bonusMin(req: IncomingMessage): number {
   const r = adBonus.get(quotaKey(req));
   return r && r.day === tashkentDay() ? r.claims * REWARD_VIVI_MIN : 0;
 }
-// Jonli rejim (Gemini Live) uchun alohida kunlik bepul vaqt: birinchi sessiya boshlangan paytdan hisoblanadi.
-const FREE_LIVE_MIN = num('FREE_LIVE_MINUTES', 10);
-const liveUse = new Map<string, { day: string; start: number }>();
-function liveMinutesLeft(req: IncomingMessage): number {
-  const r = liveUse.get(quotaKey(req));
-  if (!r || r.day !== tashkentDay()) return FREE_LIVE_MIN + bonusMin(req);
-  return Math.max(0, Math.floor(FREE_LIVE_MIN + bonusMin(req) - (Date.now() - r.start) / 60_000));
-}
-function markLiveStarted(req: IncomingMessage) {
-  const k = quotaKey(req);
-  const day = tashkentDay();
-  const r = liveUse.get(k);
-  if (!r || r.day !== day) liveUse.set(k, { day, start: Date.now() });
-  if (liveUse.size > 50_000) for (const [key, v] of liveUse) if (v.day !== day) liveUse.delete(key);
-}
+// Jonli rejim: bepul foydalanuvchiga soatiga shuncha daqiqa, faqat gaplashilgan vaqt yechiladi (server/live-quota.ts). Super — har suhbat LIVE_SUPER_MIN gacha.
+const LIVE_MIN_PER_HOUR = num('LIVE_MINUTES_PER_HOUR', 10);
+const liveQuota = createLiveQuota(LIVE_MIN_PER_HOUR);
+const LIVE_SUPER_MIN = Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30));
+const liveLeftMs = (req: IncomingMessage) => (isPremium(req) ? LIVE_SUPER_MIN * 60_000 : liveQuota.leftMs(quotaKey(req), bonusMin(req) * 60_000));
 function bonusClaimsLeft(req: IncomingMessage): number {
   const r = adBonus.get(quotaKey(req));
   return Math.max(0, REWARD_VIVI_PER_DAY - (r && r.day === tashkentDay() ? r.claims : 0));
@@ -495,7 +487,8 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
       cooldownMinutes: premium ? 0 : Math.max(COOLDOWN_MIN, minutesToTashkentMidnight()),
       messagesLeft: freeLeft(req),
       live: liveReady() && superVoice,
-      liveMinutes: liveReady() && superVoice ? (premium ? Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)) : liveMinutesLeft(req)) : 0,
+      liveMinutes: liveReady() && superVoice ? Math.floor(liveLeftMs(req) / 60_000) : 0,
+      ...(premium ? {} : { livePerHour: LIVE_MIN_PER_HOUR, liveResetInMs: liveQuota.resetInMs(quotaKey(req)) }),
       messagesPerDay: premium ? null : FREE_MSGS,
       premium,
       superRequired: false,
@@ -898,7 +891,7 @@ const LIVE_API_KEY = geminiApiProviderConfigFromEnv(process.env).apiKey ?? '';
 function liveReady(): boolean {
   return AI_PROVIDER_MODE === 'gemini-api' && env.LIVE_DISABLED !== '1' && !!LIVE_API_KEY && aiRoutesEffectivelyReady();
 }
-let liveNow: LiveCandidate = { model: LIVE_MODEL, version: 'v1alpha' };
+const livePicker = createLivePicker(LIVE_MODEL);
 const liveVoicesOff = new Set<string>();
 /** Ishga tushganda bir marta: Live haqiqatan ulanadimi, qaysi model/versiya bilan (natija logda). */
 async function checkLive(): Promise<void> {
@@ -908,7 +901,7 @@ async function checkLive(): Promise<void> {
     setup: (model, plain) => liveSetup({ model, voice: GOOGLE_TTS_VOICE, instruction: 'Sen Vivi.', react: true, manualVad: true, ...(plain ? {} : { lang: 'uz' }) }),
   }), (m) => console.log(m));
   if (!picked) return;
-  liveNow = picked;
+  livePicker.found(picked);
   // Ovozlarni sinash har ishga tushishda 6–8 ta jonli ulanishni yeydi (bepul kvota foydalanuvchilarga kerak) — faqat so'ralganda.
   if (env.LIVE_PROBE_VOICES !== '1') return;
   for (const voice of new Set([...CHARACTERS.map((c) => personaVoice(c, '', GOOGLE_TTS_VOICE)), ...VOICE_CHOICES])) {
@@ -933,11 +926,9 @@ const liveTokenRoute = createLiveTokenRoute({
   subject: currentAiSubject,
   hasConsent: (subject) => hasAiConsent(subject, 'live_session', 'google-gemini-api'),
   killSwitchActive: isAiQuotaKillSwitchActive,
-  rateLimited: (req) => take('live', clientIp(req)),
-  premium: isPremium,
-  minutesLeft: liveMinutesLeft,
-  markStarted: markLiveStarted,
-  premiumMinutes: Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)),
+  rateLimited: (req) => take('live', quotaKey(req)),
+  leftMs: liveLeftMs,
+  start: (req, maxMs) => liveQuota.start(quotaKey(req), maxMs),
   readBody,
   instruction: (subject, body) => {
     const raw = (body ?? {}) as Record<string, unknown>;
@@ -945,8 +936,18 @@ const liveTokenRoute = createLiveTokenRoute({
     return typeof parsed === 'string' ? { text: parsed } : liveInstruction(parsed, (body as { react?: unknown } | null)?.react === true);
   },
   mintToken: (minutes, signal, version) => mintGeminiLiveToken(LIVE_API_KEY, minutes, signal, fetch, version),
-  live: () => liveNow,
+  live: (body) => {
+    const b = (body ?? {}) as { skip?: unknown; busy?: unknown; why?: unknown };
+    if (livePicker.markBusy(b.busy)) console.log(`Jonli rejim: ${String(b.busy)} band (${typeof b.why === 'number' ? b.why : '?'}), zaxira modelga o'tildi`);
+    return livePicker.pick(b.skip);
+  },
   voice: liveVoice,
+  respond: json,
+});
+const liveEndRoute = createLiveEndRoute({
+  originAllowed: originOk,
+  readBody,
+  end: (req, session) => liveQuota.end(quotaKey(req), session),
   respond: json,
 });
 const social = friendRoutes({
@@ -1058,6 +1059,11 @@ const server = createServer((req, res) => {
   // Gemini Live: o'z darvozasi bor (rejim/rozilik/limit); shartlar bajarilmasa — token berilmaydi.
   if (routeKey === 'POST /api/live/token') {
     return void liveTokenRoute(req, res).catch(() => {
+      if (!res.headersSent) json(res, 500, { message: 'Server xatosi' });
+    });
+  }
+  if (routeKey === 'POST /api/live/end') {
+    return void liveEndRoute(req, res).catch(() => {
       if (!res.headersSent) json(res, 500, { message: 'Server xatosi' });
     });
   }

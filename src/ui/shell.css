@@ -42,6 +42,8 @@ html[data-sheet] { overflow: hidden; }
 .modal-back { z-index: 350; padding: 10px; padding-top: calc(var(--safe-t) + 20px); padding-bottom: calc(10px + var(--safe-b)); background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; overscroll-behavior: contain; animation: scrim .28s ease-out; }
 .sheet, html[data-theme='light'] .sheet { max-width: 520px; padding: 26px 20px 20px; border: 0; border-radius: 38px; --gr: 38px; color: var(--t1); background: var(--body), var(--pane); border-image: var(--qirra) 84 fill / var(--gr, 28px); box-shadow: 0 30px 60px -20px rgba(8, 8, 50, .6); -webkit-backdrop-filter: var(--pane-blur); backdrop-filter: var(--pane-blur); scrollbar-width: none; animation: sheet-up .5s var(--drawer); }
 .sheet::-webkit-scrollbar { display: none; }
+/* Super taklifi — quyma aurora karta (matni oq): umumiy oyna foni uni kunduzi oqartirib qo'yardi */
+html .sheet.super-offer, html[data-theme='light'] .sheet.super-offer { color: #FFFFFF; background: var(--hero); } .super-offer .btn-text { color: rgba(255, 255, 255, .92); }
 .sheet h3 { font: 500 25px/1.2 var(--f); letter-spacing: -.028em; }
 .sheet > *:not(.ui-x):not(.nx-grab) { animation: settle .52s var(--ease) backwards; } .sheet > :nth-child(3) { animation-delay: .05s; } .sheet > :nth-child(4) { animation-delay: .09s; } .sheet > :nth-child(5) { animation-delay: .13s; } .sheet > :nth-child(n+6) { animation-delay: .16s; }
 @keyframes scrim { from { opacity: 0; } } @keyframes sheet-up { from { transform: translate3d(0, calc(100% + 30px), 0); } } @keyframes settle { from { opacity: 0; transform: translate3d(0, 30px, 0); } }

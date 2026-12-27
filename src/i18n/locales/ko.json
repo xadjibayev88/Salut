@@ -2310,5 +2310,11 @@
  "Yo'q": "아니요",
  "Yoki {0} bilan oching": "또는 {0}(으)로 열기",
  "Yozib so'rash": "글로 물어보기",
- "O'zimni fransuzcha tanishtirishni o'rgating": "프랑스어로 자기소개하는 법을 알려 주세요"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "프랑스어로 자기소개하는 법을 알려 주세요",
+ "{0} daqiqa qoldi": "{0}분 남음",
+ "Bu soatdagi jonli vaqt tugadi": "이번 시간의 라이브 시간을 모두 사용했어요",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "이번 시간의 라이브 시간을 모두 사용했어요. 일반 모드로 계속할게요.",
+ "Har soatda {0} daqiqa · tirik ovozda": "매시간 {0}분 · 자연스러운 음성",
+ "Jonli rejim soat {0} da yana ochiladi": "라이브 모드는 {0}에 다시 열려요",
+ "Soat {0} da yana ochiladi": "{0}에 다시 열려요"
 }

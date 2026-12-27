@@ -52,8 +52,14 @@ export interface VoiceConfig {
   premium?: boolean;
   /** Gemini Live mavjudmi. */
   live?: boolean;
-  /** Jonli rejimda bugun qolgan daqiqalar. */
+  /** Jonli rejimda shu soatda qolgan daqiqalar. */
   liveMinutes?: number;
+  /** Jonli rejim: bir soatda jami necha daqiqa. */
+  livePerHour?: number;
+  /** Jonli vaqt necha ms dan keyin yangilanadi (0 — hali ishlatilmagan). */
+  liveResetInMs?: number;
+  /** Shu qurilma soati bo'yicha yangilanish vaqti (liveResetInMs dan hisoblanadi). */
+  liveResetAt?: number;
   /** Reklama ko'rib olinadigan qo'shimcha daqiqalar (bugun qolgan soni). */
   rewardsLeft?: number;
   rewardMinutes?: number;

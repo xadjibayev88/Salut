@@ -2304,5 +2304,11 @@
  "Yo'q": "Tidak",
  "Yoki {0} bilan oching": "Atau buka dengan {0}",
  "Yozib so'rash": "Tulis pertanyaan",
- "O'zimni fransuzcha tanishtirishni o'rgating": "Ajari saya memperkenalkan diri dalam bahasa Prancis"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "Ajari saya memperkenalkan diri dalam bahasa Prancis",
+ "{0} daqiqa qoldi": "sisa {0} menit",
+ "Bu soatdagi jonli vaqt tugadi": "Waktu langsung untuk jam ini sudah habis",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Waktu langsung untuk jam ini sudah habis — lanjut dengan mode biasa.",
+ "Har soatda {0} daqiqa · tirik ovozda": "{0} menit setiap jam · suara alami",
+ "Jonli rejim soat {0} da yana ochiladi": "Mode Langsung dibuka lagi pukul {0}",
+ "Soat {0} da yana ochiladi": "Dibuka lagi pukul {0}"
 }

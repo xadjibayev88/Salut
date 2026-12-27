@@ -2301,5 +2301,11 @@
  "Yo'q": "Hayır",
  "Yoki {0} bilan oching": "Veya {0} ile açın",
  "Yozib so'rash": "Yazarak sor",
- "O'zimni fransuzcha tanishtirishni o'rgating": "Bana kendimi Fransızca tanıtmayı öğret"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "Bana kendimi Fransızca tanıtmayı öğret",
+ "{0} daqiqa qoldi": "{0} dakika kaldı",
+ "Bu soatdagi jonli vaqt tugadi": "Bu saatlik canlı süre bitti",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Bu saatlik canlı süre bitti — normal modda devam ediyoruz.",
+ "Har soatda {0} daqiqa · tirik ovozda": "Her saat {0} dakika · doğal ses",
+ "Jonli rejim soat {0} da yana ochiladi": "Canlı mod saat {0} itibarıyla yeniden açılacak",
+ "Soat {0} da yana ochiladi": "Saat {0} itibarıyla yeniden açılacak"
 }

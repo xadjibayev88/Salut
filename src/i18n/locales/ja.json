@@ -2309,5 +2309,11 @@
  "Yo'q": "いいえ",
  "Yoki {0} bilan oching": "または{0}で開く",
  "Yozib so'rash": "文字で質問",
- "O'zimni fransuzcha tanishtirishni o'rgating": "フランス語での自己紹介を教えて"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "フランス語での自己紹介を教えて",
+ "{0} daqiqa qoldi": "残り{0}分",
+ "Bu soatdagi jonli vaqt tugadi": "この1時間のライブ時間を使い切りました",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "この1時間のライブ時間を使い切りました。通常モードで続けます。",
+ "Har soatda {0} daqiqa · tirik ovozda": "1時間ごとに{0}分 · 自然な声",
+ "Jonli rejim soat {0} da yana ochiladi": "ライブモードは{0}に再開します",
+ "Soat {0} da yana ochiladi": "{0}に再開します"
 }

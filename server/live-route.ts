@@ -1,10 +1,11 @@
 // Gemini Live (bepul Gemini API rejimi): server faqat hamma shart bajarilganda bir martalik, qisqa muddatli
 // ephemeral token beradi — API kalit brauzerga hech qachon chiqmaydi. Brauzer token bilan to'g'ridan-to'g'ri
 // Gemini Live WebSocket'iga ulanadi. Tartib: yoqilganmi → manba → hisob → rozilik → kill switch → tezlik →
-// kunlik daqiqalar → so'rov tahlili → token.
+// shu soatdagi daqiqalar → so'rov tahlili → token.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { VIVI_CUE_ACTIONS, VIVI_CUE_FACES } from '../src/shared/vivi-cue.ts';
 import type { AiSubject } from './ai-consent.ts';
+import { LIVE_MIN_MS } from './live-quota.ts';
 import { liveWsUrl, type LiveApiVersion, type LiveCandidate } from './live-probe.ts';
 
 /** Mimika: faqat xavfsiz cue sxemasidagi qiymatlar (mijoz ham validateViviCue bilan qayta tekshiradi). */
@@ -29,18 +30,16 @@ export interface LiveRouteDeps {
   hasConsent: (subject: AiSubject) => boolean;
   killSwitchActive: () => boolean;
   rateLimited: (req: IncomingMessage) => string | null;
-  premium: (req: IncomingMessage) => boolean;
-  /** Bugun qolgan bepul jonli daqiqalar (premium uchun e'tiborsiz). */
-  minutesLeft: (req: IncomingMessage) => number;
-  /** Sessiya boshlandi — daqiqalar hisobini yuritish uchun. */
-  markStarted: (req: IncomingMessage) => void;
-  premiumMinutes: number;
+  /** Shu kishiga shu soatda qolgan jonli vaqt (Super uchun ham bir xil). */
+  leftMs: (req: IncomingMessage) => number;
+  /** Ulanish ochildi — vaqt hisobi boshlanadi; qaytgan id bilan ilova tugaganini bildiradi. */
+  start: (req: IncomingMessage, maxMs: number) => string;
   readBody: (req: IncomingMessage, max: number) => Promise<unknown>;
   /** Tutor so'rovini tahlil qilib, Live tizim ko'rsatmasini qaytaradi; xato bo'lsa — matn. */
   instruction: (subject: AiSubject, body: unknown) => string | { text: string };
   mintToken: (minutes: number, signal: AbortSignal, version: LiveApiVersion) => Promise<string | null>;
-  /** Hozir ishlayotgan model va API versiyasi (server/live-probe.ts tanlaydi). */
-  live: () => LiveCandidate;
+  /** Shu ulanish uchun model (server/live-probe.ts): band bo'lganlari va ilova aytganlari chetlab o'tiladi; qolmasa null. */
+  live: (body: unknown) => LiveCandidate | null;
   /** Asosiy ovoz va shu so'rov (xarakter, tanlangan ovoz) uchun ovoz. */
   voice: (body: unknown) => string;
   respond: (res: ServerResponse, status: number, body: unknown) => void;
@@ -54,6 +53,12 @@ export const LIVE_LANGUAGE: Readonly<Record<string, string>> = Object.freeze({
   uz: 'uz', ru: 'ru', en: 'en-US', kk: 'kk', ky: 'ky', tg: 'tg', tr: 'tr', zh: 'zh-Hans', hi: 'hi', ko: 'ko', ja: 'ja', id: 'id',
 });
 
+/**
+ * Google har gapda butun suhbatni qayta hisoblaydi (bepul tarifda daqiqasiga 65 000 token — hammaga umumiy).
+ * Eski ovoz siqib turilsa, uzun suhbat limitni yeb qo'ymaydi va bir vaqtda ko'proq odam gaplasha oladi. Ko'rsatma doim to'liq qoladi.
+ */
+export const LIVE_MEMORY = Object.freeze({ triggerTokens: 12_000, slidingWindow: { targetTokens: 6_000 } });
+
 /** Live sozlamasi — brauzer ham, serverning o'z sinovi ham aynan shuni yuboradi. */
 export function liveSetup(o: { model: string; voice: string; instruction: string; react: boolean; manualVad: boolean; lang?: string }) {
   const languageCode = o.lang ? LIVE_LANGUAGE[o.lang] : undefined;
@@ -63,6 +68,7 @@ export function liveSetup(o: { model: string; voice: string; instruction: string
     systemInstruction: { parts: [{ text: o.instruction }] },
     inputAudioTranscription: {},
     outputAudioTranscription: {},
+    contextWindowCompression: LIVE_MEMORY,
     ...(o.react ? { tools: [{ functionDeclarations: [LIVE_REACT_TOOL] }] } : {}),
     ...(o.manualVad ? { realtimeInputConfig: { automaticActivityDetection: { disabled: true } } } : {}),
   };
@@ -80,9 +86,8 @@ export function createLiveTokenRoute(d: LiveRouteDeps) {
     if (d.killSwitchActive()) return d.respond(res, 503, { code: 'ai_kill_switch', message: 'AI so‘rovlari vaqtincha o‘chirilgan.' });
     const limited = d.rateLimited(req);
     if (limited) return d.respond(res, 429, { code: 'rate', message: limited });
-    const premium = d.premium(req);
-    const left = premium ? d.premiumMinutes : d.minutesLeft(req);
-    if (left < 1) return d.respond(res, 429, { code: 'voice_limit', message: 'Bugungi bepul jonli suhbat vaqti tugadi. Ertaga yoki Super bilan davom eting 💜' });
+    const left = d.leftMs(req);
+    if (left < LIVE_MIN_MS) return d.respond(res, 429, { code: 'voice_limit', message: 'Bu soatdagi jonli vaqt tugadi.' });
 
     let body: unknown;
     try {
@@ -93,8 +98,11 @@ export function createLiveTokenRoute(d: LiveRouteDeps) {
     const instr = d.instruction(subject, body);
     if (typeof instr !== 'string') return d.respond(res, 400, { code: 'bad_request', message: instr.text });
 
-    const minutes = Math.max(1, Math.floor(left));
-    const { model, version, plain } = d.live();
+    // Soniyagacha aniq: qayta ulanganda qoldiq yo'qolmaydi.
+    const minutes = Math.floor(left / 1000) / 60;
+    const pick = d.live(body);
+    if (!pick) return d.respond(res, 503, { code: 'busy', message: 'Jonli rejim hozir band — oddiy suhbatda davom eting.' });
+    const { model, version, plain } = pick;
     let token: string | null = null;
     try {
       token = await d.mintToken(minutes, AbortSignal.timeout(15_000), version);
@@ -102,14 +110,34 @@ export function createLiveTokenRoute(d: LiveRouteDeps) {
       token = null;
     }
     if (!token) return d.respond(res, 503, { code: 'upstream', message: 'Jonli rejimga ulanib bo‘lmadi — oddiy suhbatda davom eting.' });
-    if (!premium) d.markStarted(req);
+    const session = d.start(req, left);
     const b = (body ?? {}) as { react?: unknown; vad?: unknown; lang?: unknown };
     d.respond(res, 200, {
       token,
       minutes,
+      session,
+      model,
       wsUrl: liveWsUrl(version),
       setup: liveSetup({ model, voice: d.voice(body), instruction: instr, react: b.react === true, manualVad: b.vad === 'manual', ...(!plain && typeof b.lang === 'string' ? { lang: b.lang } : {}) }),
     });
+  };
+}
+
+export interface LiveEndDeps {
+  originAllowed: (req: IncomingMessage) => boolean;
+  readBody: (req: IncomingMessage, max: number) => Promise<unknown>;
+  end: (req: IncomingMessage, session: string) => void;
+  respond: (res: ServerResponse, status: number, body: unknown) => void;
+}
+
+/** Jonli suhbat tugadi: faqat haqiqatan ulangan vaqt yechiladi (vaqtni server o'lchaydi, mijoz aytgani emas). */
+export function createLiveEndRoute(d: LiveEndDeps) {
+  return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+    if (!d.originAllowed(req)) return d.respond(res, 403, { code: 'origin', message: 'Ruxsat etilmagan manba.' });
+    const body = (await d.readBody(req, 1024).catch(() => null)) as { session?: unknown } | null;
+    if (typeof body?.session !== 'string' || !body.session) return d.respond(res, 400, { code: 'bad_request', message: 'So‘rov noto‘g‘ri.' });
+    d.end(req, body.session);
+    d.respond(res, 200, { ok: true });
   };
 }
 

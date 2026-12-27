@@ -2310,5 +2310,11 @@
  "Yo'q": "否",
  "Yoki {0} bilan oching": "或使用{0}解锁",
  "Yozib so'rash": "打字提问",
- "O'zimni fransuzcha tanishtirishni o'rgating": "教我用法语自我介绍"
+ "O'zimni fransuzcha tanishtirishni o'rgating": "教我用法语自我介绍",
+ "{0} daqiqa qoldi": "剩余 {0} 分钟",
+ "Bu soatdagi jonli vaqt tugadi": "本小时的实时时长已用完",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "本小时的实时时长已用完，将以普通模式继续。",
+ "Har soatda {0} daqiqa · tirik ovozda": "每小时 {0} 分钟 · 自然语音",
+ "Jonli rejim soat {0} da yana ochiladi": "实时模式将于 {0} 重新开放",
+ "Soat {0} da yana ochiladi": "将于 {0} 重新开放"
 }

@@ -9,38 +9,45 @@ import { CHARACTERS, ROLES, type CharacterId, type RoleId } from '../../data/cha
 import type { VoiceConfig } from '../../engine/voice/call';
 import type { VoicePrefs } from '../../engine/voice/prefs';
 import { MIN_VOLUME } from '../../engine/voice/volume';
+import { translateText } from '../../i18n';
 import { percent } from './VolumeKey';
 
 /** Jonli rejimning hozirgi holati: ishlaydi, Super kerak yoki server tayyor emas. */
 export type LiveState = 'ready' | 'locked' | 'out' | 'off';
 export const liveStateOf = (c: VoiceConfig | null): LiveState =>
-  !c ? 'off' : c.live ? (!c.premium && (c.liveMinutes ?? 1) < 1 ? 'out' : 'ready') : c.premium === false ? 'locked' : 'off';
-export const LIVE_HINT: Record<LiveState, string> = {
+  !c ? 'off' : c.live ? ((c.liveMinutes ?? 1) < 1 ? 'out' : 'ready') : c.premium === false ? 'locked' : 'off';
+const LIVE_HINT: Record<LiveState, string> = {
   ready: 'Gemini Live · kutmasdan, tirik ovozda',
   locked: 'Super obuna bilan ochiladi',
-  out: 'Bugungi jonli daqiqalar tugadi',
+  out: 'Bu soatdagi jonli vaqt tugadi',
   off: 'Hozircha mavjud emas — oddiy rejim ishlaydi',
 };
+const clock = (at: number) => { const d = new Date(at); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+/** Jonli rejim qachon yana ochiladi — alohida turadigan gap. */
+export const liveReopens = (c: VoiceConfig | null): string => (c?.liveResetAt ? `Jonli rejim soat ${clock(c.liveResetAt)} da yana ochiladi` : LIVE_HINT.out);
+/** Holat yozuvi: tugagan bo'lsa — qachon yana ochilishi, ishlayotgan bo'lsa — soatiga necha daqiqa. */
+export const liveHint = (state: LiveState, c: VoiceConfig | null): string =>
+  state === 'out' && c?.liveResetAt ? `Soat ${clock(c.liveResetAt)} da yana ochiladi` : state === 'ready' && c?.livePerHour ? `Har soatda ${c.livePerHour} daqiqa · tirik ovozda` : LIVE_HINT[state];
 
 /** Bosh kartadagi ixcham yoqish-o'chirish: holati doim ko'rinib turadi. */
-export function LivePill({ state, on, onChange, onLocked }: { state: LiveState; on: boolean; onChange: (v: boolean) => void; onLocked: () => void }) {
+export function LivePill({ state, hint, reopens, on, onChange, onLocked }: { state: LiveState; hint: string; reopens?: number; on: boolean; onChange: (v: boolean) => void; onLocked: () => void }) {
   const active = on && state === 'ready';
   return (
-    <button type="button" role="switch" aria-checked={active} aria-label={`Jonli rejim: ${LIVE_HINT[state]}`} className={`tk-pill ${active ? 'on' : ''}`} disabled={state === 'off'}
+    <button type="button" role="switch" aria-checked={active} aria-label={`Jonli rejim: ${translateText(hint) ?? hint}`} className={`tk-pill ${active ? 'on' : ''}`} disabled={state === 'off' || state === 'out'}
       onClick={() => (state === 'ready' ? onChange(!on) : onLocked())}>
-      <Ic name={state === 'locked' ? 'lock' : 'bolt'} size={18} /> <b>Jonli</b> <span className={`sw ${active ? 'on' : ''}`} aria-hidden="true" />
+      <Ic name={state === 'locked' ? 'lock' : state === 'out' ? 'clock' : 'bolt'} size={18} /> <b>Jonli</b> {state === 'out' && reopens ? <time>{`· ${clock(reopens)}`}</time> : <span className={`sw ${active ? 'on' : ''}`} aria-hidden="true" />}
     </button>
   );
 }
 
 /** Suhbat sozlamalaridagi yoqish-o'chirish qatori. */
-export function LiveRow({ state, on, onChange, onLocked }: { state: LiveState; on: boolean; onChange: (v: boolean) => void; onLocked: () => void }) {
+export function LiveRow({ state, hint, on, onChange, onLocked }: { state: LiveState; hint: string; on: boolean; onChange: (v: boolean) => void; onLocked: () => void }) {
   const active = on && state === 'ready';
   return (
-    <button type="button" role="switch" aria-checked={active} className={`tk-live ${active ? 'on' : ''} is-${state}`} disabled={state === 'off'}
+    <button type="button" role="switch" aria-checked={active} className={`tk-live ${active ? 'on' : ''} is-${state}`} disabled={state === 'off' || state === 'out'}
       onClick={() => (state === 'ready' ? onChange(!on) : onLocked())}>
       <span className="tk-live-ic"><Ic name={state === 'locked' ? 'lock' : 'bolt'} size={20} /></span>
-      <span className="tk-live-t"><b>Jonli rejim</b><small>{LIVE_HINT[state]}</small></span>
+      <span className="tk-live-t"><b>Jonli rejim</b><small>{hint}</small></span>
       <span className={`sw ${active ? 'on' : ''}`} aria-hidden="true" />
     </button>
   );
@@ -48,9 +55,9 @@ export function LiveRow({ state, on, onChange, onLocked }: { state: LiveState; o
 
 const Block = ({ title, children }: { title: string; children: ReactNode }) => <section className="tk-set"><h4>{title}</h4>{children}</section>;
 
-export function TalkSettings({ prefs, config, live, liveState, onPrefs, onCharacter, onLive, onLocked, onHub, onClose }: {
+export function TalkSettings({ prefs, config, live, liveState, onPrefs, onCharacter, onLive, onLocked, onHub, onClose, reopens = '' }: {
   prefs: VoicePrefs; config: VoiceConfig; live: boolean; liveState: LiveState;
-  onPrefs: (p: Partial<VoicePrefs>) => void; onCharacter: (id: CharacterId) => void; onLive: (v: boolean) => void; onLocked: () => void; onHub?: () => void; onClose: () => void;
+  onPrefs: (p: Partial<VoicePrefs>) => void; onCharacter: (id: CharacterId) => void; onLive: (v: boolean) => void; onLocked: () => void; onHub?: () => void; onClose: () => void; reopens?: string;
 }) {
   return (
     <div className="modal-back" onClick={onClose}>
@@ -60,7 +67,7 @@ export function TalkSettings({ prefs, config, live, liveState, onPrefs, onCharac
           <Art3D kind="gears" size={72} className="in-h" />
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={18} /></button>
         </div>
-        <LiveRow state={liveState} on={live} onChange={onLive} onLocked={onLocked} />
+        <LiveRow state={liveState} hint={reopens || liveHint(liveState, config)} on={live} onChange={onLive} onLocked={onLocked} />
         <Block title="Ovoz balandligi">
           <RangeValue min={MIN_VOLUME} max={1} step={0.05} value={prefs.volume} format={percent} ariaLabel="Ovoz balandligi" onChange={(volume) => onPrefs({ volume })} />
           <small className="tk-hint">Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.</small>
