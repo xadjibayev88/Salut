@@ -33,13 +33,13 @@ export interface LiveRouteDeps {
   /** Shu kishiga shu soatda qolgan jonli vaqt (Super uchun ham bir xil). */
   leftMs: (req: IncomingMessage) => number;
   /** Ulanish ochildi — vaqt hisobi boshlanadi; qaytgan id bilan ilova tugaganini bildiradi. */
-  start: (req: IncomingMessage, maxMs: number) => string;
+  start: (req: IncomingMessage, maxMs: number, model: string) => string;
   readBody: (req: IncomingMessage, max: number) => Promise<unknown>;
   /** Tutor so'rovini tahlil qilib, Live tizim ko'rsatmasini qaytaradi; xato bo'lsa — matn. */
   instruction: (subject: AiSubject, body: unknown) => string | { text: string };
   mintToken: (minutes: number, signal: AbortSignal, version: LiveApiVersion) => Promise<string | null>;
   /** Shu ulanish uchun model (server/live-probe.ts): band bo'lganlari va ilova aytganlari chetlab o'tiladi; qolmasa null. */
-  live: (body: unknown) => LiveCandidate | null;
+  live: (body: unknown, req: IncomingMessage) => LiveCandidate | null;
   /** Asosiy ovoz va shu so'rov (xarakter, tanlangan ovoz) uchun ovoz. */
   voice: (body: unknown) => string;
   respond: (res: ServerResponse, status: number, body: unknown) => void;
@@ -57,7 +57,7 @@ export const LIVE_LANGUAGE: Readonly<Record<string, string>> = Object.freeze({
  * Google har gapda butun suhbatni qayta hisoblaydi (bepul tarifda daqiqasiga 65 000 token — hammaga umumiy).
  * Eski ovoz siqib turilsa, uzun suhbat limitni yeb qo'ymaydi va bir vaqtda ko'proq odam gaplasha oladi. Ko'rsatma doim to'liq qoladi.
  */
-export const LIVE_MEMORY = Object.freeze({ triggerTokens: 12_000, slidingWindow: { targetTokens: 6_000 } });
+export const LIVE_MEMORY = Object.freeze({ triggerTokens: 8_000, slidingWindow: { targetTokens: 5_000 } });
 
 /** Live sozlamasi — brauzer ham, serverning o'z sinovi ham aynan shuni yuboradi. */
 export function liveSetup(o: { model: string; voice: string; instruction: string; react: boolean; manualVad: boolean; lang?: string }) {
@@ -100,7 +100,7 @@ export function createLiveTokenRoute(d: LiveRouteDeps) {
 
     // Soniyagacha aniq: qayta ulanganda qoldiq yo'qolmaydi.
     const minutes = Math.floor(left / 1000) / 60;
-    const pick = d.live(body);
+    const pick = d.live(body, req);
     if (!pick) return d.respond(res, 503, { code: 'busy', message: 'Jonli rejim hozir band — oddiy suhbatda davom eting.' });
     const { model, version, plain } = pick;
     let token: string | null = null;
@@ -110,7 +110,7 @@ export function createLiveTokenRoute(d: LiveRouteDeps) {
       token = null;
     }
     if (!token) return d.respond(res, 503, { code: 'upstream', message: 'Jonli rejimga ulanib bo‘lmadi — oddiy suhbatda davom eting.' });
-    const session = d.start(req, left);
+    const session = d.start(req, left, model);
     const b = (body ?? {}) as { react?: unknown; vad?: unknown; lang?: unknown };
     d.respond(res, 200, {
       token,
@@ -126,7 +126,7 @@ export function createLiveTokenRoute(d: LiveRouteDeps) {
 export interface LiveEndDeps {
   originAllowed: (req: IncomingMessage) => boolean;
   readBody: (req: IncomingMessage, max: number) => Promise<unknown>;
-  end: (req: IncomingMessage, session: string) => void;
+  end: (req: IncomingMessage, session: string, use: unknown) => void;
   respond: (res: ServerResponse, status: number, body: unknown) => void;
 }
 
@@ -134,9 +134,9 @@ export interface LiveEndDeps {
 export function createLiveEndRoute(d: LiveEndDeps) {
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     if (!d.originAllowed(req)) return d.respond(res, 403, { code: 'origin', message: 'Ruxsat etilmagan manba.' });
-    const body = (await d.readBody(req, 1024).catch(() => null)) as { session?: unknown } | null;
+    const body = (await d.readBody(req, 1024).catch(() => null)) as { session?: unknown; use?: unknown } | null;
     if (typeof body?.session !== 'string' || !body.session) return d.respond(res, 400, { code: 'bad_request', message: 'So‘rov noto‘g‘ri.' });
-    d.end(req, body.session);
+    d.end(req, body.session, body.use);
     d.respond(res, 200, { ok: true });
   };
 }

@@ -43,7 +43,7 @@ describe('Gemini Live token route', () => {
     expect(body.setup.tools[0].functionDeclarations[0]).toBe(LIVE_REACT_TOOL);
     expect(body.setup.realtimeInputConfig.automaticActivityDetection.disabled).toBe(true);
     expect(JSON.stringify(body)).not.toMatch(/slap|punch|angry|spit/);
-    expect(d.start).toHaveBeenCalledWith(req, 10 * 60_000);
+    expect(d.start).toHaveBeenCalledWith(req, 10 * 60_000, 'gemini-3.8-live');
     expect(body.session).toBe('sess-1');
     expect(body.minutes).toBe(10);
   });
@@ -74,7 +74,7 @@ describe('Gemini Live token route', () => {
     const live = vi.fn(() => null);
     const { d, respond, mintToken } = deps({ live, readBody: async () => ({ skip: ['x'], busy: 'x' }) });
     await createLiveTokenRoute(d)(req, res);
-    expect(live).toHaveBeenCalledWith({ skip: ['x'], busy: 'x' });
+    expect(live).toHaveBeenCalledWith({ skip: ['x'], busy: 'x' }, expect.anything());
     expect(respond.mock.calls[0].slice(1)).toMatchObject([503, { code: 'busy' }]);
     expect(mintToken).not.toHaveBeenCalled();
     expect(d.start).not.toHaveBeenCalled();

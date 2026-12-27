@@ -31,9 +31,9 @@ import { createProviderCall, geminiApiProviderConfigFromEnv, googleProviderConfi
 import { createGeminiApiProvider } from './gemini-api-provider.ts';
 import { claudeTextConfigFromEnv, withClaudeText } from './claude-text-provider.ts';
 import { createAiKeyAlerter } from './ai-alerts.ts';
-import { createLiveQuota } from './live-quota.ts';
+import { createLiveQuota, liveUseLine } from './live-quota.ts';
 import { createLiveEndRoute, createLiveTokenRoute, liveSetup, mintGeminiLiveToken } from './live-route.ts';
-import { createLivePicker, LIVE_MODEL_DEFAULT, liveCandidates, pickLive, probeLive, voiceRefused } from './live-probe.ts';
+import { createLivePicker, LIVE_MODELS, LIVE_MODELS_PAID, LIVE_PEOPLE, liveCandidates, pickLive, probeLive, voiceRefused } from './live-probe.ts';
 import { CHARACTERS, personaVoice, VOICE_CHOICES } from './personas.ts';
 import { liveInstruction, parseTutorRequest } from './tutor.ts';
 import { adsConfigScript, appAdsTxt, createKeyCache, verifySsv } from './admob-ssv.ts';
@@ -885,20 +885,30 @@ const gatedAiRoutes = enabledAiRoutes(aiRouteHandlers, {
   quotaReservationReady: AI_QUOTA_RESERVATION_MIDDLEWARE_READY,
 });
 // Gemini Live: faqat bepul Gemini API rejimida, AI to'liq yoqilganda va LIVE_DISABLED=1 bo'lmaganda.
-const LIVE_MODEL = env.GEMINI_LIVE_MODEL || LIVE_MODEL_DEFAULT;
+// LIVE_PAID=1 — Google'da to'lov yoqilgandan keyin: arzonroq model birinchi, bir modelga ko'proq odam.
+const LIVE_PAID = env.LIVE_PAID === '1';
+const LIVE_ORDER = LIVE_PAID ? LIVE_MODELS_PAID : LIVE_MODELS;
+const LIVE_MODEL = env.GEMINI_LIVE_MODEL || LIVE_ORDER[0];
+const LIVE_PER_MODEL = Math.max(1, Number(env.LIVE_PEOPLE_PER_MODEL) || (LIVE_PAID ? LIVE_PEOPLE.paid : LIVE_PEOPLE.free));
 // Kalit faqat AI sozlamalari modulidan olinadi (main.ts o'zi provayder kalitlarini o'qimaydi).
 const LIVE_API_KEY = geminiApiProviderConfigFromEnv(process.env).apiKey ?? '';
 function liveReady(): boolean {
   return AI_PROVIDER_MODE === 'gemini-api' && env.LIVE_DISABLED !== '1' && !!LIVE_API_KEY && aiRoutesEffectivelyReady();
 }
-const livePicker = createLivePicker(LIVE_MODEL);
+const livePicker = createLivePicker(LIVE_MODEL, LIVE_ORDER, Date.now, LIVE_PER_MODEL);
 const liveVoicesOff = new Set<string>();
+/** Sinov haqiqiy ko'rsatma bilan: bir javob necha token yeyishi logda ko'rinadi. */
+function probeInstruction(): string {
+  const p = parseTutorRequest({ scenario: 'free', message: 'jonli suhbat', mode: 'voice', lang: 'uz', character: 'classic', history: [], context: {} });
+  return typeof p === 'string' ? 'Sen Vivi.' : liveInstruction(p, false);
+}
 /** Ishga tushganda bir marta: Live haqiqatan ulanadimi, qaysi model/versiya bilan (natija logda). */
 async function checkLive(): Promise<void> {
   if (!liveReady() || env.LIVE_PROBE === '0') return;
-  const picked = await pickLive(liveCandidates(LIVE_MODEL), (c) => probeLive(c, {
+  const picked = await pickLive(liveCandidates(LIVE_MODEL, LIVE_ORDER), (c) => probeLive(c, {
     apiKey: LIVE_API_KEY,
-    setup: (model, plain) => liveSetup({ model, voice: GOOGLE_TTS_VOICE, instruction: 'Sen Vivi.', react: true, manualVad: true, ...(plain ? {} : { lang: 'uz' }) }),
+    ask: '[SUHBAT BOSHLANDI]',
+    setup: (model, plain) => liveSetup({ model, voice: GOOGLE_TTS_VOICE, instruction: probeInstruction(), react: false, manualVad: true, ...(plain ? {} : { lang: 'uz' }) }),
   }), (m) => console.log(m));
   if (!picked) return;
   livePicker.found(picked);
@@ -928,7 +938,7 @@ const liveTokenRoute = createLiveTokenRoute({
   killSwitchActive: isAiQuotaKillSwitchActive,
   rateLimited: (req) => take('live', quotaKey(req)),
   leftMs: liveLeftMs,
-  start: (req, maxMs) => liveQuota.start(quotaKey(req), maxMs),
+  start: (req, maxMs, model) => liveQuota.start(quotaKey(req), maxMs, model),
   readBody,
   instruction: (subject, body) => {
     const raw = (body ?? {}) as Record<string, unknown>;
@@ -936,10 +946,10 @@ const liveTokenRoute = createLiveTokenRoute({
     return typeof parsed === 'string' ? { text: parsed } : liveInstruction(parsed, (body as { react?: unknown } | null)?.react === true);
   },
   mintToken: (minutes, signal, version) => mintGeminiLiveToken(LIVE_API_KEY, minutes, signal, fetch, version),
-  live: (body) => {
+  live: (body, req) => {
     const b = (body ?? {}) as { skip?: unknown; busy?: unknown; why?: unknown };
     if (livePicker.markBusy(b.busy)) console.log(`Jonli rejim: ${String(b.busy)} band (${typeof b.why === 'number' ? b.why : '?'}), zaxira modelga o'tildi`);
-    return livePicker.pick(b.skip);
+    return livePicker.pick(b.skip, (m) => liveQuota.people(m, quotaKey(req)));
   },
   voice: liveVoice,
   respond: json,
@@ -947,7 +957,10 @@ const liveTokenRoute = createLiveTokenRoute({
 const liveEndRoute = createLiveEndRoute({
   originAllowed: originOk,
   readBody,
-  end: (req, session) => liveQuota.end(quotaKey(req), session),
+  end: (req, session, use) => {
+    const r = liveQuota.end(quotaKey(req), session);
+    if (r) console.log(liveUseLine(r, use));
+  },
   respond: json,
 });
 const social = friendRoutes({

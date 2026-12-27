@@ -344,6 +344,6 @@ describe('Jonli suhbat: tuyg\'u har gapga mos, uzilish suhbatni tugatmaydi (aloq
     session.end('user');
     const ends = beacon.mock.calls.filter(([url]) => url === './api/live/end');
     expect(ends).toHaveLength(1);
-    expect(JSON.parse(await ends[0][1].text())).toEqual({ session: 'sess-1' });
+    expect(JSON.parse(await ends[0][1].text())).toEqual({ session: 'sess-1', use: [0, 0, 0, expect.any(Number)] });
   });
 });

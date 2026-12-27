@@ -167,6 +167,8 @@ export class LiveSession {
   /** Serverdagi vaqt hisobi uchun: shu ulanishning id'si. */
   private session = '';
   private speakingMs = 0;
+  /** Google hisoblagan kirish tokenlari — serverga suhbat oxirida faqat sonlar boradi (limitni hisoblash uchun). */
+  private use = { n: 0, sum: 0, max: 0 };
   private readonly id = `live-${Date.now()}`;
 
   constructor(private o: LiveOptions) {
@@ -397,6 +399,7 @@ export class LiveSession {
     let m: {
       setupComplete?: unknown;
       goAway?: unknown;
+      usageMetadata?: { promptTokenCount?: number };
       toolCall?: { functionCalls?: { id: string; name: string; args?: Record<string, string> }[] };
       serverContent?: {
         modelTurn?: { parts?: { inlineData?: { data: string; mimeType?: string } }[] };
@@ -412,6 +415,8 @@ export class LiveSession {
       return;
     }
     this.stats.msgs++;
+    const spent = m.usageMetadata?.promptTokenCount;
+    if (spent) this.use = { n: this.use.n + 1, sum: this.use.sum + spent, max: Math.max(this.use.max, spent) };
     if (m.setupComplete) {
       clearTimeout(this.connectTimer);
       const first = !this.startedAt;
@@ -854,7 +859,7 @@ export class LiveSession {
   /** Server faqat ulangan vaqtni yechishi uchun suhbat tugaganini bildiradi (sahifa yopilayotganda ham yetib boradi). */
   private release() {
     if (!this.session) return;
-    const body = new Blob([JSON.stringify({ session: this.session })], { type: 'application/json' });
+    const body = new Blob([JSON.stringify({ session: this.session, use: [this.use.n, this.use.sum, this.use.max, Math.round(this.snap.elapsedMs / 1000)] })], { type: 'application/json' });
     this.session = '';
     try {
       if (!navigator.sendBeacon?.('./api/live/end', body)) void fetch('./api/live/end', { method: 'POST', body, keepalive: true }).catch(() => undefined);

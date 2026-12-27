@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createLivePicker, LIVE_BUSY_MS, LIVE_MODELS, liveCandidates, liveWsUrl, pickLive, probeLive, voiceRefused } from './live-probe.ts';
+import { createLivePicker, LIVE_BUSY_MS, LIVE_MODELS, LIVE_MODELS_PAID, liveCandidates, liveWsUrl, pickLive, probeLive, voiceRefused } from './live-probe.ts';
 
 type Handlers = { onopen?: () => void; onmessage?: (e: { data: unknown }) => void; onclose?: (e: { code: number; reason: string }) => void };
 
@@ -67,6 +67,36 @@ describe('Jonli model tanlash', () => {
     for (const x of ['gpt; DROP', 5, null, { a: 1 }]) expect(p.markBusy(x)).toBe(false);
     expect(p.pick('b')).toEqual({ model: 'b', version: 'v1beta', plain: true });
     expect(p.pick(['b'])).toEqual({ model: 'a', version: 'v1alpha' });
+  });
+});
+
+describe("Odamlarni modellarga bo'lish", () => {
+  it("birinchi modelda joy to'lsa — keyingisi, hammasi to'lsa — eng bo'shi", () => {
+    const on: Record<string, number> = { a: 2, b: 0, c: 0 };
+    const p = createLivePicker('a', ['b', 'c'], () => 0, 3), people = (m: string) => on[m];
+    expect(p.pick([], people)?.model).toBe('a');
+    on.a = 3;
+    expect(p.pick([], people)?.model).toBe('b');
+    on.b = 5; on.c = 4;
+    expect(p.pick([], people)?.model).toBe('a');
+    p.markBusy('a');
+    expect(p.pick([], people)?.model).toBe('c');
+  });
+
+  it("pullik tarifda chegirmali model birinchi", () => {
+    expect(LIVE_MODELS_PAID[0]).toBe('gemini-live-1');
+    expect([...LIVE_MODELS_PAID].sort()).toEqual([...LIVE_MODELS].sort());
+  });
+
+  it("sinov ovozli javobni kutadi va token sonini qaytaradi", async () => {
+    const open = () => fakeSocket((x) => {
+      x.onmessage?.({ data: '{"setupComplete":{}}' });
+      x.onmessage?.({ data: '{"serverContent":{"modelTurn":{"parts":[{"inlineData":{"data":"AA"}}]}}}' });
+      x.onmessage?.({ data: '{"serverContent":{"turnComplete":true},"usageMetadata":{"promptTokenCount": 2310}}' });
+    }) as unknown as WebSocket;
+    expect(await probeLive({ model: 'm', version: 'v1alpha' }, { ...base, ask: 'salom', socket: open })).toMatchObject({ ok: true, tokens: 2310 });
+    const quota = () => fakeSocket((x) => { x.onmessage?.({ data: '{"setupComplete":{}}' }); x.onclose?.({ code: 1011, reason: 'quota' }); }) as unknown as WebSocket;
+    expect(await probeLive({ model: 'm', version: 'v1alpha' }, { ...base, ask: 'salom', socket: quota })).toMatchObject({ ok: false, code: 1011 });
   });
 });
 
