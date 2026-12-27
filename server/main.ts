@@ -248,7 +248,7 @@ function bonusMin(req: IncomingMessage): number {
   return r && r.day === tashkentDay() ? r.claims * REWARD_VIVI_MIN : 0;
 }
 // Jonli rejim: bepul foydalanuvchiga soatiga shuncha daqiqa, faqat gaplashilgan vaqt yechiladi (server/live-quota.ts). Super — har suhbat LIVE_SUPER_MIN gacha.
-const LIVE_MIN_PER_HOUR = num('LIVE_MINUTES_PER_HOUR', 10);
+const LIVE_MIN_PER_HOUR = num('LIVE_MINUTES_PER_HOUR', 5);
 const liveQuota = createLiveQuota(LIVE_MIN_PER_HOUR);
 const LIVE_SUPER_MIN = Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30));
 const liveLeftMs = (req: IncomingMessage) => (isPremium(req) ? LIVE_SUPER_MIN * 60_000 : liveQuota.leftMs(quotaKey(req), bonusMin(req) * 60_000));
