@@ -80,6 +80,15 @@ const MAX_BROKEN = 2;
 const MODEL_DOWN = new Set([1007, 1008, 1011, 1013]);
 /** Bitta suhbatda model ko'pi bilan shuncha marta almashadi. */
 const MAX_SWAPS = 4;
+const RECAP_FROM = 12, RECAP_EVERY = 8, RECAP_FRESH = 6, RECAP_CHARS = 700;
+
+/** O'quvchining eski gaplari bitta qisqa eslatmada: boshi (ism, maqsad) va oxiri qoladi. */
+export function recapText(turns: readonly { role: string; text: string }[]): string {
+  const old = turns.slice(0, -RECAP_FRESH).filter((t) => t.role === 'user').map((t) => t.text.trim().slice(0, 90)).filter(Boolean).join(' / ');
+  if (!old) return '';
+  const half = RECAP_CHARS / 2;
+  return `[ESLATMA: javob berma] O'quvchi bu suhbatda avval aytgan: ${old.length > RECAP_CHARS ? `${old.slice(0, half)} … ${old.slice(-half)}` : old}`;
+}
 /** Vaqt tugaganda gap o'rtasida uzilmaydi: joriy gap tugashini ko'pi bilan shuncha kutamiz (token yana 1 daqiqa yashaydi). */
 const LIMIT_GRACE_MS = 8000;
 /** O'quvchi gapirib bo'lgach ustoz ovozi shuncha vaqtda kelmasa — savol qayta beriladi, keyin aloqa yangilanadi. */
@@ -164,6 +173,7 @@ export class LiveSession {
   private skip = new Set<string>();
   private busy: { busy?: string; why?: number } = {};
   private swaps = 0;
+  private recapAt = 0;
   /** Serverdagi vaqt hisobi uchun: shu ulanishning id'si. */
   private session = '';
   private speakingMs = 0;
@@ -286,6 +296,28 @@ export class LiveSession {
     void this.reopen('resume');
   }
 
+  /** Model ulangan, lekin ovoz bermayapti (Google'da bo'lib turadi): suhbat keyingi modelda davom etadi. */
+  private silent() {
+    if (!this.model || this.swaps++ >= MAX_SWAPS) return this.lost();
+    this.stats.errors.push('silent');
+    this.skip.add(this.model);
+    this.busy = { busy: this.model, why: 0 };
+    void this.reopen('resume');
+  }
+
+  /**
+   * Google eski ovozni siqib tashlaydi, ustoz esa suhbat boshida aytilganini (ism, maqsad) unutmasligi kerak:
+   * har RECAP_EVERY gapda o'quvchining eski gaplari qisqa matn bo'lib qo'shiladi — ovozdan ancha arzon, javob ham so'ramaydi.
+   */
+  private recap() {
+    const { turns } = this.snap;
+    if (turns.length < RECAP_FROM || turns.length - this.recapAt < RECAP_EVERY) return;
+    const text = recapText(turns);
+    if (!text) return;
+    this.recapAt = turns.length;
+    this.ws?.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: false } }));
+  }
+
   /** Jonli aloqa tiklanmadi: suhbat uzilmaydi — Talk uni shu joyidan oddiy rejimda davom ettiradi. */
   private drop() {
     this.set({ dropped: true });
@@ -296,6 +328,7 @@ export class LiveSession {
   private async reopen(how: 'resume' | 'switch' | 'first') {
     this.epoch++;
     this.resumeAt = 0;
+    this.recapAt = 0; // yangi aloqa faqat oxirgi gaplarni biladi
     if (how !== 'first') this.next = how;
     clearTimeout(this.connectTimer);
     const old = this.ws;
@@ -436,7 +469,11 @@ export class LiveSession {
       this.say(ask);
       this.set({ thinking: true });
       // Qo'riqchi: 7 soniyada ustoz ovozi kelmasa — qayta so'raymiz.
-      window.setTimeout(() => { if (mine() && !this.heard) this.say(ask); }, 7000);
+      window.setTimeout(() => {
+        if (!mine() || this.heard) return;
+        this.say(ask);
+        window.setTimeout(() => { if (mine() && !this.heard) this.silent(); }, 7000);
+      }, 7000);
       return;
     }
     // Google sessiyani yopmoqchi: gap tugashi bilan uzilmasdan qayta ulanamiz.
@@ -502,6 +539,7 @@ export class LiveSession {
       this.flush();
       this.reply = { mood: false, audio: false };
       if (this.snap.thinking) this.set({ thinking: false });
+      if (!this.vad.on) this.recap();
     }
   }
 
@@ -538,7 +576,7 @@ export class LiveSession {
       // Hech qanday so'z eshitilmagan — shovqin bo'lgan: tinglashda davom etamiz.
       if (!said) return this.set({ thinking: false });
       this.stats.errors.push('no_reply');
-      if (this.asked++) return this.lost();
+      if (this.asked++) return this.silent();
       this.say(said);
       this.awaitReply(true);
     }, LIVE_REPLY_MS);

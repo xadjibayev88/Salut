@@ -20,8 +20,11 @@ export const LIVE_MODELS = ['gemini-4-live', 'gemini-3.8-live', 'gemini-live-1']
 export const LIVE_MODEL_DEFAULT = LIVE_MODELS[0];
 /** Pullik tarifda (LIVE_PAID=1) tartib boshqa: `gemini-live-1` takroriy kontekstga 95% chegirma beradi, qolganlarida chegirma yo'q. */
 export const LIVE_MODELS_PAID = ['gemini-live-1', 'gemini-4-live', 'gemini-3.8-live'] as const;
-/** Bitta modelga bir vaqtda nechta odam: daqiqasiga 65 000 (bepul) yoki 250 000 (Tier 1) token, bir kishi ~20 000 yeydi. */
-export const LIVE_PEOPLE = Object.freeze({ free: 3, paid: 12 });
+/**
+ * Bitta modelga bir vaqtda nechta odam: daqiqasiga 65 000 (bepul) yoki 250 000 (Tier 1) token. O'lchov (2026-12-27):
+ * har javobda kontekst ikki marta sanaladi — boshida 5 500, uzoq suhbatda 9–12 ming token, ya'ni bir kishi daqiqasiga ~33 000.
+ */
+export const LIVE_PEOPLE = Object.freeze({ free: 2, paid: 7 });
 
 /** Sinov tartibi: tanlangan model avval, keyin zaxiralar; hech biri til kodi bilan ochilmasa — shu tartib til kodisiz. */
 export function liveCandidates(model: string, rest: readonly string[] = LIVE_MODELS): readonly LiveCandidate[] {

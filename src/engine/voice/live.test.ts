@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIVE_REPLY_MS, LiveSession, type LiveOptions } from './live';
+import { LIVE_REPLY_MS, LiveSession, recapText, type LiveOptions } from './live';
 
 
 const options = (inputMode: LiveOptions['inputMode']): LiveOptions => ({
@@ -275,6 +275,33 @@ describe('Jonli suhbat: tuyg\'u har gapga mos, uzilish suhbatni tugatmaydi (aloq
     expect(session.snap.thinking).toBe(false);
     expect(sent.some((x) => x.realtimeInput?.text)).toBe(false);
     expect(reopen).not.toHaveBeenCalled();
+  });
+
+  it("ulangan model jim qolsa — aloqa keyingi modelda yangilanadi", async () => {
+    const { inner, get, reopen } = talking();
+    const live = inner as unknown as { model: string; skip: Set<string>; busy: unknown };
+    live.model = 'a';
+    inner.activity(true);
+    await get({ serverContent: { inputTranscription: { text: 'Salom' } } });
+    inner.activity(false);
+    await vi.advanceTimersByTimeAsync(2 * LIVE_REPLY_MS + 20);
+    expect([...live.skip]).toEqual(['a']);
+    expect(live.busy).toEqual({ busy: 'a', why: 0 });
+    expect(reopen).toHaveBeenCalledWith('resume');
+  });
+
+  it("uzoq suhbatda o'quvchining eski gaplari eslatma bo'lib boradi va javob so'ramaydi", async () => {
+    const { session, sent, get } = talking();
+    const turns = Array.from({ length: 12 }, (_, i) => ({ role: i % 2 ? 'tutor' as const : 'user' as const, text: i ? `gap ${i}` : 'Mening ismim Anvar', at: i }));
+    (session as unknown as { snap: { turns: unknown[] } }).snap.turns = turns;
+    const recaps = () => sent.filter((x) => 'clientContent' in x) as unknown as { clientContent: { turnComplete: boolean; turns: { parts: { text: string }[] }[] } }[];
+    await get({ serverContent: { turnComplete: true } });
+    await get({ serverContent: { turnComplete: true } });
+    expect(recaps()).toHaveLength(1);
+    expect(recaps()[0].clientContent.turnComplete).toBe(false);
+    expect(recaps()[0].clientContent.turns[0].parts[0].text).toContain('ismim Anvar');
+    expect(recapText(turns.slice(0, 5))).toBe('');
+    expect(recapText(Array.from({ length: 80 }, (_, i) => ({ role: 'user', text: `${i} `.padEnd(80, 'x') }))).length).toBeLessThan(800);
   });
 
   it('model cheklansa suhbat uzilmaydi — keyingi model bilan davom etadi', () => {
