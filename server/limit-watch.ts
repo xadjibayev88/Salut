@@ -89,6 +89,13 @@ export function createLimitWatch(d: LimitWatchDeps) {
       s.warned[model] = 100;
       tell(`⛔ <b>${d.app}: Google limiti tugadi</b>\n\n${model}: kunlik ${spaced(cap)} so'rov ishlatildi. Ilova zaxira modelda davom etadi. Limit Tinch okeani vaqti bilan yarim tunda yangilanadi.`);
     },
+    /** Hamma jonli model band: kuniga bir marta xabar. */
+    liveGone() {
+      turn();
+      if (s.warned.live) return;
+      s.warned.live = 100; dirty = true;
+      tell(`⛔ <b>${d.app}: jonli AI limiti tugadi</b>\n\nGoogle hamma jonli modelni vaqtincha chekladi. Suhbat oddiy ovozli rejimda davom etyapti, bir-ikki daqiqadan keyin jonli rejim yana sinaladi.`);
+    },
     check() { checkOwn(); save(); },
     start() { const t = setInterval(() => { try { checkOwn(); save(); } catch { /* keyingi safar */ } }, CHECK_MS); t.unref(); return t; },
   };

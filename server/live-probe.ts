@@ -111,6 +111,8 @@ export function createLivePicker(model: string, rest: readonly string[] = LIVE_M
       return true;
     },
     /** `skip` — shu odamda hozirgina ishlamagan modellar. Hammasi o'tib bo'lingan bo'lsa null. */
+    /** Hamma jonli model Google cheklovida: suhbatlar oddiy rejimga o'tyapti. */
+    allBusy: (): boolean => [...new Set([first.model, ...models])].every((m) => (busy.get(m) ?? 0) > now()),
     pick(skip: unknown, people: (model: string) => number = () => 0): LiveCandidate | null {
       const bad = new Set(Array.isArray(skip) ? skip.slice(0, 8) : []);
       const free = [first, ...models.filter((m) => m !== first.model).map((m): LiveCandidate => ({ model: m, version: 'v1alpha' }))].filter((c) => !bad.has(c.model));

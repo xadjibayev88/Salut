@@ -34,6 +34,11 @@ describe('AI limiti haqida ogohlantirish', () => {
     expect(sent).toHaveLength(2);
     expect(sent[1]).toContain('8 / 10');
   });
+  it('hamma jonli model band bo‘lsa kuniga bir marta aytadi', () => {
+    const { sent, at, open } = make(); const w = open();
+    w.liveGone(); w.liveGone(); expect(sent).toHaveLength(1);
+    at.ms += 24 * 3600_000; w.liveGone(); expect(sent).toHaveLength(2);
+  });
   it('daqiqalik limit xabar bo‘lmaydi', () => {
     expect(dailyCap(refusal)).toBe(10);
     expect(dailyCap(refusal.replace('PerDay', 'PerMinute'))).toBeNull();

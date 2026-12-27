@@ -970,6 +970,7 @@ const liveTokenRoute = createLiveTokenRoute({
   live: (body, req) => {
     const b = (body ?? {}) as { skip?: unknown; busy?: unknown; why?: unknown };
     if (livePicker.markBusy(b.busy)) console.log(`Jonli rejim: ${String(b.busy)} band (${typeof b.why === 'number' ? b.why : '?'}), zaxira modelga o'tildi`);
+    if (b.busy && livePicker.allBusy()) limitWatch.liveGone();
     return livePicker.pick(b.skip, (m) => liveQuota.people(m, quotaKey(req)));
   },
   voice: liveVoice,
