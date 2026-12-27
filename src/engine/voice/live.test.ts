@@ -52,6 +52,41 @@ describe('Gemini Live input mode', () => {
     expect(inner.vad.ptt).toBe(false);
   });
 
+  it("Google boshqa tilda yozgan gap o'zbekcha tanish natijasi bilan almashadi", async () => {
+    let answer!: (r: Response) => void;
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((r) => { answer = r; })));
+    const session = new LiveSession(options('handsfree'));
+    const inner = session as unknown as { rewrite: (c: Uint8Array[]) => Promise<void>; pushSpoken: () => void };
+    const done = inner.rewrite([new Uint8Array(20_000)]);
+    session.snap = { ...session.snap, liveUser: 'سلام' };
+    inner.pushSpoken();
+    expect(session.snap.turns.at(-1)).toEqual({ role: 'user', text: 'سلام' });
+    answer(new Response(JSON.stringify({ text: 'Salom, qalaysiz?' })));
+    await done;
+    expect(session.snap.turns.at(-1)).toEqual({ role: 'user', text: 'Salom, qalaysiz?' });
+  });
+
+  it("xato eshitilgan gapga javob to'xtaydi va to'g'ri gap bir marta yuboriladi", async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ text: 'Menga sekinroq tushuntirib bering' }))));
+    const session = new LiveSession(options('handsfree'));
+    const send = vi.fn();
+    const inner = session as unknown as { ws: unknown; quiet: boolean; reply: { audio: boolean }; rewrite: (c: Uint8Array[]) => Promise<void>; pushSpoken: () => void };
+    inner.ws = { readyState: 1, send };
+    session.snap = { ...session.snap, phase: 'speaking', liveUser: 'Mein Gesicht ist trocken' };
+    inner.pushSpoken();
+    inner.reply = { audio: true } as never;
+    // rewrite yangi yozuv ochadi, shuning uchun Google matni undan keyin keladi
+    const done = inner.rewrite([new Uint8Array(20_000)]);
+    session.snap = { ...session.snap, liveUser: 'Mein Gesicht ist trocken' };
+    inner.pushSpoken();
+    await done;
+    const sent = send.mock.calls.map((c) => String(c[0]));
+    expect(sent.filter((x) => x.includes('[TUZATISH]') && x.includes('Menga sekinroq'))).toHaveLength(1);
+    expect(inner.quiet).toBe(true);
+    expect(session.snap.turns.at(-1)?.text).toBe('Menga sekinroq tushuntirib bering');
+    clearTimeout((session as unknown as { replyTimer: number }).replyTimer);
+  });
+
   it('keeps automatic voice activity detection in hands-free mode', () => {
     const session = new LiveSession(options('handsfree'));
     session.snap = { ...session.snap, phase: 'listening' };

@@ -131,6 +131,7 @@ export function VoiceHub() {
     q.voiceId = prefs.voiceId;
     q.character = prefs.character;
     q.explainLang = prefs.lang;
+    q.uzServer = !!config.uzVoice;
     q.onSentence = () => setSampleSt('playing');
     q.onDrain = () => setSampleSt((s) => (s === 'error' ? s : 'idle'));
     q.onFail = () => {
@@ -374,7 +375,7 @@ export function VoiceHub() {
         )}
       </section>
 
-      {config && config.tts === 'browser' && !browserVoiceAvailable(prefs.lang) && (
+      {config && config.tts === 'browser' && !browserVoiceAvailable(prefs.lang) && !(prefs.lang === 'uz' && config.uzVoice) && (
         <p className="vh-note"><Ic name="info" size={16} /> {`Qurilmangizda ${EXPLAIN_LANGS.find((l) => l.id === prefs.lang)!.label.toLowerCase()} ovoz topilmadi — Vivi fransuzcha qismlarni o'qiydi, qolgani subtitrda chiqadi.`}</p>
       )}
 

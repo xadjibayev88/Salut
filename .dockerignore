@@ -5,3 +5,5 @@ data
 .git
 *.log
 media
+server/uz-voice/node_modules
+server/uz-voice/model

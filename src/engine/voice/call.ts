@@ -53,6 +53,8 @@ export interface VoiceConfig {
   talk?: boolean;
   tts: 'elevenlabs' | 'browser' | 'text';
   audioTags: boolean;
+  /** Server o'zbekcha gapni o'zi o'qiy oladi. */
+  uzVoice?: boolean;
   voices: { id: string; name: string }[];
   sessionMinutes: number;
   cooldownMinutes: number;
@@ -185,6 +187,7 @@ export class VoiceCall {
     this.tts.volume = clampVolume(o.volume);
     this.tts.explainLang = o.lang;
     this.tts.audioTags = o.config.audioTags;
+    this.tts.uzServer = !!o.config.uzVoice;
     // Bepul Gemini ovozida so'rovlar kam bo'lsin (daqiqalik limit) — gaplar birlashtiriladi.
     this.tts.merge = o.config.ttsTier === 'gemini';
     this.snap = {

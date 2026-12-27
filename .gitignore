@@ -10,3 +10,5 @@ dist/
 __pycache__/
 *.pyc
 android/build/
+server/uz-voice/node_modules
+server/uz-voice/model

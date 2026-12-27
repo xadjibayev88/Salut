@@ -2,7 +2,7 @@
 //  - ElevenLabs (server /api/tts): har bir gap darhol yuklana boshlaydi (prefetch),
 //    oldingisi tugashi bilan keyingisi uziluvsiz ijro etiladi.
 //  - Brauzer (telefon) ovozi: bepul foydalanuvchilar uchun. Telefonda shu tilning ovozi bo'lmasa (Telegram Android),
-//    chet tilidagi qismlar serverdagi bepul ovozdan (/api/say) olinadi.
+//    chet tilidagi qismlar serverdagi bepul ovozdan (/api/say), o'zbekchasi esa serverdagi modeldan (/api/say-uz) olinadi.
 //  - Super (Gemini) ovozi xato bersa yoki limiti tugasa — o'sha gap telefon ovozida o'qiladi, suhbat uzilmaydi.
 // Barge-in: stop() hamma narsani darhol to'xtatadi.
 import { askForAiConsent } from '../../state/ai-consent';
@@ -71,6 +71,10 @@ export class TtsQueue {
   rate = 1;
   explainLang = 'uz';
   audioTags = false;
+  /** Server o'zbekcha o'qiy oladi (/api/say-uz): telefonda o'zbekcha ovoz bo'lmasa ishlatiladi. */
+  uzServer = false;
+  private uzClips = new Map<string, Promise<Blob | null>>();
+  private uzStop = new AbortController();
   onSentence?: (raw: string) => void;
   onLevel?: (level: number, shape?: MouthShape) => void;
   onDrain?: () => void;
@@ -139,6 +143,9 @@ export class TtsQueue {
 
   stop() {
     this.stopped = true;
+    this.uzStop.abort();
+    this.uzStop = new AbortController();
+    this.uzClips.clear();
     for (const it of this.items) it.ac?.abort();
     this.items = [];
     this.playing = false;
@@ -163,6 +170,10 @@ export class TtsQueue {
    * ElevenLabs tarifida bir vaqtdagi so'rovlar soni cheklangan — hammasini birdan so'rash 429 beradi.
    */
   private prefetch() {
+    if (this.engine === 'browser' && this.serverUz()) {
+      for (const it of this.items.slice(0, 2)) for (const s of this.spoken(it.raw)) if (!s.fr) void this.uzClip(s.text);
+      return;
+    }
     if (this.engine !== 'elevenlabs') return;
     const inflight = (this.playing ? 1 : 0) + 0;
     let budget = Math.max(0, 2 - inflight);
@@ -320,9 +331,29 @@ export class TtsQueue {
     });
   }
 
+  /** O'zbekcha qismni hammaga server o'qiydi — telefonda o'zbekcha ovoz bo'lsa ham (egasi 2026-12-27); u kelmasa telefon ovozi zaxirada. */
+  private serverUz(): boolean {
+    return this.uzServer && this.explainLang === 'uz';
+  }
+
+  private spoken(raw: string): { fr: boolean; text: string }[] {
+    let clean = displayText(raw).replace(/\*\*/g, '');
+    if (this.plainTarget) return [{ fr: true, text: clean }];
+    // Koreyscha so'z ovozda eshitiladi: undan keyingi «(annyeong)» o'qilishi takror o'qilmaydi.
+    if (this.serverUz()) clean = clean.replace(/(\[\/fr\])\s*\([^)]{1,80}\)/gi, '$1');
+    return langSegments(clean);
+  }
+
+  private uzClip(text: string): Promise<Blob | null> {
+    const had = this.uzClips.get(text);
+    if (had) return had;
+    const job = fetchUz(text, this.character, this.mood, this.uzStop.signal);
+    this.uzClips.set(text, job);
+    return job;
+  }
+
   private async speakBrowser(raw: string): Promise<void> {
-    const clean = displayText(raw).replace(/\*\*/g, '');
-    const segs = this.plainTarget ? [{ fr: true, text: clean }] : langSegments(clean);
+    const segs = this.spoken(raw);
     const mainVoice = voiceFor(this.explainLang);
     const frVoice = voiceFor('fr');
     if (!segs.some((s) => /[\p{L}\p{N}]/u.test(s.text))) return;
@@ -344,8 +375,12 @@ export class TtsQueue {
             spoke = true;
           }
         }
-      } else if (mainVoice) {
-        await this.speakUtterance(s.text, mainVoice, mainVoice.lang, this.rate);
+      } else {
+        const blob = this.serverUz() ? await this.uzClip(s.text) : null;
+        if (this.stopped) break;
+        if (blob) await this.playBlob(blob);
+        else if (mainVoice) await this.speakUtterance(s.text, mainVoice, mainVoice.lang, this.rate);
+        else continue;
         spoke = true;
       }
     }
@@ -411,6 +446,17 @@ export function sayChunks(text: string, max = 150): string[] {
   }
   if (cur) out.push(cur);
   return out;
+}
+
+async function fetchUz(text: string, character: string, mood: string, signal: AbortSignal): Promise<Blob | null> {
+  try {
+    const res = await fetch('./api/say-uz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, character, mood }), signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(13_000)]) : signal });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return blob.size > 300 ? blob : null;
+  } catch {
+    return null;
+  }
 }
 
 async function fetchSay(text: string, lang: string): Promise<Blob | null> {

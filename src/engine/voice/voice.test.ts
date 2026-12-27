@@ -322,6 +322,22 @@ describe('ustoz ovozi: balandlik va bo\'laklash', () => {
     }
   });
 
+  it("telefonda o'zbekcha ovoz bo'lmasa o'zbekcha qismni server o'qiydi, koreyschasi alohida olinadi", async () => {
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: string, init?: { body: string }) => { asked.push(u.includes('say-uz') ? `uz:${JSON.parse(init!.body).text}` : 'ko'); return new Response(null, { status: 503 }); }));
+    const queue = new TtsQueue('browser');
+    queue.uzServer = true;
+    try {
+      queue.push("Rahmat — [fr]감사합니다[/fr] (gamsahamnida) deb aytiladi.");
+      await new Promise((r) => setTimeout(r, 30));
+      expect(asked).toEqual(['uz:Rahmat —', 'uz:deb aytiladi.', 'ko']);
+    } finally {
+      queue.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('butun javob bitta qisqa gap bo\'lsa ham aytiladi', () => {
     const bodies = setup();
     const queue = new TtsQueue('elevenlabs');

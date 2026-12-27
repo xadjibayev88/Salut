@@ -11,6 +11,7 @@ import { telegramBotId } from './accounts.ts';
 import { aiUsageToday, changePassword, exportAccount, finishReset, hasPassword, logoutEverywhere, mailReady, rateReply, resendMailer, startReset } from './account-security.ts';
 import { collectStats, dashSigOk, recordVisit, statsTokenOk, type VisitSource } from './stats.ts';
 import { sayAudio } from './say.ts';
+import { uzSpeakable, uzVoice, uzVoiceOf } from './uz-voice.ts';
 import { startTgLogin, takeTgLogin, tgLoginStatus } from './tglogin.ts';
 import { clearCookie, createSessionToken, currentAiSubject, currentUserId, deleteUser, getProgress, leagueBoard, getUser, login, putProgress, register, sessionCookie, upsertGoogleUser, verifyGoogleIdToken, upsertSocialUser, verifyAppleIdToken, verifyFacebookToken, verifyTelegramLogin, verifyTelegramWebApp } from './accounts.ts';
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
@@ -87,6 +88,9 @@ const BUCKETS: Record<string, Bucket> = {
   friends: { perMinute: 20, perDay: 600 },
   share: { perMinute: 20, perDay: 1500 },
   rate: { perMinute: 20, perDay: 300 },
+  // O'zbekcha server ovozi: bir javob 2–5 gap. IP limiti keng (mobil operator).
+  sayUz: { perMinute: 60, perDay: 1500 },
+  sayUzIp: { perMinute: 400, perDay: 20_000 },
   // Hisob bo'yicha (IP emas: mobil operatorda yuzlab odam bitta IP'dan chiqadi). Zaxira modelga o'tish ham ulanish.
   live: { perMinute: 8, perDay: num('LIVE_TOKENS_PER_DAY', 200) },
 };
@@ -470,6 +474,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     // Gemini ovozi (va Gemini Live) — faqat Super obunachilar va adminlar uchun; bepul — telefon ovozi.
     const superVoice = !superOnly() || superAllowed(req);
     const ttsReady = ttsServerReady && superVoice;
+    if (aiReady && !ttsReady) uzVoice.warm(); // suhbat oynasi ochildi: birinchi gap model yuklanishini kutmasin
     json(res, 200, {
       ai: aiReady,
       aiProvider: aiReady ? AI_RUNTIME_CONFIG.provider : null,
@@ -480,6 +485,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
       ttsTier: ttsReady ? 'gemini' : aiReady ? 'browser' : 'text',
       ttsProvider: ttsReady ? (AI_PROVIDER_MODE === 'gemini-api' ? 'google-gemini-api' : 'google-agent-platform') : null,
       audioTags: false,
+      uzVoice: uzVoice.available,
       talk: sttReady && !!googleProvider.talk,
       voices: ttsReady || liveReady() ? [{ name: 'Xarakterga mos', id: '' }, ...VOICE_CHOICES.map((id) => ({ name: id, id }))] : [],
       sessionMinutes: premium ? Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)) : Math.min(SESSION_MIN, FREE_VOICE_MIN) + bonusMin(req),
@@ -502,6 +508,18 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     const buf = await sayAudio(new URL(req.url ?? '/', 'http://x').searchParams.get('t'));
     if (!buf) return json(res, 503, { message: 'Ovoz hozir olinmadi' });
     res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': buf.byteLength, 'cache-control': 'public, max-age=31536000, immutable' });
+    res.end(buf);
+  },
+  // Telefonda o'zbekcha ovoz bo'lmaganda ustozning o'zbekcha gapi: serverdagi model o'qiydi (token sarflanmaydi).
+  'POST /api/say-uz': async (req, res) => {
+    const limited = take('sayUzIp', clientIp(req)) ?? take('sayUz', quotaKey(req));
+    if (limited) return json(res, 429, { message: limited });
+    const b = ((await readBody(req, 8 * 1024).catch(() => null)) ?? {}) as { text?: unknown; character?: unknown; mood?: unknown };
+    const text = uzSpeakable(b.text);
+    if (!text) return json(res, 400, { message: "Matn yo'q" });
+    const buf = await uzVoice.speak(text, uzVoiceOf(b.character, b.mood));
+    if (!buf) return json(res, 503, { message: 'Ovoz hozir olinmadi' });
+    res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': buf.byteLength, 'cache-control': 'no-store' });
     res.end(buf);
   },
   'GET /api/me': (req, res) => {

@@ -93,6 +93,11 @@ export function About() {
             Foydalanish shartlari
           </a>
         </p>
+        <p className="muted small" data-no-i18n>
+          O'zbekcha ovoz: <a href="https://gapi.uz" target="_blank" rel="noreferrer">Gapiring by Gapi</a>, an adaptation of{' '}
+          <a href="https://huggingface.co/kyutai/pocket-tts" target="_blank" rel="noreferrer">Kyutai Pocket TTS</a>,{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+        </p>
         <p className="muted small">Versiya {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</p>
       </section>
     </div>
